@@ -68,3 +68,4 @@ page-check:
 	node scripts/page_check.mjs docs/p/quorum_reads_writes.html --no-js --steps scripts/checks/pattern-nojs.json
 	node scripts/page_check.mjs docs/p/quorum_reads_writes.html --width 390 --steps scripts/checks/path-nav-quorum.json
 	node scripts/page_check.mjs docs/p/lsm_tree.html --width 390 --steps scripts/checks/mobile-page.json
+	node scripts/page_check.mjs docs/p/lsm_tree.html --width 375 --steps scripts/checks/narrow-375.json

@@ -47,7 +47,7 @@ input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; over
 @media (min-width: 760px) { .topbar .menu[open] > summary { display: none; } }
 @media (max-width: 759px) { .topbar { position: static; } }
 .topbar nav a { display: inline-block; padding: .6rem .4rem; }
-.level { display: flex; gap: .25rem 1rem; align-items: center; border: 0; margin: 0; padding: 0; }
+.level { display: flex; flex-wrap: wrap; gap: .25rem 1rem; align-items: center; border: 0; margin: 0; padding: 0; }
 .level legend { float: left; padding: 0; margin-right: .75rem; font-weight: 600; }
 .level label { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; padding: 0 .25rem; cursor: pointer; }
 .level input { accent-color: var(--accent); width: 1.15rem; height: 1.15rem; }
@@ -111,7 +111,7 @@ code { font-family: var(--mono); font-size: .9em; background: var(--surface); pa
 
 .map h2 { font-size: 1.9rem; margin: 1.5rem 0 .5rem; }
 .search { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; margin: .5rem 0; }
-.search input { min-height: 44px; min-width: 16rem; padding: .4rem .6rem; font: inherit; color: var(--ink); background: var(--surface); border: 1.5px solid var(--line); border-radius: 4px; }
+.search input { min-height: 44px; min-width: 16rem; padding: .4rem .6rem; font: inherit; color: var(--ink); background: var(--surface); border: 1.5px solid var(--muted); border-radius: 4px; }
 .cards { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: .5rem; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
 .card {
   display: grid; gap: .4rem; height: 100%; padding: .8rem 1rem; text-decoration: none; color: var(--ink);
