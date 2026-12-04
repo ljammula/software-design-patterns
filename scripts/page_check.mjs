@@ -142,7 +142,7 @@ const USAGE = `usage: node scripts/page_check.mjs <page.html> [flags]
   --steps <file.json> run a list of {click: css} / {expectText: {selector, includes}} / {expectHidden: css} actions in order
                       (also {expectTextMatches: {selector, regex}}, {expectTextNotMatches: {selector, regex}}, {waitVisible: css}, {waitHidden: css}, {reload: true}, {screenshot: path, clip: css (optional)}, {focus: css}, {key: "Enter"|" "|"Escape"},
                       {expectFocusWithin: css}, {expectFocusNotWithin: css}, {expectStorage: {key, includes}}, {expectOpen: css},
-                      {expectClosed: css}, {expectChecked: css} and {expectWithinViewport: css} and {resize: px}) after load
+                      {expectClosed: css}, {expectChecked: css} and {expectWithinViewport: css}, {expectMaxHeight: {selector, px}} and {resize: px}) after load
   --screenshot <path> write a PNG of the page after the steps
   --width <px>        viewport width (default 1280)
   --dark              emulate prefers-color-scheme: dark`;
@@ -248,6 +248,12 @@ async function runStep(session, step, url) {
     if (box === null) return [`step expectWithinViewport: no element matches ${step.expectWithinViewport}`];
     const [left, right, width] = box;
     return left >= 0 && right <= width ? [] : [`step expectWithinViewport: ${step.expectWithinViewport} spans ${Math.round(left)} to ${Math.round(right)} in a ${width} px viewport`];
+  }
+  if (step.expectMaxHeight) {
+    const { selector, px } = step.expectMaxHeight;
+    const height = await evaluate(session, `(function(){var e=document.querySelector(${q(selector)});return e?e.getBoundingClientRect().height:null;})()`);
+    if (height === null) return [`step expectMaxHeight: no element matches ${selector}`];
+    return height <= px ? [] : [`step expectMaxHeight: ${selector} is ${Math.round(height)} px tall, over ${px} px`];
   }
   if (step.expectChecked) {
     const checked = await evaluate(session, `(function(){var e=document.querySelector(${q(step.expectChecked)});return e?!!e.checked:null;})()`);

@@ -42,6 +42,11 @@ input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; over
   position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; justify-content: space-between;
   align-items: center; padding: .4rem max(16px, calc((100% - 1100px) / 2)); background: var(--bg); border-bottom: 1px solid var(--line);
 }
+.topbar .menu > summary { display: none; }
+@media (max-width: 759px) {
+  .topbar { position: static; }
+  .topbar .menu > summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font: 600 .95rem/1.4 var(--sans); }
+}
 .topbar nav a { display: inline-block; padding: .6rem .4rem; }
 .level { display: flex; gap: .25rem 1rem; align-items: center; border: 0; margin: 0; padding: 0; }
 .level legend { float: left; padding: 0; margin-right: .75rem; font-weight: 600; }
@@ -84,11 +89,12 @@ p.predict-q { margin: 1rem 0; }
 .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .hint { min-height: 1.4em; color: var(--without); }
 
-/* Recorded output: mono means the machine said this */
+/* Recorded output: mono means the machine said this; the setup is prose the reader needs, so it uses the body face */
 pre.run {
   font: .85rem/1.5 var(--mono); background: var(--surface); border: 1px solid var(--line); border-radius: 4px;
   padding: .8rem 1rem; overflow-x: auto; margin: .5rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere;
 }
+pre.run.setup { font: 1.0625rem/1.6 var(--serif); }
 pre.arm.without { border-left: 4px dashed var(--without); background: var(--without-bg); }
 pre.arm.with { border-left: 4px solid var(--with); background: var(--with-bg); }
 .arms { display: grid; gap: .75rem; }
@@ -262,7 +268,7 @@ body[data-level="1"] .cmp-short { display: block; }
 .path-item { margin-bottom: .5rem; font-family: var(--sans); font-size: .95rem; }
 .path-item.planned { color: var(--muted); }
 .path-status { font-style: italic; }
-.path-time, .page-link { color: var(--muted); font-size: .85rem; margin-left: .25rem; }
+.page-link { color: var(--muted); font-size: .85rem; margin-left: .25rem; }
 .coverage-line { font: 600 1.2rem/1.3 var(--sans); margin-bottom: .3rem; }
 .coverage-table tr.group th { background: var(--bg); }
 .coverage-table tr.planned th, .coverage-table tr.planned td { color: var(--muted); }

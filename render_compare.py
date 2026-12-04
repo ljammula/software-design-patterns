@@ -92,11 +92,11 @@ def arm_header():
             '<th scope="col" class="arm-h with">With</th>')
 
 
-def table(caption, head, body, label):
+def table(caption, head, body, label, css="cmp-table"):
     """A scrollable, focusable table under its caption, then the fixed simulator sentence."""
     return (
         f'<div class="cmp-fig"><div class="table-scroll" tabindex="0" role="region" aria-label="{esc(label)}">'
-        f'<table class="cmp-table"><caption>{esc(caption)}</caption><thead><tr>{head}</tr></thead>'
+        f'<table class="{css}"><caption>{esc(caption)}</caption><thead><tr>{head}</tr></thead>'
         f'<tbody>{body}</tbody></table></div><p class="muted cmp-sim">{esc(SIM_NOTE)}</p></div>'
     )
 
@@ -141,31 +141,51 @@ def short_table(report):
     return f'<div class="cmp-short">{table(caption, arm_header(), body, "Correct, with and without")}<p>{esc(meaning_line(report))}</p></div>'
 
 
-def param_rows(report, param):
-    claimed = f' for {esc(param.get("claim_metric"))}' if param.get("claim_metric") else ""
-    names = [metric_label(m) for m in report.get("metrics", [])]
+def result_word(metric, without, with_):
+    """"better", "worse" or "same" for one measure, from which direction the metric says is better."""
+    if without == with_:
+        return "same"
+    lower = metric.get("better") != "higher"
+    return "better" if (with_ < without) == lower else "worse"
+
+
+def result_cell(metric, without, with_, claimed):
+    word = result_word(metric, without, with_)
+    if not claimed:
+        return f"<td>{word}</td>"
+    word = f'<strong class="loses">{word}</strong>' if word == "worse" else word
+    return f"<td>{word} (claimed)</td>"
+
+
+def param_value_rows(metrics, param, row):
+    value = esc(row.get("value"))
+    if row.get("absent"):
+        return f'<tr><th scope="row">{value}</th><td colspan="4">not measured: no case finished at this value</td></tr>'
     rows = []
-    for row in param.get("rows", []):
-        pair = [", ".join(f"{n} {v}" for n, v in zip(names, row.get(arm, []))) for arm in ("without", "with")]
-        if row.get("absent"):
-            pair, verdict = ["not measured", "not measured"], "not measured: no case finished at this value"
-        elif row.get("loses"):
-            verdict = f'<strong class="loses">costs more here{claimed}</strong>'
-        else:
-            verdict = f"claim holds here{claimed}"
-        rows.append(f'<tr><th scope="row">{esc(row.get("value"))}</th><td class="without">{esc(pair[0])}</td>'
-                    f'<td class="with">{esc(pair[1])}</td><td>{verdict}</td></tr>')
+    for i, metric in enumerate(metrics):
+        without, with_ = row["without"][i], row["with"][i]
+        claimed = bool(param.get("claim_metric")) and metric.get("name") == param["claim_metric"]
+        lead = f'<th scope="row" rowspan="{len(metrics)}">{value}</th>' if i == 0 else ""
+        rows.append(f'<tr>{lead}<td>{esc(metric_label(metric))}</td><td class="without">{esc(without)}</td>'
+                    f'<td class="with">{esc(with_)}</td>{result_cell(metric, without, with_, claimed)}</tr>')
     return "".join(rows)
 
 
+def param_rows(report, param):
+    metrics = report.get("metrics", [])
+    return "".join(param_value_rows(metrics, param, row) for row in param.get("rows", []))
+
+
 def param_tables(report):
-    """One table per swept parameter showing both arms at every value; values where the pattern loses are marked."""
+    """One table per swept parameter: a row per value and measure, both arms side by side and whether the pattern
+    made that measure better, worse or left it the same. A worse claimed measure is the one marked as a loss."""
     out = []
     for param in report.get("params", []):
-        head = (f'<th scope="col">{esc(param.get("name"))}</th><th scope="col" class="arm-h without">Without</th>'
-                '<th scope="col" class="arm-h with">With</th><th scope="col">Verdict</th>')
-        caption = f'{param.get("name")}: both arms at every value (median of each measure).'
-        out.append(table(caption, head, param_rows(report, param), f'{param.get("name")}, both arms'))
+        head = (f'<th scope="col">{esc(param.get("name"))}</th><th scope="col">Measure</th>'
+                '<th scope="col" class="arm-h without">Without</th><th scope="col" class="arm-h with">With</th>'
+                '<th scope="col">Result</th>')
+        caption = f'{param.get("name")}: median of each measure, without and with the pattern, at every value.'
+        out.append(table(caption, head, param_rows(report, param), f'{param.get("name")}, both arms', "cmp-table param-table"))
     return "".join(out)
 
 
