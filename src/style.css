@@ -42,11 +42,10 @@ input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; over
   position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; justify-content: space-between;
   align-items: center; padding: .4rem max(16px, calc((100% - 1100px) / 2)); background: var(--bg); border-bottom: 1px solid var(--line);
 }
-.topbar .menu > summary { display: none; }
-@media (max-width: 759px) {
-  .topbar { position: static; }
-  .topbar .menu > summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font: 600 .95rem/1.4 var(--sans); }
-}
+.topbar .menu > summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font: 600 .95rem/1.4 var(--sans); }
+/* Wide screens show the nav as a plain row; a menu folded on a phone that is then turned sideways keeps its summary */
+@media (min-width: 760px) { .topbar .menu[open] > summary { display: none; } }
+@media (max-width: 759px) { .topbar { position: static; } }
 .topbar nav a { display: inline-block; padding: .6rem .4rem; }
 .level { display: flex; gap: .25rem 1rem; align-items: center; border: 0; margin: 0; padding: 0; }
 .level legend { float: left; padding: 0; margin-right: .75rem; font-weight: 600; }

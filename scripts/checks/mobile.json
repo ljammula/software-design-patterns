@@ -1,6 +1,9 @@
 [
   {"expectMaxHeight": {"selector": ".topbar", "px": 160}},
   {"expectClosed": "details.menu"},
+  {"resize": 1024},
+  {"waitVisible": "details.menu summary"},
+  {"resize": 390},
   {"click": "details.menu summary"},
   {"expectOpen": "details.menu"},
   {"expectText": {"selector": "details.menu nav", "includes": "Patterns"}},
