@@ -71,6 +71,11 @@
       Learn.calibrationLine(Learn.calibration(results)) + ". " + nextDueLine();
   }
 
+  // A unit link ("#u-<id>-s<n>") lives on that pattern's page; a note link stays on this one.
+  function pagePath(href) {
+    return href.replace(/^#u-([a-z0-9_]+)-s[0-9]+$/, "p/$1.html$&");
+  }
+
   // The links under the closing line: the cards answered sure and wrong; empty when there were none.
   function wrongLinks(results) {
     var unitTitles = {};
@@ -80,7 +85,7 @@
     var found = Learn.calibrationLinks(Learn.calibration(results).wrong, S.deck, unitTitles, noteTitles);
     if (found.length === 0) return null;
     return h("p", { class: "calibration" }, "Sure and wrong: ",
-      found.map(function (l) { return h("a", { href: l.href, text: l.text }); }));
+      found.map(function (l) { return h("a", { href: pagePath(l.href), text: l.text }); }));
   }
 
   // Runs `cards` (deck cards) in `host`; onDone(results) after the closing line is shown.

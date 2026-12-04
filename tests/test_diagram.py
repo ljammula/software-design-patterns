@@ -200,11 +200,16 @@ class TraceViewTest(unittest.TestCase):
                  {"n": 2, "at": 1, "lane": "sender", "name": "send main.ping", "to": "gateway"}]
         doc = json.dumps({"steps": steps, "stages": [{"tag": "send", "first": 1, "last": 2}]})
         extra = {f"patterns/alpha/trace-{s}.json": doc for s in ("without", "with")}
-        page = build.build_files(site_tree(extra))["index.html"]
-        data = json.loads(re.search(r'id="sdp-data"[^>]*>(.*?)</script>', page, re.S).group(1))
-        units = {u["id"]: u for u in data["units"]}
-        self.assertEqual(units["alpha"]["trace"]["with"]["steps"][1]["to"], "gateway")
-        self.assertNotIn("trace", units["beta"])
+        files = build.build_files(site_tree(extra))
+        page = files["p/alpha.html"]
+
+        def unit_of(html):
+            return json.loads(re.search(r'id="sdp-data"[^>]*>(.*?)</script>', html, re.S).group(1))["units"][0]
+
+        self.assertEqual(unit_of(page)["trace"]["with"]["steps"][1]["to"], "gateway")
+        self.assertNotIn("trace", unit_of(files["p/beta.html"]))
+        self.assertNotIn("trace", unit_of(files["index.html"]))
+        self.assertNotIn('class="trace block"', files["index.html"])
         self.assertEqual(page.count('class="trace block"'), 1)
         self.assertIn('data-pattern="alpha"', re.search(r'<div class="trace block"[^>]*>', page).group(0))
 

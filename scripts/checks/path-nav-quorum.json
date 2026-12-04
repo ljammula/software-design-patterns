@@ -1,0 +1,12 @@
+[
+  {"expectText": {"selector": "nav.path-nav a.prev", "includes": "Hash versus range sharding"}},
+  {"expectText": {"selector": "nav.path-nav a.next", "includes": "Read-your-writes"}},
+  {"expectWithinViewport": "nav.path-nav a.prev"},
+  {"expectWithinViewport": "nav.path-nav a.next"},
+  {"click": "nav.path-nav a.next"},
+  {"waitVisible": "#u-read_your_writes"},
+  {"expectText": {"selector": "nav.path-nav a.prev", "includes": "Quorum reads and writes"}},
+  {"goto": "system_of_record_and_derived_data.html"},
+  {"expectHidden": "nav.path-nav a.prev"},
+  {"expectText": {"selector": "nav.path-nav a.next", "includes": "Load shedding"}}
+]

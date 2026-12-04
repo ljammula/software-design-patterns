@@ -152,10 +152,10 @@ class SweepShapeTest(unittest.TestCase):
 
     def test_a_bad_sweep_is_left_out_of_the_script_data(self):
         good = tree_with_results(alpha=fixture("safety"))
-        self.assertIn('"sweep"', build.build_files(good)["index.html"])
+        self.assertIn('"sweep"', build.build_files(good)["p/alpha.html"])
         broken = fixture("safety")
         broken["sweep"]["rows"].pop()
-        page = build.build_files(tree_with_results(alpha=broken))["index.html"]
+        page = build.build_files(tree_with_results(alpha=broken))["p/alpha.html"]
         self.assertNotIn('"sweep"', page)
         self.assertNotIn("With and without", page)
 
@@ -277,11 +277,13 @@ class MeasuredBandTest(unittest.TestCase):
 
 class SiteIntegrationTest(unittest.TestCase):
     def test_unit_band_and_script_data_carry_the_comparison(self):
-        page = build.build_files(tree_with_results(alpha=fixture("safety")))["index.html"]
+        files = build.build_files(tree_with_results(alpha=fixture("safety")))
+        page, unit = files["index.html"], files["p/alpha.html"]
         self.assertIn('id="measured"', page)
         self.assertIn('href="#measured"', page)
-        self.assertIn('<h4>With and without</h4>', page)
-        self.assertIn('"sweep": {', page)
+        self.assertIn('<h4>With and without</h4>', unit)
+        self.assertIn('"sweep": {', unit)
+        self.assertNotIn('"sweep"', page)
 
     def test_a_site_without_results_has_no_comparison_markup(self):
         page = build.build_files(site_tree())["index.html"]
@@ -290,7 +292,7 @@ class SiteIntegrationTest(unittest.TestCase):
         self.assertNotIn('href="#measured"', page)
 
     def test_the_comparison_is_in_step_4(self):
-        page = build.build_files(tree_with_results(alpha=fixture("safety")))["index.html"]
+        page = build.build_files(tree_with_results(alpha=fixture("safety")))["p/alpha.html"]
         step = page.split('id="u-alpha-s4"')[1].split('id="u-alpha-s5"')[0]
         self.assertIn("With and without", step)
         self.assertLess(step.index("With and without"), step.index("Use when"))

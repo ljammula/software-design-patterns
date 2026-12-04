@@ -156,7 +156,7 @@
   "expectFocusWithin": "#u-quorum_reads_writes .trace"
  },
  {
-  "focus": "#search-q"
+  "focus": ".brand"
  },
  {
   "key": "ArrowRight"

@@ -43,26 +43,27 @@ trace:
 # Needs Chrome (override with CHROME=...); not part of verify. Flags and step files: scripts/page_check.mjs, scripts/checks/
 page-check:
 	node scripts/page_check.mjs docs/index.html
-	node scripts/page_check.mjs docs/index.html --steps scripts/checks/predict.json
 	node scripts/page_check.mjs docs/index.html --steps scripts/checks/review.json
-	node scripts/page_check.mjs docs/index.html --steps scripts/checks/progress.json
 	node scripts/page_check.mjs docs/index.html --steps scripts/checks/session.json
-	node scripts/page_check.mjs docs/index.html --steps scripts/checks/levels.json
-	node scripts/page_check.mjs docs/index.html --width 390 --steps scripts/checks/levels-narrow.json
-	node scripts/page_check.mjs docs/index.html --steps scripts/checks/compare.json
-	node scripts/page_check.mjs docs/index.html --steps scripts/checks/player.json
-	node scripts/page_check.mjs docs/index.html --width 390 --steps scripts/checks/player-narrow.json
-	node scripts/page_check.mjs docs/index.html --no-js --steps scripts/checks/nojs.json
-	node scripts/page_check.mjs docs/index.html --reduced-motion --steps scripts/checks/predict.json
-	node scripts/page_check.mjs docs/index.html --steps scripts/checks/hero.json
-	node scripts/page_check.mjs docs/index.html --steps scripts/checks/hero-pause.json
-	node scripts/page_check.mjs docs/index.html --reduced-motion --steps scripts/checks/hero-reduced.json
+	node scripts/page_check.mjs docs/index.html --no-js --steps scripts/checks/index-nojs.json
 	node scripts/page_check.mjs docs/index.html --steps scripts/checks/coverage.json
 	node scripts/page_check.mjs docs/index.html --steps scripts/checks/notes.json
 	node scripts/page_check.mjs docs/index.html --no-js --steps scripts/checks/notes.json
 	node scripts/page_check.mjs docs/index.html --width 390 --steps scripts/checks/coverage-narrow.json
 	node scripts/page_check.mjs docs/index.html --width 390 --steps scripts/checks/mobile.json
+	node scripts/page_check.mjs docs/index.html --steps scripts/checks/old-link-redirect.json
+	node scripts/page_check.mjs docs/p/quorum_reads_writes.html
+	node scripts/page_check.mjs docs/p/quorum_reads_writes.html --steps scripts/checks/predict.json
+	node scripts/page_check.mjs docs/p/quorum_reads_writes.html --reduced-motion --steps scripts/checks/predict.json
+	node scripts/page_check.mjs docs/p/quorum_reads_writes.html --steps scripts/checks/progress.json
+	node scripts/page_check.mjs docs/p/quorum_reads_writes.html --steps scripts/checks/levels.json
+	node scripts/page_check.mjs docs/p/quorum_reads_writes.html --width 390 --steps scripts/checks/levels-narrow.json
+	node scripts/page_check.mjs docs/p/quorum_reads_writes.html --steps scripts/checks/compare.json
+	node scripts/page_check.mjs docs/p/quorum_reads_writes.html --steps scripts/checks/player.json
+	node scripts/page_check.mjs docs/p/quorum_reads_writes.html --width 390 --steps scripts/checks/player-narrow.json
 	for f in docs/p/*.html; do node scripts/page_check.mjs "$$f" --steps scripts/checks/pattern-page.json || exit 1; done
+	for f in docs/p/*.html; do node scripts/page_check.mjs "$$f" --steps scripts/checks/path-nav.json || exit 1; done
 	node scripts/page_check.mjs docs/p/quorum_reads_writes.html --steps scripts/checks/pattern-flow.json
 	node scripts/page_check.mjs docs/p/quorum_reads_writes.html --no-js --steps scripts/checks/pattern-nojs.json
+	node scripts/page_check.mjs docs/p/quorum_reads_writes.html --width 390 --steps scripts/checks/path-nav-quorum.json
 	node scripts/page_check.mjs docs/p/lsm_tree.html --width 390 --steps scripts/checks/mobile-page.json

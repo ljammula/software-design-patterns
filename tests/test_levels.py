@@ -250,8 +250,8 @@ class RenderTest(unittest.TestCase):
         tree.files["patterns/alpha/pattern.json"] = json.dumps(p).encode()
         return tree
 
-    def page(self):
-        return build.build_files(self.tree())["index.html"]
+    def page(self, name="p/alpha.html"):
+        return build.build_files(self.tree())[name]
 
     def test_layers_are_open_in_the_static_page(self):
         page = self.page()
@@ -262,7 +262,7 @@ class RenderTest(unittest.TestCase):
 
     def test_each_layer_glosses_its_own_first_use(self):
         page = self.page()
-        unit = page[page.index('id="u-alpha"'):page.index('id="u-beta"')]
+        unit = page[page.index('id="u-alpha"'):]
         basics = unit[unit.index("basics-layer"):unit.index('id="u-alpha-s1"')]
         main = unit[unit.index('id="u-alpha-s1"'):unit.index("deep-layer")]
         deep = unit[unit.index("deep-layer"):]
@@ -272,12 +272,12 @@ class RenderTest(unittest.TestCase):
         self.assertEqual(deep.count("<dfn"), 1)
 
     def test_card_has_level_mark_and_learn_first(self):
-        page = self.page()
+        page = self.page("index.html")
         self.assertIn('class="level-mark" data-level="1"', page)
         self.assertIn("Learn first: ", page)
 
     def test_glossary_band_and_nav_link(self):
-        page = self.page()
+        page = self.page("index.html")
         self.assertIn('id="glossary"', page)
         self.assertIn('<a href="#glossary">', page)
         self.assertIn('<dt id="g-quorum">quorum</dt>', page)

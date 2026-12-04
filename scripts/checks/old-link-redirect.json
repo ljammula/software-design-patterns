@@ -1,0 +1,12 @@
+[
+  {"goto": "p/lsm_tree.html"},
+  {"goto": "../index.html#u-lsm_tree"},
+  {"expectText": {"selector": ".unit#u-lsm_tree", "includes": "Log-structured merge tree"}},
+  {"expectHidden": "#intro"},
+  {"goto": "index.html#u-quorum_reads_writes-s4"},
+  {"expectText": {"selector": ".unit#u-quorum_reads_writes", "includes": ""}},
+  {"expectText": {"selector": "#u-quorum_reads_writes-s4", "includes": ""}},
+  {"goto": "index.html#u-no_such_pattern"},
+  {"expectText": {"selector": "#intro", "includes": "Each pattern asks you"}},
+  {"expectHidden": ".unit"}
+]

@@ -27,7 +27,7 @@
   "expectWithinViewport": "#u-quorum_reads_writes .basics-layer dfn:nth-of-type(4) .gloss-def"
  },
  {
-  "click": "#map-h"
+  "click": "#u-quorum_reads_writes-h"
  },
  {
   "click": "#u-quorum_reads_writes .basics-layer dfn:nth-of-type(4) summary"

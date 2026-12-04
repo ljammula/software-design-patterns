@@ -32,32 +32,49 @@ class BandsTest(unittest.TestCase):
     def setUp(self):
         self.page = build.build_files(plan_tree())["index.html"]
 
-    def test_paths_band_links_written_and_greys_planned(self):
-        self.assertIn('id="paths"', self.page)
-        self.assertIn('<li class="path-item written" data-id="alpha"><a href="#u-alpha">Alpha retry</a>', self.page)
-        self.assertIn('<li class="path-item planned" data-id="later">', self.page)
-        self.assertIn('<a class="page-link" href="p/alpha.html">page</a>', self.page)
-        self.assertNotIn("minutes", self.page)
-        self.assertNotIn("own page", self.page)
+    def test_catalogue_groups_cards_by_path_and_leaves_planned_out(self):
+        self.assertNotIn('id="paths"', self.page)
+        self.assertIn('<section class="path-group" id="path-one"', self.page)
+        self.assertIn("<h3 id=\"path-one-h\">Path one</h3><p class=\"muted\">The first path.</p>", self.page)
+        self.assertIn('href="p/alpha.html" data-id="alpha"', self.page)
+        self.assertLess(self.page.index('id="path-one"'), self.page.index('data-id="alpha"'))
+        self.assertLess(self.page.index('data-id="alpha"'), self.page.index('id="path-other"'))
+        self.assertLess(self.page.index('id="path-other"'), self.page.index('data-id="beta"'))
+        self.assertIn("<h3 id=\"path-other-h\">Other patterns</h3>", self.page)
+        self.assertNotIn('id="path-two"', self.page)
+        self.assertNotIn('data-id="later"', self.page)
+        self.assertEqual(self.page.count('id="cards"'), 1)
+
+    def test_every_unit_link_on_the_index_points_at_a_pattern_page(self):
+        self.assertNotIn('href="#u-', self.page)
+        self.assertIn('href="p/alpha.html"', self.page)
 
     def test_coverage_counts_and_groups(self):
         self.assertIn("1 of 3 written", self.page)
         self.assertIn("A later source, 2012 (not yet checked)", self.page)
         self.assertIn('<th colspan="4" scope="colgroup">Path two</th>', self.page)
 
-    def test_start_link_falls_back_to_paths_without_a_level_one_pattern(self):
-        self.assertIn('class="start-link" href="#paths"', self.page)
+    def test_intro_falls_back_to_the_catalogue_without_a_level_one_pattern(self):
+        self.assertIn("<h1>Data-system design patterns</h1>", self.page)
+        self.assertIn("Each pattern asks you to predict what breaks", self.page)
+        self.assertIn('class="start-button" href="#map"', self.page)
 
-    def test_start_link_targets_the_first_level_one_written_pattern(self):
+    def test_intro_starts_with_the_first_level_one_written_pattern(self):
         rows = json.loads(json.dumps(ROWS))
         rows[0]["level"] = 1
-        link = rp.render_start_link(PATHS, rows, [{"id": "alpha"}])
-        self.assertIn('href="#u-alpha"', link)
+        intro = rp.render_intro("Site", PATHS, rows, [{"id": "alpha", "title": "Alpha retry"}])
+        self.assertIn('<a class="start-button" href="p/alpha.html">Start with Alpha retry</a>', intro)
 
-    def test_no_plan_files_no_bands(self):
+    def test_no_plan_files_still_has_an_intro_and_every_pattern_in_one_group(self):
         page = build.build_files(site_tree())["index.html"]
-        self.assertNotIn('id="paths"', page)
+        self.assertIn('class="start-button" href="#map"', page)
+        self.assertIn('id="path-other"', page)
         self.assertNotIn("start-link", page)
+        self.assertNotIn('id="hero"', page)
+
+    def test_the_index_has_no_level_picker_and_no_lessons(self):
+        self.assertNotIn('id="level-control"', self.page)
+        self.assertNotIn('class="unit"', self.page)
 
     def test_planned_titles_reach_the_search_data(self):
         self.assertIn('"planned": [{"id": "later"', self.page)
@@ -113,14 +130,37 @@ class PatternPageTest(unittest.TestCase):
         self.assertNotIn('"id": "beta"', data)
         self.assertEqual(data.count("<"), 1)
 
-    def test_level_control_is_the_same_snippet_on_both_pages(self):
+    def test_level_control_is_on_the_pattern_page_only(self):
         snippet = (ROOT / "src" / "level_control.html").read_text(encoding="utf-8")
         self.assertIn(snippet, self.page)
-        self.assertIn(snippet, self.files["index.html"])
+        self.assertNotIn(snippet, self.files["index.html"])
 
     def test_links_to_other_units_become_their_pages(self):
         unit = '<a href="#u-beta">b</a> <a href="#u-alpha">a</a> <a href="#u-beta-s3">r</a>'
-        self.assertEqual(relink_units(unit, "alpha"), '<a href="beta.html">b</a> <a href="#u-alpha">a</a> <a href="#u-beta-s3">r</a>')
+        self.assertEqual(relink_units(unit, "alpha"),
+                         '<a href="beta.html">b</a> <a href="#u-alpha">a</a> <a href="beta.html#u-beta-s3">r</a>')
+
+    def test_the_index_relinks_every_unit_and_step_link_under_p(self):
+        text = '<a href="#u-beta">b</a> <a href="#u-beta-s3">r</a> <a href="#map">m</a>'
+        self.assertEqual(relink_units(text, folder="p/"), '<a href="p/beta.html">b</a> <a href="p/beta.html#u-beta-s3">r</a> <a href="#map">m</a>')
+
+    def test_path_nav_links_previous_and_next_in_the_patterns_own_path(self):
+        tree = plan_tree()
+        tree.files["paths.json"] = json.dumps({"paths": [{"id": "one", "title": "One", "summary": "s", "patterns": ["alpha", "later", "beta"]}]}).encode()
+        files = build.build_files(tree)
+        self.assertIn('<nav class="path-nav" aria-label="In this path"><a class="next" href="beta.html">beta title \u2192</a></nav>'
+                      .replace("beta title", self.title("beta")), files["p/alpha.html"])
+        beta = files["p/beta.html"]
+        self.assertIn(f'<a class="prev" href="alpha.html">\u2190 {self.title("alpha")}</a>', beta)
+        self.assertIn('<a class="next" href="../index.html#map">All patterns</a>', beta)
+
+    def test_a_pattern_in_no_path_gets_only_the_catalogue_link(self):
+        beta = self.files["p/beta.html"]
+        self.assertIn('<nav class="path-nav" aria-label="In this path"><a class="next" href="../index.html#map">All patterns</a></nav>', beta)
+
+    def title(self, pid):
+        data = self.files[f"p/{pid}.html"].split('id="sdp-data">')[1].split("</script>")[0]
+        return json.loads(data)["units"][0]["title"]
 
     def test_text_is_escaped(self):
         tree = plan_tree()

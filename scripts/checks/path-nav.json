@@ -1,0 +1,4 @@
+[
+  {"expectText": {"selector": "nav.path-nav[aria-label=\"In this path\"] a.next", "includes": ""}},
+  {"expectHidden": "nav.path-nav a[href^=\"#\"]"}
+]

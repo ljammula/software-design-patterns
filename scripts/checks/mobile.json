@@ -7,7 +7,13 @@
   {"click": "details.menu summary"},
   {"expectOpen": "details.menu"},
   {"expectText": {"selector": "details.menu nav", "includes": "Patterns"}},
-  {"expectText": {"selector": "#u-lsm_tree .param-table thead", "includes": "Measure"}},
-  {"expectText": {"selector": "#u-lsm_tree .param-table thead", "includes": "Result"}},
-  {"expectClosed": "#u-lsm_tree details.cmp-full"}
+  {"expectWithinViewport": "#intro .start-button"},
+  {"expectText": {"selector": "#intro .start-button", "includes": "Start with"}},
+  {"expectMaxHeight": {"selector": "#intro", "px": 400}},
+  {"expectText": {"selector": "a.card[href^=\"p/\"][href$=\".html\"]", "includes": ""}},
+  {"expectHidden": "#cards a.card[href^=\"#\"]"},
+  {"expectHidden": ".unit"},
+  {"click": "a.card[data-id=\"lsm_tree\"]"},
+  {"waitVisible": "#u-lsm_tree"},
+  {"expectText": {"selector": "#u-lsm_tree .step[data-step=\"1\"]", "includes": "Predict"}}
 ]

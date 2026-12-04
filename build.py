@@ -8,12 +8,12 @@ from notes import load_notes_safe
 from render_notes import notes_payload, render_notes
 from catalogue import load_catalogue, load_glossary, load_paths, load_patterns, load_results
 from checks.tree import DiskTree
-from render import esc, known_ids, render_hero, render_map, render_unit, script_data
+from render import esc, known_ids, render_map, script_data
 from render_compare import render_measured
 from render_levels import render_glossary
-from render_pages import render_pattern_page
+from render_pages import relink_units, render_pattern_page
 from trace_view import load_traces
-from render_paths import planned_entries, render_coverage, render_paths, render_start_link
+from render_paths import planned_entries, render_coverage, render_intro
 
 SITE_TITLE = "Data-system design patterns"
 DISCLAIMER = "Independent of the authors and O'Reilly; no book text is reproduced here."
@@ -22,9 +22,9 @@ COPIED = {"style.css": "src/style.css"}
 # Pure modules, each wrapped as window.<Name>; then the page code, which uses them. One classic script: file:// pages
 # cannot import modules. Order matters: later files use earlier ones.
 LIBRARIES = (("quiz", "Quiz"), ("persist", "Persist"), ("review", "Review"), ("search", "Search"), ("explain", "Explain"),
-             ("predict", "Predict"), ("learn", "Learn"), ("sweep", "Sweep"), ("player", "Player"), ("hero", "Hero"))
-PAGE_CODE = ("dom", "store", "predict_view", "cards_view", "progress_view", "level_view", "sweep_view", "player_view", "hero_view", "app")
-PLACEHOLDER = re.compile(r"\{\{(title|hero|map|count|units|measured|measured_link|glossary|glossary_link|notes|notes_link|paths|paths_link|coverage|coverage_link|start_link|data|footer|level_control)\}\}")
+             ("predict", "Predict"), ("learn", "Learn"), ("sweep", "Sweep"), ("player", "Player"))
+PAGE_CODE = ("dom", "store", "predict_view", "cards_view", "progress_view", "level_view", "sweep_view", "player_view", "app")
+PLACEHOLDER = re.compile(r"\{\{(title|intro|map|measured|measured_link|glossary|glossary_link|notes|notes_link|coverage|coverage_link|data|footer)\}\}")
 IGNORED_NAMES = {".DS_Store"}
 
 
@@ -61,37 +61,31 @@ def render_footer():
     return f'<footer class="foot" id="disclaimer"><p>{esc(DISCLAIMER)} Source on GitHub</p></footer>'
 
 
-def render_page(template, patterns, glossary, results=None, plan=None, traces=None, notes=None, level_control=""):
-    """The index page. `plan` is (paths, catalogue) from paths.json and catalogue.json; empty without them."""
+def render_page(template, patterns, glossary, results=None, plan=None, traces=None, notes=None):
+    """The index page: the intro, the catalogue of cards by path, and the bands. `plan` is (paths, catalogue) from
+    paths.json and catalogue.json; empty without them. Lessons live on the pattern pages, so every unit link points there."""
     written = known_ids(patterns)
     paths, catalogue = plan or ([], [])
-    paths_band = render_paths(paths, catalogue, patterns)
     coverage_band = render_coverage(paths, catalogue, patterns)
     results = results or {}
     measured = render_measured(patterns, results)
     notes_band = render_notes(notes or [], written)
     values = {
         "title": esc(SITE_TITLE),
-        "hero": render_hero(patterns, traces),
-        "map": render_map(patterns),
-        "count": str(len(patterns)),
-        "units": "".join(render_unit(p, written, glossary, results.get(p["id"]), traces) for p in patterns),
+        "intro": render_intro(SITE_TITLE, paths, catalogue, patterns),
+        "map": render_map(patterns, paths),
         "measured": measured,
         "measured_link": '<a href="#measured">Measured</a>' if measured else "",
         "notes": notes_band,
         "notes_link": '<a href="#notes">Notes</a>' if notes_band else "",
         "glossary": render_glossary(glossary, written),
         "glossary_link": '<a href="#glossary">Glossary</a>' if glossary else "",
-        "paths": paths_band,
-        "paths_link": '<a href="#paths">Paths</a>' if paths_band else "",
         "coverage": coverage_band,
         "coverage_link": '<a href="#coverage">Coverage</a>' if coverage_band else "",
-        "start_link": render_start_link(paths, catalogue, patterns),
-        "data": script_data(patterns, results, planned_entries(paths, catalogue, patterns), traces, notes_payload(notes or [])),
+        "data": script_data(patterns, results, planned_entries(paths, catalogue, patterns), traces, notes_payload(notes or []), slim=True),
         "footer": render_footer(),
-        "level_control": level_control,
     }
-    return PLACEHOLDER.sub(lambda m: values[m.group(1)], template)
+    return relink_units(PLACEHOLDER.sub(lambda m: values[m.group(1)], template), folder="p/")
 
 
 def read_text(tree, path):
@@ -110,12 +104,12 @@ def build_files(tree):
     plan = (load_paths(tree), load_catalogue(tree))
     glossary, traces = load_glossary(tree), load_traces(tree)
     level_control = read_text(tree, "src/level_control.html")
-    page = render_page(read_text(tree, "src/page.html"), patterns, glossary, results, plan, traces, load_notes_safe(tree), level_control)
+    page = render_page(read_text(tree, "src/page.html"), patterns, glossary, results, plan, traces, load_notes_safe(tree))
     files = {"index.html": page, ".nojekyll": "", "app.js": bundle(tree)}
     written = known_ids(patterns)
-    site = {"title": SITE_TITLE, "level_control": level_control, "footer": render_footer()}
+    site = {"title": SITE_TITLE, "level_control": level_control, "footer": render_footer(), "titles": {p["id"]: p["title"] for p in patterns}}
     template = read_text(tree, "src/pattern.html")
-    files.update({f"p/{p['id']}.html": render_pattern_page(template, p, written, site, glossary, results.get(p["id"]), traces) for p in patterns})
+    files.update({f"p/{p['id']}.html": render_pattern_page(template, p, written, site, glossary, results.get(p["id"]), traces, plan[0]) for p in patterns})
     files.update({name: read_text(tree, src) for name, src in COPIED.items()})
     return files
 
