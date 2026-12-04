@@ -28,16 +28,6 @@ def plan_tree():
     return tree
 
 
-class MinutesTest(unittest.TestCase):
-    def test_words_at_200_a_minute_rounded_up_plus_two_a_step(self):
-        self.assertEqual(rp.minutes({"summary": " ".join(["w"] * 201)}), 2 + 12)
-        self.assertEqual(rp.minutes({"summary": "w"}), 1 + 12)
-        self.assertEqual(rp.minutes({}), 12)
-
-    def test_deep_dive_words_count(self):
-        self.assertEqual(rp.minutes({"deep_dive": [{"point": " ".join(["w"] * 100), "why": " ".join(["w"] * 101)}]}), 2 + 12)
-
-
 class BandsTest(unittest.TestCase):
     def setUp(self):
         self.page = build.build_files(plan_tree())["index.html"]
@@ -46,7 +36,9 @@ class BandsTest(unittest.TestCase):
         self.assertIn('id="paths"', self.page)
         self.assertIn('<li class="path-item written" data-id="alpha"><a href="#u-alpha">Alpha retry</a>', self.page)
         self.assertIn('<li class="path-item planned" data-id="later">', self.page)
-        self.assertIn("about ", self.page)
+        self.assertIn('<a class="page-link" href="p/alpha.html">page</a>', self.page)
+        self.assertNotIn("minutes", self.page)
+        self.assertNotIn("own page", self.page)
 
     def test_coverage_counts_and_groups(self):
         self.assertIn("1 of 3 written", self.page)

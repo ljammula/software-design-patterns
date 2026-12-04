@@ -80,15 +80,20 @@ class CostTableTest(unittest.TestCase):
         self.report["claim"]["ok"] = False
         self.assertIn("<strong>Did not hold.</strong>", rc.render_compare(self.report))
 
-    def test_one_table_per_swept_parameter_with_both_arms_at_every_value(self):
-        self.assertIn("k: both arms at every value", self.page)
-        self.assertIn("p99 (ms) 100, backend calls (calls) 1", self.page)
-        self.assertIn("p99 (ms) 150, backend calls (calls) 6", self.page)
+    def test_one_table_per_swept_parameter_with_a_row_per_value_and_measure(self):
+        self.assertIn("k: median of each measure, without and with the pattern, at every value.", self.page)
+        self.assertIn('<th scope="col">k</th><th scope="col">Measure</th>', self.page)
+        self.assertIn('<th scope="col">Result</th>', self.page)
+        self.assertIn('<th scope="row" rowspan="2">1</th><td>p99 (ms)</td><td class="without">100</td><td class="with">110</td>', self.page)
+        self.assertIn('<td>backend calls (calls)</td><td class="without">5</td><td class="with">6</td>', self.page)
 
-    def test_only_the_value_where_the_pattern_loses_is_marked(self):
-        self.assertEqual(self.page.count("costs more here"), 1)
-        self.assertEqual(self.page.count("claim holds here for p99"), 1)
-        self.assertIn("costs more here for p99", self.page)
+    def test_a_worse_claimed_measure_is_marked_and_a_worse_other_one_is_plain(self):
+        self.assertEqual(self.page.count('class="loses"'), 1)
+        self.assertIn('<td><strong class="loses">worse</strong> (claimed)</td>', self.page)
+        self.assertIn("<td>worse</td>", self.page)
+
+    def test_a_better_claimed_measure_says_better_claimed(self):
+        self.assertIn("<td>better (claimed)</td>", self.page)
 
     def test_a_cost_comparison_has_no_fault_split(self):
         self.assertNotIn("No-fault cases", self.page)
@@ -299,13 +304,40 @@ if __name__ == "__main__":
     unittest.main()
 
 
-class AbsentParamRowTest(unittest.TestCase):
-    def test_absent_row_says_not_measured_and_no_verdict(self):
-        import render_compare
-        report = {"metrics": [{"name": "p99", "unit": "ms", "better": "lower"}]}
-        param = {"name": "k", "claim_metric": "p99",
-                 "rows": [{"value": 5, "without": [0], "with": [0], "loses": False, "absent": True}]}
-        html = render_compare.param_rows(report, param)
-        self.assertIn("not measured", html)
-        self.assertNotIn("claim holds here", html)
-        self.assertNotIn("costs more here", html)
+class ParamRowResultTest(unittest.TestCase):
+    METRICS = [{"name": "p99", "unit": "ms", "better": "lower"},
+               {"name": "hit_rate", "unit": "percent", "better": "higher"},
+               {"name": "calls", "unit": "calls", "better": "lower"}]
+    REPORT = {"metrics": METRICS}
+
+    def rows(self, without, with_, **extra):
+        param = {"name": "k", "claim_metric": "hit_rate", "rows": [dict({"value": 7, "without": without, "with": with_}, **extra)]}
+        return rc.param_rows(self.REPORT, param)
+
+    def test_lower_is_better_for_a_lower_better_metric_and_higher_for_a_higher_better_one(self):
+        cells = self.rows([10, 50, 3], [8, 60, 3]).split("</tr>")
+        self.assertIn("<td>better</td>", cells[0])
+        self.assertIn("<td>better (claimed)</td>", cells[1])
+        self.assertIn("<td>same</td>", cells[2])
+
+    def test_worse_directions_and_only_the_claimed_one_is_a_loss(self):
+        out = self.rows([8, 60, 2], [10, 50, 3])
+        self.assertEqual(out.count('class="loses"'), 1)
+        self.assertIn('<td><strong class="loses">worse</strong> (claimed)</td>', out)
+        self.assertEqual(out.count("<td>worse</td>"), 2)
+
+    def test_value_cell_spans_one_row_per_measure(self):
+        out = self.rows([1, 1, 1], [1, 1, 1])
+        self.assertEqual(out.count("<tr>"), 3)
+        self.assertEqual(out.count('<th scope="row"'), 1)
+        self.assertIn('<th scope="row" rowspan="3">7</th>', out)
+
+    def test_no_claim_metric_marks_nothing_as_claimed(self):
+        param = {"name": "k", "rows": [{"value": 1, "without": [1, 1, 1], "with": [2, 0, 3]}]}
+        out = rc.param_rows(self.REPORT, param)
+        self.assertNotIn("claimed", out)
+        self.assertNotIn("loses", out)
+
+    def test_absent_row_says_not_measured_in_one_spanning_cell(self):
+        out = self.rows([0, 0, 0], [0, 0, 0], absent=True)
+        self.assertEqual(out, '<tr><th scope="row">7</th><td colspan="4">not measured: no case finished at this value</td></tr>')

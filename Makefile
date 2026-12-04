@@ -61,4 +61,5 @@ page-check:
 	node scripts/page_check.mjs docs/index.html --steps scripts/checks/notes.json
 	node scripts/page_check.mjs docs/index.html --no-js --steps scripts/checks/notes.json
 	node scripts/page_check.mjs docs/index.html --width 390 --steps scripts/checks/coverage-narrow.json
+	node scripts/page_check.mjs docs/index.html --width 390 --steps scripts/checks/mobile.json
 	for f in docs/p/*.html; do node scripts/page_check.mjs "$$f" --steps scripts/checks/pattern-page.json || exit 1; done

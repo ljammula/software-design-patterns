@@ -1,23 +1,7 @@
 """HTML for the Paths band, the Coverage band and the top-bar start link, from paths.json, catalogue.json and the
 written patterns. Static markup; it reads in full without scripts."""
-import math
-
 from render import esc
 from render_levels import level_mark
-
-WORDS_PER_MINUTE = 200
-MINUTES_PER_STEP = 2
-STEP_COUNT = 6
-PROSE_FIELDS = ("summary", "problem", "use_when", "not_for", "cost", "breaks_when", "plain", "everyday")
-
-
-def minutes(pattern):
-    """Reading time of a written pattern in whole minutes: its prose at 200 words a minute, rounded up, plus 2 minutes
-    for each of the six steps (predict, run, why, compare, practise, explain back)."""
-    words = sum(len(str(pattern.get(f, "")).split()) for f in PROSE_FIELDS)
-    for point in pattern.get("deep_dive") or []:
-        words += len(str(point.get("point", "")).split()) + len(str(point.get("why", "")).split())
-    return math.ceil(words / WORDS_PER_MINUTE) + MINUTES_PER_STEP * STEP_COUNT
 
 
 def level_of(row):
@@ -25,13 +9,12 @@ def level_of(row):
 
 
 def path_item(row, written):
-    """One pattern in a path: a link and its reading time when written, greyed with the word planned when not."""
+    """One pattern in a path: a link, its level and a short link to its own page when written, greyed with the word planned when not."""
     mark = level_mark(level_of(row))
     pid = esc(row["id"])
     if row["id"] in written:
         return (f'<li class="path-item written" data-id="{pid}"><a href="#u-{pid}">{esc(row["title"])}</a> {mark} '
-                f'<span class="path-time">about {minutes(written[row["id"]])} minutes</span> '
-                f'<a class="page-link" href="p/{pid}.html">own page</a></li>')
+                f'<a class="page-link" href="p/{pid}.html">page</a></li>')
     return (f'<li class="path-item planned" data-id="{pid}"><span class="path-title">{esc(row["title"])}</span> {mark} '
             '<span class="path-status">planned</span></li>')
 

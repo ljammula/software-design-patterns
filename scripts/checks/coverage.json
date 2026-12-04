@@ -1,7 +1,7 @@
 [
   {"expectText": {"selector": ".topbar", "includes": "New here? Start with the path"}},
   {"expectText": {"selector": "#paths", "includes": "Replication and sharding"}},
-  {"expectTextMatches": {"selector": "#path-replication_and_sharding .path-item.written", "regex": "^\\S.+ [●○]{3} (Basics|Standard|Deep) about \\d+ minutes"}},
+  {"expectTextMatches": {"selector": "#path-replication_and_sharding .path-item.written", "regex": "^\\S.+ [●○]{3} (Basics|Standard|Deep) page$"}},
   {"expectTextNotMatches": {"selector": "#paths", "regex": "\\bplanned\\b"}},
   {"expectTextMatches": {"selector": "#coverage .coverage-line", "regex": "^48 of 48 written"}},
   {"expectText": {"selector": "#coverage .coverage-table", "includes": "Weighted Voting for Replicated Data, 1979"}},

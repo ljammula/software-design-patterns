@@ -2626,6 +2626,12 @@ window.Hero = { STEP_MS, gateIndex, start, limit, atLimit, tick, stepOnce, engag
     });
   }
 
+  // On a phone the menu and the long comparison details start folded; the HTML keeps them open for readers without scripts.
+  function collapseOnPhones() {
+    if (!window.matchMedia || !window.matchMedia("(max-width: 759px)").matches) return;
+    S.$$("details.menu, details.cmp-full, details.cmp-method, details.sweep-explain").forEach(function (d) { d.open = false; });
+  }
+
   S.store.load();
   S.predictView.init();
   S.heroView.init();
@@ -2636,6 +2642,7 @@ window.Hero = { STEP_MS, gateIndex, start, limit, atLimit, tick, stepOnce, engag
   S.playerView.init();
   initStepChecks();
   initSearch();
+  collapseOnPhones();
   // After an erase or an import: views are rebuilt from the new state.
   S.reset = function () {
     S.predictView.init({ rebuild: true });
