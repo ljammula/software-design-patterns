@@ -21,6 +21,12 @@
   }
  },
  {
+  "expectText": {
+   "selector": "#progress-msg",
+   "includes": "sdp-review and sdp-learn"
+  }
+ },
+ {
   "focus": "#review-app .feedback button"
  },
  {

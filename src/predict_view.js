@@ -1,4 +1,4 @@
-// Page code, predict-then-reveal: the hero and step 1 and 2 of each unit. The static page holds the options as
+// Page code, predict-then-reveal: step 1 and 2 of each unit. The static page holds the options as
 // <details> and the recorded run in the open; scripts hide the run until the reader has predicted.
 (function () {
   "use strict";
@@ -74,16 +74,13 @@
     reveal.focus();
   }
 
-  // In the hero the recorded run plays on after a prediction, and the reveal waits until it has stopped.
   function showAnswered(scope, unit, answer, fresh) {
     var host = S.$(".predict", scope);
     var reveal = S.$(".reveal", scope);
     host.replaceChildren(verdict(unit, answer));
     runHint(scope, false);
     S.$(".live", scope).textContent = Predict.announcement(unit.predict, answer.choice, unit.run.without);
-    var wait = fresh && scope.id === "hero" && S.heroView.hold(function (byItself) { showReveal(reveal, byItself); });
-    if (wait) reveal.hidden = true;
-    else showReveal(reveal, fresh);
+    showReveal(reveal, fresh);
   }
 
   function record(scope, unit, choice, sure) {
@@ -123,38 +120,8 @@
     S.$(".predict", scope).replaceChildren(buildForm(scope, unit, function (choice, sure) { record(scope, unit, choice, sure); }));
   }
 
-  // Replaces the hero's content with another pattern's own: its strip, setup, question and whole recorded run.
-  function fillHero(hero, unit) {
-    hero.dataset.pattern = unit.id;
-    hero.replaceChildren.apply(hero, Predict.heroBlock(h, unit).filter(Boolean));
-  }
-
-  function chooseHero(heroId, rebuild) {
-    var hero = S.$("#hero");
-    if (!hero) return;
-    if (rebuild || hero.dataset.pattern !== heroId) fillHero(hero, S.unitsById[heroId]);
-    initScope(hero);
-  }
-
-  function dueUnitId() {
-    var today = S.today();
-    var best = null;
-    S.deck.forEach(function (q) {
-      var card = S.state.review.cards[Review.cardKey(q)];
-      if (card && card.due <= today && (best === null || card.due < best.due)) best = { due: card.due, unit: q.unit };
-    });
-    return best ? best.unit : null;
-  }
-
   S.predictView = {
-    // `rebuild` (after an erase or an import) always rebuilds the hero from data, which drops a running print
-    // animation and the reveal's focus attribute along with the old elements.
-    init: function (opts) {
-      var ids = S.data.units.map(function (u) { return u.id; });
-      var counts = {};
-      S.data.units.forEach(function (u) { counts[u.id] = u.trace ? u.trace.without.steps.length : 0; });
-      var choice = Predict.heroChoice(ids, S.state.learn.predict, dueUnitId(), counts);
-      if (choice) chooseHero(choice, !!(opts && opts.rebuild));
+    init: function () {
       S.$$(".unit").forEach(initScope);
     },
   };

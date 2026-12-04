@@ -30,6 +30,7 @@
 
   function initControl() {
     var control = S.$("#level-control");
+    if (!control) return;
     control.hidden = false;
     S.$$("input", control).forEach(function (r) {
       r.addEventListener("change", function () { if (r.checked) choose(Number(r.value)); });

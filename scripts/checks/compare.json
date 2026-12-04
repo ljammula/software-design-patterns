@@ -2,7 +2,6 @@
   {"expectText": {"selector": "#u-quorum_reads_writes .compare caption", "includes": "Without: N=3, W=1, R=1. With: N=3, W=2, R=2."}},
   {"expectText": {"selector": "#u-quorum_reads_writes .compare .cmp-full", "includes": "Operations completed"}},
   {"expectText": {"selector": "#u-quorum_reads_writes .compare .cmp-sim", "includes": "not from measuring a real system"}},
-  {"expectText": {"selector": "#measured", "includes": "Quorum reads and writes"}},
   {"expectOpen": "#u-quorum_reads_writes .cmp-full"},
   {"expectHidden": "#u-quorum_reads_writes .cmp-short"},
   {"expectClosed": "#u-quorum_reads_writes .cmp-deep"},

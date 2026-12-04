@@ -513,66 +513,7 @@ function announcement(predict, index, withoutBlock) {
   return f.predicted + " " + f.recorded + " " + f.verdict + ".";
 }
 
-// A hero pattern's recorded `without` run should have at least this many steps to be worth playing; a run with fewer
-// than MIN_PLAYABLE_STEPS cannot be played at all (a gate needs a step before it).
-const HERO_MIN_STEPS = 6;
-const MIN_PLAYABLE_STEPS = 2;
-
-// The first id whose run has at least HERO_MIN_STEPS steps, else the first with MIN_PLAYABLE_STEPS, else the first id.
-// Without `stepCounts` ({id: steps in the pattern's without run}) it is the first id.
-function playable(ids, stepCounts) {
-  if (!stepCounts) return ids[0];
-  const has = (n) => ids.find((id) => (stepCounts[id] || 0) >= n);
-  return has(HERO_MIN_STEPS) || has(MIN_PLAYABLE_STEPS) || ids[0];
-}
-
-// Which pattern the hero asks about: the first, in the given order, whose prediction is unanswered here;
-// when all are answered, the pattern of the earliest due card (or the first pattern when nothing is due).
-// Where `stepCounts` is given, a pattern with a long enough run is preferred (see `playable`).
-function heroChoice(unitIds, answered, dueUnitId, stepCounts) {
-  if (unitIds.length === 0) return null;
-  const open = unitIds.filter((id) => !answered[id]);
-  if (open.length > 0) return playable(open, stepCounts);
-  if (dueUnitId && unitIds.includes(dueUnitId)) return dueUnitId;
-  return playable(unitIds, stepCounts);
-}
-
-// The second half of the hero line.
-function startedLine(started, total) {
-  return started + " of " + total + (total === 1 ? " pattern" : " patterns") + " started.";
-}
-
-// The whole hero for one pattern, built from that pattern's own data with the caller's element factory
-// `h(tag, attrs, ...children)`: its lane strip, setup, question, options host, recorded run (both arms, conclusion,
-// command, why prompt), live region and links. Nothing is carried over from another pattern's hero.
-function heroBlock(h, unit) {
-  const run = unit.run;
-  const id = unit.id;
-  const strip = h("ul", { class: "strip", "data-lanes": String(unit.lanes.length), "aria-label": "Lanes: " + unit.lanes.join(", ") },
-    unit.lanes.map((name) => h("li", { class: "cell", text: name })));
-  const whyPrompt = unit.predict.why_prompt
-    ? h("details", { class: "why-prompt" }, h("summary", { text: unit.predict.why_prompt }), h("p", { text: unit.predict.why_answer }))
-    : null;
-  const reveal = h("div", { class: "reveal" },
-    h("div", { class: "arms" }, h("pre", { class: "run arm without", tabindex: "0", text: run.without }),
-      h("pre", { class: "run arm with", tabindex: "0", text: run.with })),
-    run.conclusion.length ? h("pre", { class: "run conclusion", tabindex: "0", text: run.conclusion.join("\n\n") }) : null,
-    h("p", { class: "muted" }, "Recorded by ", h("code", {}, run.command)),
-    whyPrompt);
-  return [
-    h("div", { class: "hero-pattern" }, strip, " ", h("a", { href: "#u-" + id, text: unit.title })),
-    run.setup.length ? h("pre", { class: "run setup", tabindex: "0", "aria-label": "Setup", text: run.setup.join("\n\n") }) : null,
-    h("figure", { class: "hero-run", "data-pattern": id }),
-    h("h1", { class: "predict-q", id: "hero-q", text: unit.predict.question }),
-    h("div", { class: "predict", "data-pattern": id }),
-    reveal,
-    h("p", { class: "live", role: "status", "aria-live": "polite" }),
-    h("p", { class: "hero-status", id: "hero-status", hidden: "" }),
-    h("p", { class: "hero-link" }, h("a", { href: "#u-" + id, text: "Open the full unit" })),
-  ];
-}
-
-window.Predict = { gradePrediction, outcomeLine, feedback, announcement, HERO_MIN_STEPS, MIN_PLAYABLE_STEPS, heroChoice, startedLine, heroBlock };
+window.Predict = { gradePrediction, outcomeLine, feedback, announcement };
 })();
 (function () {
 // Pure learning-progress logic: prediction answers, steps done, the progress file, and the
@@ -1146,116 +1087,6 @@ function sentence(step, stages) {
 
 window.Player = { SCENARIOS, startState, move, first, last, atFirst, atLast, currentStep, positionText, stageLabel, sameStageIndex, toggle, stepKey, sentenceHidden, rawFields, messageWords, sentence };
 })();
-(function () {
-// Pure logic of the hero's playback: which step of the recorded run is shown, when it holds, and what the one control
-// does. No DOM, no clock, no storage; the view owns the timer and feeds `tick` every STEP_MS. Works as an ES module under
-//
-// A trace is the page's {steps, stages}. The gate is the last step before the final stage, the stage that holds the
-// outcome: the run plays up to it, then holds until `engage` (the reader has predicted). The state is
-// {index, gate, last, open, playing}: `index` counts from 0 over the steps, `open` is true once the gate is passed.
-
-const STEP_MS = 700;
-
-// The index of the step the run holds at: the one just before the first step of the final stage. A run with one stage
-// (or a final stage the trace window cut off) holds one step short of the end.
-function gateIndex(trace) {
-  const steps = trace.steps;
-  const final = trace.stages[trace.stages.length - 1];
-  const at = trace.stages.length > 1 ? steps.findIndex((s) => s.n === final.first) : -1;
-  const gate = at > 0 ? at - 1 : steps.length - 2;
-  return Math.max(0, Math.min(gate, steps.length - 1));
-}
-
-// `reduced` (prefers-reduced-motion) never plays by itself: it starts on the gate step. `answered` (the reader already
-// predicted here) starts on the last step with the gate open.
-function start(trace, reduced, answered) {
-  const gate = gateIndex(trace);
-  const last = trace.steps.length - 1;
-  if (answered) return { index: last, gate, last, open: true, playing: false };
-  return { index: reduced ? gate : 0, gate, last, open: false, playing: false };
-}
-
-// The last index the run may reach now.
-function limit(state) {
-  return state.open ? state.last : state.gate;
-}
-
-function atLimit(state) {
-  return state.index >= limit(state);
-}
-
-// One step further when playing; it stops playing on arriving at the limit.
-function tick(state) {
-  if (!state.playing) return state;
-  if (atLimit(state)) return { ...state, playing: false };
-  const index = state.index + 1;
-  return { ...state, index, playing: index < limit(state) };
-}
-
-// One step by hand (the reduced-motion control); never past the limit.
-function stepOnce(state) {
-  return atLimit(state) ? state : { ...state, index: state.index + 1, playing: false };
-}
-
-// The reader has predicted: the gate opens and the run goes on to its end (by hand when `reduced`).
-function engage(state, reduced) {
-  const open = { ...state, open: true };
-  return { ...open, playing: !reduced && open.index < open.last };
-}
-
-// What the single control does: reduced steps; a playing run pauses; a run at its limit starts over; otherwise it plays.
-function press(state, reduced) {
-  if (reduced) return stepOnce(state);
-  if (state.playing) return { ...state, playing: false };
-  if (atLimit(state)) return { ...state, index: 0, playing: true };
-  return { ...state, playing: true };
-}
-
-function controlLabel(state, reduced) {
-  if (reduced) return "Step";
-  if (state.playing) return "Pause";
-  return atLimit(state) ? "Replay" : "Play";
-}
-
-// The control does nothing (shown as unavailable) when the reduced-motion stepping has reached its limit.
-function controlDisabled(state, reduced) {
-  return reduced && atLimit(state);
-}
-
-// True once the run has reached its end after the gate opened: the reveal may show.
-function finished(state) {
-  return state.open && state.index >= state.last;
-}
-
-// The reader moved keyboard focus into the controls: a playing run stops where it is.
-function pause(state) {
-  return state.playing ? { ...state, playing: false } : state;
-}
-
-// The clock runs only while the run is playing, on screen and in a visible tab.
-function running(state, env) {
-  return state.playing && env.onScreen && env.tabVisible;
-}
-
-// The reveal waits only while the run plays on after the gate has opened; in any other state it may show.
-function holdsReveal(state) {
-  return state.open && state.playing;
-}
-
-// Where the run is, for the page and its checks: "playing", "gate" (held, waiting for the prediction), "done" or "paused".
-function phase(state) {
-  if (finished(state)) return "done";
-  if (state.playing) return "playing";
-  return !state.open && state.index >= state.gate ? "gate" : "paused";
-}
-
-// "Step 3 of 44" for the shown step.
-function positionText(state) {
-  return "Step " + (state.index + 1) + " of " + (state.last + 1);
-}
-
-window.Hero = { STEP_MS, gateIndex, start, limit, atLimit, tick, stepOnce, engage, press, controlLabel, controlDisabled, finished, pause, running, holdsReveal, phase, positionText };
-})();
 // Page code, shared helpers. Plain scripts below this line share the window.SDP namespace.
 (function () {
   "use strict";
@@ -1377,7 +1208,7 @@ window.Hero = { STEP_MS, gateIndex, start, limit, atLimit, tick, stepOnce, engag
 
   S.store = { load: load, save: save, erase: erase };
 }());
-// Page code, predict-then-reveal: the hero and step 1 and 2 of each unit. The static page holds the options as
+// Page code, predict-then-reveal: step 1 and 2 of each unit. The static page holds the options as
 // <details> and the recorded run in the open; scripts hide the run until the reader has predicted.
 (function () {
   "use strict";
@@ -1453,16 +1284,13 @@ window.Hero = { STEP_MS, gateIndex, start, limit, atLimit, tick, stepOnce, engag
     reveal.focus();
   }
 
-  // In the hero the recorded run plays on after a prediction, and the reveal waits until it has stopped.
   function showAnswered(scope, unit, answer, fresh) {
     var host = S.$(".predict", scope);
     var reveal = S.$(".reveal", scope);
     host.replaceChildren(verdict(unit, answer));
     runHint(scope, false);
     S.$(".live", scope).textContent = Predict.announcement(unit.predict, answer.choice, unit.run.without);
-    var wait = fresh && scope.id === "hero" && S.heroView.hold(function (byItself) { showReveal(reveal, byItself); });
-    if (wait) reveal.hidden = true;
-    else showReveal(reveal, fresh);
+    showReveal(reveal, fresh);
   }
 
   function record(scope, unit, choice, sure) {
@@ -1502,38 +1330,8 @@ window.Hero = { STEP_MS, gateIndex, start, limit, atLimit, tick, stepOnce, engag
     S.$(".predict", scope).replaceChildren(buildForm(scope, unit, function (choice, sure) { record(scope, unit, choice, sure); }));
   }
 
-  // Replaces the hero's content with another pattern's own: its strip, setup, question and whole recorded run.
-  function fillHero(hero, unit) {
-    hero.dataset.pattern = unit.id;
-    hero.replaceChildren.apply(hero, Predict.heroBlock(h, unit).filter(Boolean));
-  }
-
-  function chooseHero(heroId, rebuild) {
-    var hero = S.$("#hero");
-    if (!hero) return;
-    if (rebuild || hero.dataset.pattern !== heroId) fillHero(hero, S.unitsById[heroId]);
-    initScope(hero);
-  }
-
-  function dueUnitId() {
-    var today = S.today();
-    var best = null;
-    S.deck.forEach(function (q) {
-      var card = S.state.review.cards[Review.cardKey(q)];
-      if (card && card.due <= today && (best === null || card.due < best.due)) best = { due: card.due, unit: q.unit };
-    });
-    return best ? best.unit : null;
-  }
-
   S.predictView = {
-    // `rebuild` (after an erase or an import) always rebuilds the hero from data, which drops a running print
-    // animation and the reveal's focus attribute along with the old elements.
-    init: function (opts) {
-      var ids = S.data.units.map(function (u) { return u.id; });
-      var counts = {};
-      S.data.units.forEach(function (u) { counts[u.id] = u.trace ? u.trace.without.steps.length : 0; });
-      var choice = Predict.heroChoice(ids, S.state.learn.predict, dueUnitId(), counts);
-      if (choice) chooseHero(choice, !!(opts && opts.rebuild));
+    init: function () {
       S.$$(".unit").forEach(initScope);
     },
   };
@@ -1611,6 +1409,11 @@ window.Hero = { STEP_MS, gateIndex, start, limit, atLimit, tick, stepOnce, engag
       Learn.calibrationLine(Learn.calibration(results)) + ". " + nextDueLine();
   }
 
+  // A unit link ("#u-<id>-s<n>") lives on that pattern's page; a note link stays on this one.
+  function pagePath(href) {
+    return href.replace(/^#u-([a-z0-9_]+)-s[0-9]+$/, "p/$1.html$&");
+  }
+
   // The links under the closing line: the cards answered sure and wrong; empty when there were none.
   function wrongLinks(results) {
     var unitTitles = {};
@@ -1620,7 +1423,7 @@ window.Hero = { STEP_MS, gateIndex, start, limit, atLimit, tick, stepOnce, engag
     var found = Learn.calibrationLinks(Learn.calibration(results).wrong, S.deck, unitTitles, noteTitles);
     if (found.length === 0) return null;
     return h("p", { class: "calibration" }, "Sure and wrong: ",
-      found.map(function (l) { return h("a", { href: l.href, text: l.text }); }));
+      found.map(function (l) { return h("a", { href: pagePath(l.href), text: l.text }); }));
   }
 
   // Runs `cards` (deck cards) in `host`; onDone(results) after the closing line is shown.
@@ -1894,6 +1697,7 @@ window.Hero = { STEP_MS, gateIndex, start, limit, atLimit, tick, stepOnce, engag
 
   function initControl() {
     var control = S.$("#level-control");
+    if (!control) return;
     control.hidden = false;
     S.$$("input", control).forEach(function (r) {
       r.addEventListener("change", function () { if (r.checked) choose(Number(r.value)); });
@@ -2286,214 +2090,8 @@ window.Hero = { STEP_MS, gateIndex, start, limit, atLimit, tick, stepOnce, engag
     },
   };
 }());
-// Page code, the hero's recorded run. The static page holds the diagram of the hero's `without` run cut at the gate (the
-// last step before the outcome). Scripts replace it with a player: a copy of the unit's diagram made of only the steps up
-// to the gate, which shows one step more every STEP_MS and holds at the gate until the reader predicts. Only then is the
-// full diagram (the outcome steps, the final stage's band and label) put in the page; the run plays on to its end and
-// the predict view shows the reveal. One control: Play, Pause, Replay (Step under reduced motion, which never autoplays).
-// The run pauses off-screen, in a hidden tab, and when keyboard focus enters the controls. The rules live in hero.js.
-(function () {
-  "use strict";
-  var S = window.SDP;
-  var h = S.h;
-  var hv = null;
-  var tabVisible = !document.hidden;
-
-  function stripIds(root) {
-    S.$$("[id]", root).forEach(function (el) { el.removeAttribute("id"); });
-  }
-
-  // The unit's full `without` lane header and body, copied, or null when the page has none.
-  function copyDiagram(unitId) {
-    var scn = S.$('#u-' + unitId + ' .trace-scn[data-scenario="without"]');
-    var head = scn && S.$(".seq-head", scn);
-    var body = scn && S.$(".seq", scn);
-    if (!head || !body) return null;
-    var pair = { head: head.cloneNode(true), body: body.cloneNode(true) };
-    stripIds(pair.head);
-    stripIds(pair.body);
-    return pair;
-  }
-
-  function firstY(el) {
-    var own = el.getAttribute("y");
-    if (own !== null) return Number(own);
-    var span = S.$("tspan", el);
-    return span ? Number(span.getAttribute("y")) : -Infinity;
-  }
-
-  // A copy of `full` with everything past the gate removed: the steps after it and the shapes, texts and chips that lie
-  // below the gate step's row (the final stage's band and label). The view is cut to the same line.
-  function cutBody(full, gateStep, gateIndexOfStep) {
-    var cut = full.cloneNode(true);
-    var row = S.$('.st[data-step="' + gateStep + '"] .hl', cut);
-    var line = Number(row.getAttribute("y")) + Number(row.getAttribute("height"));
-    S.$$(".st", cut).forEach(function (g) { if (gateIndexOfStep(g.dataset.step) > gateIndexOfStep(gateStep)) g.remove(); });
-    S.$$(".band, .chip, .band-label, .at", cut).forEach(function (el) { if (firstY(el) >= line) el.remove(); });
-    var box = cut.viewBox.baseVal;
-    cut.setAttribute("viewBox", [box.x, box.y, box.width, line - box.y + 2].join(" "));
-    return cut;
-  }
-
-  function paintDiagram(v) {
-    if (v.state.open && v.body !== v.full) {
-      v.body.replaceWith(v.full);
-      v.body = v.full;
-    }
-    S.$$(".st", v.body).forEach(function (g) {
-      var i = v.stepIndex[g.dataset.step];
-      g.classList.toggle("future", i > v.state.index);
-      g.classList.toggle("cur", i === v.state.index);
-    });
-    var cur = S.$(".st.cur", v.body);
-    if (cur) keepInView(v.box, cur);
-  }
-
-  // Keeps the newest step at the bottom of the diagram's own scroll box; the page itself never scrolls.
-  function keepInView(box, el) {
-    var rect = el.getBoundingClientRect();
-    var top = rect.top - box.getBoundingClientRect().top + box.scrollTop;
-    if (top + rect.height * 2 > box.scrollTop + box.clientHeight) box.scrollTop = top + rect.height * 2 - box.clientHeight;
-  }
-
-  function paint(v) {
-    var step = v.trace.steps[v.state.index];
-    v.button.textContent = Hero.controlLabel(v.state, v.reduced);
-    v.button.setAttribute("aria-disabled", String(Hero.controlDisabled(v.state, v.reduced)));
-    v.position.textContent = Hero.positionText(v.state);
-    v.fig.dataset.state = Hero.phase(v.state);
-    v.sentence.textContent = Player.sentence(step, v.trace.stages);
-    paintDiagram(v);
-  }
-
-  function clock(v) {
-    var env = { onScreen: v.onScreen, tabVisible: tabVisible };
-    var run = Hero.running(v.state, env);
-    if (run && v.timer === null) v.timer = window.setInterval(function () { set(v, Hero.tick(v.state)); }, Hero.STEP_MS);
-    if (!run && v.timer !== null) { window.clearInterval(v.timer); v.timer = null; }
-  }
-
-  // The pending reveal comes once the run is no longer playing on; `byItself` says the run reached its end unaided
-  // (only then does the reveal take focus; after a Pause the reader's focus stays where it is).
-  function releaseIfDue(v) {
-    if (!v.release || !v.state.open || Hero.holdsReveal(v.state)) return;
-    var release = v.release;
-    v.release = null;
-    release(Hero.finished(v.state) && !v.paused);
-  }
-
-  function settle(v) {
-    paint(v);
-    clock(v);
-    releaseIfDue(v);
-  }
-
-  function set(v, state) {
-    v.state = state;
-    settle(v);
-  }
-
-  // A press, a focus or a motion setting that stops a playing run is not the run ending by itself.
-  function byReader(v, state) {
-    v.paused = !state.playing;
-    set(v, state);
-  }
-
-  function teardown() {
-    if (!hv) return;
-    var v = hv;
-    hv = null;
-    if (v.timer !== null) window.clearInterval(v.timer);
-    if (v.watch) v.watch.disconnect();
-    v.motion.removeEventListener("change", v.onMotion);
-    if (v.release) { var release = v.release; v.release = null; release(false); }
-  }
-
-  function build(v) {
-    v.button = h("button", { type: "button", class: "hero-play" });
-    v.position = h("span", { class: "hero-position" });
-    v.sentence = h("p", { class: "hero-sentence" });
-    var controls = h("div", { class: "hero-controls" }, v.button, v.position);
-    v.fig.replaceChildren(v.box, controls, v.sentence);
-    v.button.addEventListener("click", function () { byReader(v, Hero.press(v.state, v.reduced)); });
-    controls.addEventListener("focusin", function (event) {
-      if (event.target.matches(":focus-visible")) byReader(v, Hero.pause(v.state));
-    });
-  }
-
-  function watchScreen(v) {
-    v.onScreen = true;
-    if (typeof IntersectionObserver !== "function") return;
-    v.watch = new IntersectionObserver(function (entries) {
-      v.onScreen = entries[entries.length - 1].isIntersecting;
-      clock(v);
-    });
-    v.watch.observe(v.fig);
-  }
-
-  // Reduced motion turned on while the page is open: autoplay stops where it is.
-  function watchMotion(v) {
-    v.motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    v.onMotion = function () {
-      v.reduced = v.motion.matches;
-      byReader(v, v.reduced ? Hero.pause(v.state) : v.state);
-    };
-    v.motion.addEventListener("change", v.onMotion);
-  }
-
-  function mount() {
-    var hero = S.$("#hero");
-    var unit = hero && S.unitsById[hero.dataset.pattern];
-    var fig = hero && S.$(".hero-run", hero);
-    var pair = unit && unit.trace && fig ? copyDiagram(unit.id) : null;
-    if (!pair) return null;
-    var trace = unit.trace.without;
-    var answered = !!S.state.learn.predict[unit.id];
-    var stepIndex = {};
-    trace.steps.forEach(function (s, i) { stepIndex[s.n] = i; });
-    var gateStep = trace.steps[Hero.gateIndex(trace)].n;
-    var v = {
-      fig: fig, trace: trace, reduced: S.reducedMotion(), release: null, timer: null, watch: null, paused: false,
-      stepIndex: stepIndex, full: pair.body, state: null,
-    };
-    v.state = Hero.start(trace, v.reduced, answered);
-    v.body = answered ? pair.body : cutBody(pair.body, gateStep, function (n) { return stepIndex[n]; });
-    v.box = h("div", { class: "seq-box hero-box", tabindex: "0", role: "region", "aria-label": "Sequence diagram of the run, scrolls" }, pair.head, v.body);
-    build(v);
-    watchScreen(v);
-    watchMotion(v);
-    if (!v.reduced && !answered) v.state = Hero.press(v.state, false);
-    settle(v);
-    return v;
-  }
-
-  document.addEventListener("visibilitychange", function () {
-    tabVisible = !document.hidden;
-    if (hv) clock(hv);
-  });
-
-  S.heroView = {
-    // Builds the player for the page's current hero pattern; call again after the hero is rebuilt. A reveal still
-    // waiting on the old player is shown first.
-    init: function () {
-      teardown();
-      hv = mount();
-    },
-    // The reader has predicted: the gate opens. Returns true when the run now plays on and the reveal must wait;
-    // `release(byItself)` is called once, when the run has stopped.
-    hold: function (release) {
-      if (!hv) return false;
-      hv.state = Hero.engage(hv.state, hv.reduced);
-      hv.paused = false;
-      if (!Hero.holdsReveal(hv.state)) { settle(hv); return false; }
-      hv.release = release;
-      settle(hv);
-      return true;
-    },
-  };
-}());
 // Page code, boot: loads the stored progress, wires each view, and keeps the marks (lane strips, step rail, card
-// text, hero line) in step with it. Without scripts none of this runs and the page still reads in full.
+// text) in step with it. Without scripts none of this runs and the page still reads in full.
 (function () {
   "use strict";
   var S = window.SDP;
@@ -2536,22 +2134,12 @@ window.Hero = { STEP_MS, gateIndex, start, limit, atLimit, tick, stepOnce, engag
       S.state.hadStored ? held + " of " + S.plural(keys.length, "question") + " held 2+ days" : "";
   }
 
-  function paintHero() {
-    var status = S.$("#hero-status");
-    if (!status) return;
-    var started = S.data.units.filter(function (u) { return S.state.learn.predict[u.id]; }).length;
-    var n = S.cardsView.counts();
-    status.textContent = Learn.readyLine(n.due, n.fresh) + ". " + Predict.startedLine(started, S.data.units.length);
-    status.hidden = false;
-  }
-
   function refresh() {
     S.data.units.forEach(function (unit) {
       paintStrips(unit.id, unit);
       paintCard(unit.id, unit);
       paintRail(unit.id);
     });
-    paintHero();
     paintChecks();
   }
 
@@ -2616,8 +2204,12 @@ window.Hero = { STEP_MS, gateIndex, start, limit, atLimit, tick, stepOnce, engag
     box.hidden = false;
     input.addEventListener("input", function () {
       var ids = Search.rank(input.value, S.data.units);
-      S.$$("#cards li").forEach(function (li) {
-        li.hidden = ids.indexOf(S.$(".card", li).dataset.id) < 0;
+      // Each card's list item, not the lane cells inside the card: those are list items too.
+      S.$$("#cards .card").forEach(function (card) {
+        card.parentElement.hidden = ids.indexOf(card.dataset.id) < 0;
+      });
+      S.$$("#cards .path-group").forEach(function (group) {
+        group.hidden = S.$$(".card", group).every(function (card) { return card.parentElement.hidden; });
       });
       var top = ids.length ? S.unitsById[ids[0]].title : "";
       S.$("#search-status").textContent = Search.statusText(ids.length, S.data.units.length, top);
@@ -2636,9 +2228,17 @@ window.Hero = { STEP_MS, gateIndex, start, limit, atLimit, tick, stepOnce, engag
     S.$$("details.menu, details.cmp-full, details.cmp-method, details.sweep-explain").forEach(function (d) { d.open = false; });
   }
 
+  // A link shared before the index became a catalogue ("#u-<id>" or "#u-<id>-s<n>") opens that pattern's page.
+  function redirectOldLink() {
+    var m = /^#u-([a-z0-9_]+)(-s[0-9]+)?$/.exec(location.hash);
+    if (!m || !S.$("#map") || !S.unitsById[m[1]]) return false;
+    location.replace("p/" + m[1] + ".html" + (m[2] ? location.hash : ""));
+    return true;
+  }
+
+  if (redirectOldLink()) return;
   S.store.load();
   S.predictView.init();
-  S.heroView.init();
   S.cardsView.init();
   S.progress.init();
   S.levelView.init();
@@ -2649,8 +2249,7 @@ window.Hero = { STEP_MS, gateIndex, start, limit, atLimit, tick, stepOnce, engag
   collapseOnPhones();
   // After an erase or an import: views are rebuilt from the new state.
   S.reset = function () {
-    S.predictView.init({ rebuild: true });
-    S.heroView.init();
+    S.predictView.init();
     clearChecks();
     S.playerView.reset();
     S.levelView.apply();

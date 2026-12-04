@@ -12,17 +12,14 @@
 <header class="topbar">
   <a class="brand" href="#top">{{title}}</a>
   <details class="menu" open><summary>Menu</summary>
-  <nav aria-label="Sections">{{paths_link}} <a href="#map">Patterns</a> <a href="#review" id="nav-review" hidden>Review</a> <a href="#progress" id="nav-progress" hidden>Progress</a> {{measured_link}} {{coverage_link}} {{notes_link}} {{glossary_link}}</nav>
+  <nav aria-label="Sections"><a href="#map">Patterns</a> <a href="#review" id="nav-review" hidden>Review</a> <a href="#progress" id="nav-progress" hidden>Progress</a> {{measured_link}} {{coverage_link}} {{notes_link}} {{glossary_link}}</nav>
   </details>
-  {{start_link}}
-  {{level_control}}
 </header>
 <main id="top">
-{{hero}}
-{{paths}}
-<noscript><p class="muted">Scripts add: the run stays hidden until you predict, review cards, search, and progress saved in this browser. Everything else reads without them.</p></noscript>
+{{intro}}
+<noscript><p class="muted">Scripts add search, review cards, and progress saved in this browser. Everything else reads without them.</p></noscript>
 <section class="map" id="map" aria-labelledby="map-h">
-  <h2 id="map-h">Patterns ({{count}} written)</h2>
+  <h2 id="map-h">Patterns</h2>
   <div class="search" id="search" hidden>
     <label for="search-q">Search patterns</label>
     <input type="search" id="search-q" autocomplete="off">
@@ -50,7 +47,6 @@
   <p id="progress-confirm" class="confirm" hidden></p>
   <p id="progress-msg" role="status" aria-live="polite"></p>
 </section>
-{{units}}
 {{coverage}}
 {{measured}}
 {{notes}}

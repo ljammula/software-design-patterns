@@ -1,4 +1,4 @@
-"""HTML for the Paths band, the Coverage band and the top-bar start link, from paths.json, catalogue.json and the
+"""HTML for the intro (title, one sentence, start button) and the Coverage band, from paths.json, catalogue.json and the
 written patterns. Static markup; it reads in full without scripts."""
 from render import esc
 from render_levels import level_mark
@@ -8,39 +8,8 @@ def level_of(row):
     return row["level"] if row.get("level") in (1, 2, 3) else 2
 
 
-def path_item(row, written):
-    """One pattern in a path: a link, its level and a short link to its own page when written, greyed with the word planned when not."""
-    mark = level_mark(level_of(row))
-    pid = esc(row["id"])
-    if row["id"] in written:
-        return (f'<li class="path-item written" data-id="{pid}"><a href="#u-{pid}">{esc(row["title"])}</a> {mark} '
-                f'<a class="page-link" href="p/{pid}.html">page</a></li>')
-    return (f'<li class="path-item planned" data-id="{pid}"><span class="path-title">{esc(row["title"])}</span> {mark} '
-            '<span class="path-status">planned</span></li>')
-
-
-def render_path(path, rows, written):
-    items = "".join(path_item(rows[pid], written) for pid in path["patterns"] if pid in rows)
-    done = sum(1 for pid in path["patterns"] if pid in written)
-    return (f'<article class="path" id="path-{esc(path["id"])}" aria-labelledby="path-{esc(path["id"])}-h">'
-            f'<h3 id="path-{esc(path["id"])}-h">{esc(path["title"])}</h3><p>{esc(path["summary"])}</p>'
-            f'<p class="path-count muted">{done} of {len(path["patterns"])} written</p><ol class="path-list">{items}</ol></article>')
-
-
 def usable(paths, catalogue):
     return bool(paths) and bool(catalogue) and all(isinstance(p.get("patterns"), list) for p in paths)
-
-
-def render_paths(paths, catalogue, patterns):
-    """The Paths band: one card per path, its patterns in learning order."""
-    if not usable(paths, catalogue):
-        return ""
-    rows = {r["id"]: r for r in catalogue}
-    written = {p["id"]: p for p in patterns}
-    cards = "".join(render_path(p, rows, written) for p in paths)
-    return (f'<section class="band" id="paths" aria-labelledby="paths-h"><h2 id="paths-h">Paths</h2>'
-            f'<p class="muted">Each path lists patterns in the order to learn them: the gentlest first.</p>'
-            f'<div class="paths">{cards}</div></section>')
 
 
 def origin_text(row):
@@ -51,7 +20,7 @@ def origin_text(row):
 
 def coverage_row(row, written):
     pid = esc(row["id"])
-    title = f'<a href="#u-{pid}">{esc(row["title"])}</a>' if row["id"] in written else esc(row["title"])
+    title = f'<a href="p/{pid}.html">{esc(row["title"])}</a>' if row["id"] in written else esc(row["title"])
     status = "written" if row["id"] in written else "planned"
     return (f'<tr class="{status}"><th scope="row">{title}</th><td>{level_mark(level_of(row))}</td>'
             f'<td>{status}</td><td>{esc(origin_text(row))}</td></tr>')
@@ -94,12 +63,18 @@ def start_target(paths, catalogue, patterns):
     return None
 
 
-def render_start_link(paths, catalogue, patterns):
-    if not usable(paths, catalogue):
-        return ""
-    pid = start_target(paths, catalogue, patterns)
-    target = f"#u-{esc(pid)}" if pid else "#paths"  # no level 1 pattern is written yet: open the Paths band instead
-    return f'<a class="start-link" href="{target}">New here? Start with the path</a>'
+INTRO_SENTENCE = "Each pattern asks you to predict what breaks, shows a recorded run with and without the pattern, then explains why."
+
+
+def render_intro(site_title, paths, catalogue, patterns):
+    """The top of the index: the site title, what a pattern page does, and a button to the first pattern to learn."""
+    pid = start_target(paths, catalogue, patterns) if usable(paths, catalogue) else None
+    titles = {p["id"]: p["title"] for p in patterns}
+    if pid:
+        button = f'<a class="start-button" href="p/{esc(pid)}.html">Start with {esc(titles[pid])}</a>'
+    else:
+        button = '<a class="start-button" href="#map">Browse the patterns</a>'  # no level 1 pattern is written yet
+    return f'<section class="intro" id="intro"><h1>{esc(site_title)}</h1><p>{esc(INTRO_SENTENCE)}</p><p>{button}</p></section>'
 
 
 def planned_entries(paths, catalogue, patterns):

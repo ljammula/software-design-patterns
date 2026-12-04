@@ -1,5 +1,5 @@
 // Page code, boot: loads the stored progress, wires each view, and keeps the marks (lane strips, step rail, card
-// text, hero line) in step with it. Without scripts none of this runs and the page still reads in full.
+// text) in step with it. Without scripts none of this runs and the page still reads in full.
 (function () {
   "use strict";
   var S = window.SDP;
@@ -42,22 +42,12 @@
       S.state.hadStored ? held + " of " + S.plural(keys.length, "question") + " held 2+ days" : "";
   }
 
-  function paintHero() {
-    var status = S.$("#hero-status");
-    if (!status) return;
-    var started = S.data.units.filter(function (u) { return S.state.learn.predict[u.id]; }).length;
-    var n = S.cardsView.counts();
-    status.textContent = Learn.readyLine(n.due, n.fresh) + ". " + Predict.startedLine(started, S.data.units.length);
-    status.hidden = false;
-  }
-
   function refresh() {
     S.data.units.forEach(function (unit) {
       paintStrips(unit.id, unit);
       paintCard(unit.id, unit);
       paintRail(unit.id);
     });
-    paintHero();
     paintChecks();
   }
 
@@ -122,8 +112,12 @@
     box.hidden = false;
     input.addEventListener("input", function () {
       var ids = Search.rank(input.value, S.data.units);
-      S.$$("#cards li").forEach(function (li) {
-        li.hidden = ids.indexOf(S.$(".card", li).dataset.id) < 0;
+      // Each card's list item, not the lane cells inside the card: those are list items too.
+      S.$$("#cards .card").forEach(function (card) {
+        card.parentElement.hidden = ids.indexOf(card.dataset.id) < 0;
+      });
+      S.$$("#cards .path-group").forEach(function (group) {
+        group.hidden = S.$$(".card", group).every(function (card) { return card.parentElement.hidden; });
       });
       var top = ids.length ? S.unitsById[ids[0]].title : "";
       S.$("#search-status").textContent = Search.statusText(ids.length, S.data.units.length, top);
@@ -142,9 +136,17 @@
     S.$$("details.menu, details.cmp-full, details.cmp-method, details.sweep-explain").forEach(function (d) { d.open = false; });
   }
 
+  // A link shared before the index became a catalogue ("#u-<id>" or "#u-<id>-s<n>") opens that pattern's page.
+  function redirectOldLink() {
+    var m = /^#u-([a-z0-9_]+)(-s[0-9]+)?$/.exec(location.hash);
+    if (!m || !S.$("#map") || !S.unitsById[m[1]]) return false;
+    location.replace("p/" + m[1] + ".html" + (m[2] ? location.hash : ""));
+    return true;
+  }
+
+  if (redirectOldLink()) return;
   S.store.load();
   S.predictView.init();
-  S.heroView.init();
   S.cardsView.init();
   S.progress.init();
   S.levelView.init();
@@ -155,8 +157,7 @@
   collapseOnPhones();
   // After an erase or an import: views are rebuilt from the new state.
   S.reset = function () {
-    S.predictView.init({ rebuild: true });
-    S.heroView.init();
+    S.predictView.init();
     clearChecks();
     S.playerView.reset();
     S.levelView.apply();

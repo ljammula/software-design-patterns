@@ -40,14 +40,20 @@ class BuildFilesTest(unittest.TestCase):
     def test_deterministic(self):
         self.assertEqual(build.build_files(site_tree()), build.build_files(site_tree()))
 
-    def test_every_pattern_has_a_section_and_card(self):
+    def test_index_has_a_card_for_each_pattern_and_no_lesson(self):
         page = build.build_files(site_tree())["index.html"]
         for pid in ("alpha", "beta"):
-            self.assertIn(f'<section class="unit" id="u-{pid}"', page)
-            self.assertIn(f'href="#u-{pid}"', page)
+            self.assertIn(f'href="p/{pid}.html" data-id="{pid}"', page)
+            self.assertNotIn(f'<section class="unit" id="u-{pid}"', page)
+        self.assertNotIn("#u-", page.replace('id="u-', ""))
+
+    def test_every_pattern_page_has_its_lesson(self):
+        files = build.build_files(site_tree())
+        for pid in ("alpha", "beta"):
+            self.assertIn(f'<section class="unit" id="u-{pid}"', files[f"p/{pid}.html"])
 
     def test_text_is_escaped(self):
-        page = build.build_files(with_summary("<script>alert(1)</script>"))["index.html"]
+        page = build.build_files(with_summary("<script>alert(1)</script>"))["p/alpha.html"]
         self.assertNotIn("<script>alert", page)
         self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", page)
 
@@ -60,46 +66,62 @@ class BuildFilesTest(unittest.TestCase):
         self.assertTrue(disclaimer.html_has_disclaimer(page))
 
     def test_unstamped_book_reference_and_chapter_hidden(self):
-        page = build.build_files(site_tree())["index.html"]
+        page = build.build_files(site_tree())["p/alpha.html"]
         self.assertIn("Book chapter: 1st ed. ch. 3", page)
         self.assertIn("1st ed., ch. 3: Storage", page)
         self.assertNotIn("2nd ed.", page)
         self.assertNotIn("Encoding", page)
 
     def test_confused_with_links_only_written_patterns(self):
-        page = build.build_files(site_tree())["index.html"]
-        self.assertIn('<a href="#u-beta">beta</a>', page)
+        page = build.build_files(site_tree())["p/alpha.html"]
+        self.assertIn('<a href="beta.html">beta</a>', page)
         self.assertIn("<code>gamma</code>", page)
-        self.assertNotIn("#u-gamma", page)
+        self.assertNotIn("gamma.html", page)
 
     def test_quiz_options_keep_why_in_details(self):
-        page = build.build_files(site_tree())["index.html"]
+        page = build.build_files(site_tree())["p/alpha.html"]
         self.assertIn("<details><summary>A fixed number of tries</summary>", page)
 
     def test_run_block_shows_command_and_output(self):
-        page = build.build_files(site_tree())["index.html"]
+        page = build.build_files(site_tree())["p/alpha.html"]
         self.assertIn("<code>go run ./patterns/alpha</code>", page)
         self.assertIn("setup for alpha &lt;ran&gt; &amp; done</pre>", page)
 
     def test_unit_has_six_steps_in_order_and_the_rail_follows_the_content(self):
-        page = build.build_files(site_tree())["index.html"]
-        unit = page[page.index('<section class="unit" id="u-alpha"'):page.index('<section class="unit" id="u-beta"')]
+        page = build.build_files(site_tree())["p/alpha.html"]
+        unit = page[page.index('<section class="unit" id="u-alpha"'):]
         steps = [unit.index(f'data-step="{n}" aria-labelledby') for n in range(1, 7)]
         self.assertEqual(steps, sorted(steps))
         self.assertGreater(unit.index('<nav class="rail"'), steps[-1])
 
     def test_expect_is_split_into_setup_both_arms_and_conclusion(self):
-        page = build.build_files(site_tree())["index.html"]
+        page = build.build_files(site_tree())["p/alpha.html"]
         self.assertIn('class="run setup" tabindex="0" aria-label="Setup">setup for alpha', page)
         self.assertIn('class="run arm without" tabindex="0">without the pattern\n  bad: stale</pre>', page)
         self.assertIn('class="run arm with" tabindex="0">with the pattern\n  good: fresh</pre>', page)
         self.assertIn('class="run conclusion" tabindex="0">conclusion &amp; end</pre>', page)
 
-    def test_hero_asks_the_first_pattern_and_cards_show_the_question(self):
-        page = build.build_files(site_tree())["index.html"]
-        self.assertIn('<h1 class="predict-q" id="hero-q">Does the retry ladder stop?</h1>', page)
-        self.assertNotIn("data-summary", page)
-        self.assertIn(">Does the retry ladder stop?</span>", page)
+    def test_cards_show_the_question_and_the_lesson_asks_it(self):
+        files = build.build_files(site_tree())
+        self.assertNotIn("data-summary", files["index.html"])
+        self.assertIn(">Does the retry ladder stop?</span>", files["index.html"])
+        self.assertIn('<p class="predict-q">Does the retry ladder stop?</p>', files["p/alpha.html"])
+
+    def test_index_data_is_slim_and_pattern_pages_keep_the_full_unit(self):
+        tree = site_tree()
+        files = build.build_files(tree)
+        index = json.loads(files["index.html"].split('id="sdp-data">')[1].split("</script>")[0])
+        page = json.loads(files["p/alpha.html"].split('id="sdp-data">')[1].split("</script>")[0])
+        for unit in index["units"]:
+            self.assertEqual(sorted(unit), ["aliases", "canonical", "checks", "id", "lanes", "level", "path", "predict", "problem",
+                                            "summary", "title", "use_when"])
+            self.assertEqual(sorted(unit["predict"]), ["question"])
+        self.assertEqual([u["id"] for u in index["units"]], ["alpha", "beta"])
+        full = page["units"][0]
+        self.assertEqual(len(page["units"]), 1)
+        for key in ("run", "pitch"):
+            self.assertIn(key, full)
+        self.assertIn("options", full["predict"])
 
     def test_script_data_cannot_end_its_element(self):
         page = build.build_files(site_tree())["index.html"]

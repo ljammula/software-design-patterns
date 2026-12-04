@@ -1,0 +1,12 @@
+[
+  {"expectText": {"selector": "#intro h1", "includes": "Data-system design patterns"}},
+  {"expectTextMatches": {"selector": "#intro .start-button", "regex": "^Start with .+"}},
+  {"expectText": {"selector": "#path-replication_and_sharding .card[data-id=\"quorum_reads_writes\"]", "includes": "Quorum reads and writes"}},
+  {"expectText": {"selector": "#glossary", "includes": "sloppy quorum"}},
+  {"expectText": {"selector": "#measured", "includes": "Quorum reads and writes"}},
+  {"expectHidden": "#level-control"},
+  {"expectHidden": "#review"},
+  {"expectHidden": "#search"},
+  {"expectHidden": ".unit"},
+  {"expectText": {"selector": "#disclaimer", "includes": "Independent of the authors and O'Reilly"}}
+]

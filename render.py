@@ -1,4 +1,4 @@
-"""HTML for the pages: the hero, the pattern cards, and each pattern unit with its six steps.
+"""HTML for the pages: the pattern cards grouped by path, and each pattern unit with its six steps.
 
 Everything here is static markup that reads without scripts. Scripts upgrade it: they hide the recorded run until
 the reader has predicted, turn the options into a radio group, and show the review, search and progress bands."""
@@ -8,7 +8,6 @@ import json
 from catalogue import visible_chapters, visible_references
 from checks.patterns import expect_blocks
 from render_compare import render_compare, usable
-from render_hero_run import hero_pattern, render_hero_run
 from trace_view import render_trace, traces_payload
 from render_levels import (
     Glossifier, level_mark, learn_first, render_basics, render_deep_dive, render_glosses, render_run_tabs,
@@ -44,18 +43,41 @@ def render_strip(lanes):
 def card(p, titles):
     mark = level_mark(p["level"]) if p.get("level") in (1, 2, 3) else ""
     return (
-        f'<li><a class="card" href="#u-{esc(p["id"])}" data-id="{esc(p["id"])}">{render_strip(p["lanes"])}'
+        f'<li><a class="card" href="p/{esc(p["id"])}.html" data-id="{esc(p["id"])}">{render_strip(p["lanes"])}'
         f'<span class="card-title">{esc(p["title"])}</span>{mark}'
         f'<span class="card-summary">{esc(p["predict"]["question"])}</span>'
         f'{learn_first(p.get("requires", []), titles)}</a></li>'
     )
 
 
-def render_map(patterns):
+def card_groups(patterns, paths):
+    """[(id, title, summary, [pattern])] in paths.json order, then the patterns in no path; empty groups are left out."""
+    by_id = {p["id"]: p for p in patterns}
+    placed = set()
+    groups = []
+    for path in paths:
+        members = [by_id[i] for i in path.get("patterns", []) if i in by_id and i not in placed]
+        placed.update(p["id"] for p in members)
+        groups.append((path["id"], path["title"], path.get("summary", ""), members))
+    groups.append(("other", "Other patterns", "", [p for p in patterns if p["id"] not in placed]))
+    return [g for g in groups if g[3]]
+
+
+def render_group(group, titles):
+    gid, title, summary, members = group
+    blurb = f'<p class="muted">{esc(summary)}</p>' if summary else ""
+    return (
+        f'<section class="path-group" id="path-{esc(gid)}" aria-labelledby="path-{esc(gid)}-h"><h3 id="path-{esc(gid)}-h">{esc(title)}</h3>'
+        f'{blurb}<ul class="cards">{"".join(card(p, titles) for p in members)}</ul></section>'
+    )
+
+
+def render_map(patterns, paths=()):
+    """The catalogue: one group of cards per learning path, then any pattern that is in no path."""
     if not patterns:
         return '<p class="muted">No patterns are written yet.</p>'
     titles = {p["id"]: p["title"] for p in patterns}
-    return '<ul class="cards" id="cards">' + "".join(card(p, titles) for p in patterns) + "</ul>"
+    return '<div id="cards">' + "".join(render_group(g, titles) for g in card_groups(patterns, paths)) + "</div>"
 
 
 def block(heading, body):
@@ -115,26 +137,6 @@ def render_reveal(p, parts, glosses=None):
         f'{glossed_pre(parts.with_, "run arm with", glosses)}</div>'
         f'{conclusion}<p class="muted">Recorded by <code>{esc(p["example"]["run"])}</code></p>'
         f'{render_why_prompt(p["predict"])}</div>'
-    )
-
-
-def render_hero(patterns, traces=None):
-    if not patterns:
-        return '<section class="hero"><h1>No patterns yet</h1></section>'
-    p = hero_pattern(patterns, traces)
-    parts = arms(p)
-    pid = esc(p["id"])
-    return (
-        f'<section class="hero" id="hero" data-scope="hero" data-pattern="{pid}" aria-labelledby="hero-q">'
-        f'<div class="hero-pattern">{render_strip(p["lanes"])} <a href="#u-{pid}">{esc(p["title"])}</a></div>'
-        f'{render_setup(parts)}{render_hero_run(p, traces)}'
-        f'<h1 class="predict-q" id="hero-q">{esc(p["predict"]["question"])}</h1>'
-        f'<div class="predict" data-pattern="{pid}">{render_options(p["predict"], "options predict-options")}</div>'
-        f'{render_reveal(p, parts)}'
-        '<p class="live" role="status" aria-live="polite"></p>'
-        '<p class="hero-status" id="hero-status" hidden></p>'
-        f'<p class="hero-link"><a href="#u-{pid}">Open the full unit</a></p>'
-        "</section>"
     )
 
 
@@ -243,20 +245,29 @@ def render_unit(p, written, glossary=None, report=None, traces=None):
     )
 
 
-def script_data(patterns, results=None, planned=None, traces=None, notes=None):
-    """The facts scripts need, as JSON for an inert script element; every `<` is escaped so no text can end the element."""
-    units = []
-    for p in patterns:
-        parts = arms(p)
-        report = (results or {}).get(p["id"])
-        sweep = report.get("sweep") if usable(report) else None
-        units.append({
-            "id": p["id"], "title": p["title"], "aliases": p.get("aliases", []), "canonical": p.get("canonical", ""),
-            "summary": p["summary"], "problem": p["problem"], "use_when": p["use_when"], "path": p["path"], "level": p.get("level", 2),
-            "lanes": [lane["name"] for lane in p["lanes"]], "predict": p["predict"], "checks": p["checks"], "pitch": p["pitch"],
-            "run": {"command": p["example"]["run"], "setup": parts.setup, "without": parts.without, "with": parts.with_,
-                    "conclusion": parts.conclusion},
-            **({"sweep": sweep} if sweep else {}),
-            **({"trace": trace} if (trace := traces_payload(p, traces)) else {}),
-        })
+def slim_unit(p):
+    """What page code on the index reads of a pattern: the card, the search and the review deck. No run, trace, sweep or pitch."""
+    return {
+        "id": p["id"], "title": p["title"], "aliases": p.get("aliases", []), "canonical": p.get("canonical", ""),
+        "summary": p["summary"], "problem": p["problem"], "use_when": p["use_when"], "path": p["path"], "level": p.get("level", 2),
+        "lanes": [lane["name"] for lane in p["lanes"]], "checks": p["checks"], "predict": {"question": p["predict"]["question"]},
+    }
+
+
+def full_unit(p, report, traces):
+    parts = arms(p)
+    sweep = report.get("sweep") if usable(report) else None
+    return {
+        **slim_unit(p), "predict": p["predict"], "pitch": p["pitch"],
+        "run": {"command": p["example"]["run"], "setup": parts.setup, "without": parts.without, "with": parts.with_,
+                "conclusion": parts.conclusion},
+        **({"sweep": sweep} if sweep else {}),
+        **({"trace": trace} if (trace := traces_payload(p, traces)) else {}),
+    }
+
+
+def script_data(patterns, results=None, planned=None, traces=None, notes=None, slim=False):
+    """The facts scripts need, as JSON for an inert script element; every `<` is escaped so no text can end the element.
+    `slim` (the index) carries only what the cards, search and review read; a pattern page carries its full unit."""
+    units = [slim_unit(p) if slim else full_unit(p, (results or {}).get(p["id"]), traces) for p in patterns]
     return json.dumps({"units": units, "planned": planned or [], "notes": notes or []}, sort_keys=True).replace("<", "\\u003c")

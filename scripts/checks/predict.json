@@ -1,98 +1,17 @@
 [
- {
-  "expectHidden": "#hero .reveal"
- },
- {
-  "expectHidden": "#u-quorum_reads_writes .reveal"
- },
- {
-  "expectText": {
-   "selector": "#u-quorum_reads_writes .run-hint",
-   "includes": "Make your prediction in step 1 to see the recorded run."
-  }
- },
- {
-  "click": "#hero input[type=radio][value=\"1\"]"
- },
- {
-  "focus": "#hero .predict-form button"
- },
- {
-  "key": "Enter"
- },
- {
-  "waitVisible": "#hero .reveal"
- },
- {
-  "expectFocusWithin": "#hero .reveal"
- },
- {
-  "expectStorage": {
-   "key": "sdp-learn",
-   "includes": "\"sure\": true"
-  }
- },
- {
-  "expectHidden": "#hero .reveal[aria-hidden]"
- },
- {
-  "expectTextMatches": {
-   "selector": "#hero .arm.without",
-   "regex": "^without "
-  }
- },
- {
-  "expectTextMatches": {
-   "selector": "#hero .arm.with",
-   "regex": "^with "
-  }
- },
- {
-  "expectTextMatches": {
-   "selector": "#hero .live",
-   "regex": "^You predicted: .+ The recorded run: .+ (Right|Not this time)\\.$"
-  }
- },
- {
-  "expectTextMatches": {
-   "selector": "#hero .verdict",
-   "regex": "The recorded run: .+\\."
-  }
- },
- {
-  "expectTextMatches": {
-   "selector": "#hero-status",
-   "regex": "^\\d+ cards? ready: \\d+ new\\. 1 of \\d+ patterns started\\.$"
-  }
- },
- {
-  "expectHidden": "#hero .predict-form"
- },
- {
-  "click": "#u-quorum_reads_writes input[type=radio][value=\"0\"]"
- },
- {
-  "click": "#u-quorum_reads_writes button[data-sure=\"0\"]"
- },
- {
-  "expectText": {
-   "selector": "#u-quorum_reads_writes .arm.without",
-   "includes": "write acknowledged: true"
-  }
- },
- {
-  "expectHidden": "#u-quorum_reads_writes .run-hint"
- },
- {
-  "expectText": {
-   "selector": "#u-quorum_reads_writes .verdict",
-   "includes": "Not this time."
-  }
- },
- {
-  "expectText": {
-   "selector": "#u-quorum_reads_writes .live",
-   "includes": "Not this time."
-  }
- }
+  {"expectHidden": "#u-quorum_reads_writes .reveal"},
+  {"expectText": {"selector": "#u-quorum_reads_writes .run-hint", "includes": "Make your prediction in step 1 to see the recorded run."}},
+  {"click": "#u-quorum_reads_writes input[type=radio][value=\"1\"]"},
+  {"focus": "#u-quorum_reads_writes .predict-form button"},
+  {"key": "Enter"},
+  {"waitVisible": "#u-quorum_reads_writes .reveal"},
+  {"expectFocusWithin": "#u-quorum_reads_writes .reveal"},
+  {"expectStorage": {"key": "sdp-learn", "includes": "\"sure\": true"}},
+  {"expectHidden": "#u-quorum_reads_writes .reveal[aria-hidden]"},
+  {"expectTextMatches": {"selector": "#u-quorum_reads_writes .arm.without", "regex": "^without "}},
+  {"expectTextMatches": {"selector": "#u-quorum_reads_writes .arm.with", "regex": "^with "}},
+  {"expectTextMatches": {"selector": "#u-quorum_reads_writes .live", "regex": "^You predicted: .+ The recorded run: .+ (Right|Not this time)\\.$"}},
+  {"expectTextMatches": {"selector": "#u-quorum_reads_writes .verdict", "regex": "The recorded run: .+\\."}},
+  {"expectHidden": "#u-quorum_reads_writes .predict-form"},
+  {"expectHidden": "#u-quorum_reads_writes .run-hint"}
 ]
