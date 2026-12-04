@@ -1,0 +1,162 @@
+{
+  "kind": "safety",
+  "without": "a silent node names itself leader",
+  "with": "terms and majority votes",
+  "distribution": "Each fault case splits the five nodes from a uniform 400 to 600 ms, with probability 0.4 into one node and four, otherwise two and three, the lone or paired nodes chosen at random, and heals the split 500 to 700 ms later. Each of the two clients is on the small side with probability 0.5 and is cut off from the other side. Each client first sends its value a uniform 350 to 500 ms after the split begins, and asks again every 100 ms. The ten no-fault cases never split, and send at the same times.",
+  "metrics": [
+    {
+      "name": "messages",
+      "unit": "messages",
+      "better": "lower"
+    },
+    {
+      "name": "virtual_ms_no_leader_reaching_majority",
+      "unit": "ms",
+      "better": "lower"
+    }
+  ],
+  "arms": {
+    "without": {
+      "all": {
+        "cases": 40,
+        "correct": 19,
+        "errors": 0,
+        "acked": 80,
+        "attempted": 80,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 369,
+            "n": 40,
+            "median": 468,
+            "max": 513
+          },
+          {
+            "name": "virtual_ms_no_leader_reaching_majority",
+            "min": 151,
+            "n": 40,
+            "median": 210,
+            "max": 718
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 9,
+        "errors": 0,
+        "acked": 60,
+        "attempted": 60,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 369,
+            "n": 30,
+            "median": 478,
+            "max": 513
+          },
+          {
+            "name": "virtual_ms_no_leader_reaching_majority",
+            "min": 158,
+            "n": 30,
+            "median": 292,
+            "max": 718
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 20,
+        "attempted": 20,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 452,
+            "n": 10,
+            "median": 466,
+            "max": 468
+          },
+          {
+            "name": "virtual_ms_no_leader_reaching_majority",
+            "min": 151,
+            "n": 10,
+            "median": 164,
+            "max": 218
+          }
+        ]
+      }
+    },
+    "with": {
+      "all": {
+        "cases": 40,
+        "correct": 40,
+        "errors": 0,
+        "acked": 80,
+        "attempted": 80,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 392,
+            "n": 40,
+            "median": 465,
+            "max": 532
+          },
+          {
+            "name": "virtual_ms_no_leader_reaching_majority",
+            "min": 164,
+            "n": 40,
+            "median": 328,
+            "max": 474
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 30,
+        "errors": 0,
+        "acked": 60,
+        "attempted": 60,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 392,
+            "n": 30,
+            "median": 447,
+            "max": 532
+          },
+          {
+            "name": "virtual_ms_no_leader_reaching_majority",
+            "min": 235,
+            "n": 30,
+            "median": 353,
+            "max": 474
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 20,
+        "attempted": 20,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 460,
+            "n": 10,
+            "median": 472,
+            "max": 476
+          },
+          {
+            "name": "virtual_ms_no_leader_reaching_majority",
+            "min": 164,
+            "n": 10,
+            "median": 174,
+            "max": 229
+          }
+        ]
+      }
+    }
+  }
+}

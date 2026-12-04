@@ -1,0 +1,115 @@
+{
+  "kind": "safety",
+  "without": "fields stored by position",
+  "with": "tagged fields, defaults, unknown fields kept",
+  "distribution": "Each fault case passes 12 cards through a rollout of releases 1 and 2. For every card, release 2 writes it with probability 0.5, release 2 reads it with probability 0.5, and with probability 0.4 some release reads it, changes the postcode and writes it back, that release being 2 with probability 0.5; release 2 then audits it. A card is across releases when its writer and reader differ or its updater is release 1 or differs from its writer. If none of the 12 is, the first card's reader is switched to the other release, which has probability 0.35 to the power 12, about 3 in a million; so every fault case has at least one card across releases. The ten no-fault cases run one release for every step, release 1 in five of them and release 2 in five.",
+  "metrics": [
+    {
+      "name": "bytes_per_record",
+      "unit": "bytes",
+      "better": "lower"
+    }
+  ],
+  "arms": {
+    "without": {
+      "all": {
+        "cases": 40,
+        "correct": 10,
+        "errors": 0,
+        "acked": 327,
+        "attempted": 480,
+        "metrics": [
+          {
+            "name": "bytes_per_record",
+            "min": 21,
+            "n": 40,
+            "median": 26,
+            "max": 31
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 0,
+        "errors": 0,
+        "acked": 207,
+        "attempted": 360,
+        "metrics": [
+          {
+            "name": "bytes_per_record",
+            "min": 24,
+            "n": 30,
+            "median": 26,
+            "max": 28
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 120,
+        "attempted": 120,
+        "metrics": [
+          {
+            "name": "bytes_per_record",
+            "min": 21,
+            "n": 10,
+            "median": 22,
+            "max": 31
+          }
+        ]
+      }
+    },
+    "with": {
+      "all": {
+        "cases": 40,
+        "correct": 40,
+        "errors": 0,
+        "acked": 480,
+        "attempted": 480,
+        "metrics": [
+          {
+            "name": "bytes_per_record",
+            "min": 25,
+            "n": 40,
+            "median": 31,
+            "max": 36
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 30,
+        "errors": 0,
+        "acked": 360,
+        "attempted": 360,
+        "metrics": [
+          {
+            "name": "bytes_per_record",
+            "min": 28,
+            "n": 30,
+            "median": 31,
+            "max": 33
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 120,
+        "attempted": 120,
+        "metrics": [
+          {
+            "name": "bytes_per_record",
+            "min": 25,
+            "n": 10,
+            "median": 26,
+            "max": 36
+          }
+        ]
+      }
+    }
+  }
+}

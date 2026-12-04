@@ -1,0 +1,168 @@
+{
+ "kind": "cost",
+ "without": "every request waits for all backends",
+ "with": "a late call is sent twice",
+ "distribution": "One call in a hundred is slow.",
+ "metrics": [
+  {
+   "name": "p99",
+   "unit": "ms",
+   "better": "lower"
+  },
+  {
+   "name": "backend_calls",
+   "unit": "calls",
+   "better": "lower"
+  }
+ ],
+ "arms": {
+  "without": {
+   "all": {
+    "cases": 6,
+    "correct": 6,
+    "errors": 0,
+    "acked": 6,
+    "attempted": 6,
+    "metrics": [
+     {
+      "name": "p99",
+      "min": 100,
+      "n": 6,
+      "median": 300,
+      "max": 900
+     },
+     {
+      "name": "backend_calls",
+      "min": 1,
+      "n": 6,
+      "median": 5,
+      "max": 20
+     }
+    ]
+   },
+   "fault": {
+    "cases": 0,
+    "correct": 0,
+    "errors": 0,
+    "acked": 0,
+    "attempted": 0,
+    "metrics": []
+   },
+   "no_fault": {
+    "cases": 6,
+    "correct": 6,
+    "errors": 0,
+    "acked": 6,
+    "attempted": 6,
+    "metrics": [
+     {
+      "name": "p99",
+      "min": 100,
+      "n": 6,
+      "median": 300,
+      "max": 900
+     },
+     {
+      "name": "backend_calls",
+      "min": 1,
+      "n": 6,
+      "median": 5,
+      "max": 20
+     }
+    ]
+   }
+  },
+  "with": {
+   "all": {
+    "cases": 6,
+    "correct": 6,
+    "errors": 0,
+    "acked": 6,
+    "attempted": 6,
+    "metrics": [
+     {
+      "name": "p99",
+      "min": 100,
+      "n": 6,
+      "median": 150,
+      "max": 400
+     },
+     {
+      "name": "backend_calls",
+      "min": 1,
+      "n": 6,
+      "median": 6,
+      "max": 21
+     }
+    ]
+   },
+   "fault": {
+    "cases": 0,
+    "correct": 0,
+    "errors": 0,
+    "acked": 0,
+    "attempted": 0,
+    "metrics": []
+   },
+   "no_fault": {
+    "cases": 6,
+    "correct": 6,
+    "errors": 0,
+    "acked": 6,
+    "attempted": 6,
+    "metrics": [
+     {
+      "name": "p99",
+      "min": 100,
+      "n": 6,
+      "median": 150,
+      "max": 400
+     },
+     {
+      "name": "backend_calls",
+      "min": 1,
+      "n": 6,
+      "median": 6,
+      "max": 21
+     }
+    ]
+   }
+  }
+ },
+ "claim": {
+  "ok": true,
+  "statement": "p99 with the copy is at most half of p99 without when k is 5 or more"
+ },
+ "params": [
+  {
+   "name": "k",
+   "rows": [
+    {
+     "value": 1,
+     "without": [
+      100,
+      1
+     ],
+     "with": [
+      110,
+      2
+     ],
+     "loses": true
+    },
+    {
+     "value": 5,
+     "without": [
+      300,
+      5
+     ],
+     "with": [
+      150,
+      6
+     ],
+     "loses": false
+    }
+   ],
+   "claim_metric": "p99"
+  }
+ ]
+}

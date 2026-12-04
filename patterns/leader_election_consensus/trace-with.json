@@ -1,0 +1,184 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "leader_election_consensus",
+  "scenario": "with",
+  "seed": 7,
+  "example_sha256": "30f030c3d84c92b20017b28a21d1e48380d602ffe3ed10b15e460b1a60d12833",
+  "stdout": "\nwith terms and majority votes (Raft-style election and replication)\n  red: committed at slot 4 by n3\n  blue: committed at slot 3 by n3\n  two different values at one slot: no\n",
+  "outcome": "two different values at one slot: no",
+  "steps": [
+    {
+      "n": 1,
+      "at": 150,
+      "lane": "n1",
+      "name": "result candidate",
+      "input": "term 1"
+    },
+    {
+      "n": 2,
+      "at": 157,
+      "lane": "n1",
+      "name": "result leader",
+      "input": "term 1"
+    },
+    {
+      "n": 3,
+      "at": 157,
+      "lane": "n1",
+      "name": "mark leader_elected"
+    },
+    {
+      "n": 4,
+      "at": 500,
+      "lane": "n1",
+      "name": "fault-start partition",
+      "to": "n3"
+    },
+    {
+      "n": 5,
+      "at": 500,
+      "lane": "n1",
+      "name": "fault-start partition",
+      "to": "n4"
+    },
+    {
+      "n": 6,
+      "at": 500,
+      "lane": "n1",
+      "name": "fault-start partition",
+      "to": "n5"
+    },
+    {
+      "n": 7,
+      "at": 500,
+      "lane": "n2",
+      "name": "fault-start partition",
+      "to": "n3"
+    },
+    {
+      "n": 8,
+      "at": 500,
+      "lane": "n2",
+      "name": "fault-start partition",
+      "to": "n4"
+    },
+    {
+      "n": 9,
+      "at": 500,
+      "lane": "n2",
+      "name": "fault-start partition",
+      "to": "n5"
+    },
+    {
+      "n": 10,
+      "at": 500,
+      "lane": "client-a",
+      "name": "fault-start partition",
+      "to": "n3"
+    },
+    {
+      "n": 11,
+      "at": 500,
+      "lane": "client-a",
+      "name": "fault-start partition",
+      "to": "n4"
+    },
+    {
+      "n": 12,
+      "at": 500,
+      "lane": "client-a",
+      "name": "fault-start partition",
+      "to": "n5"
+    },
+    {
+      "n": 13,
+      "at": 500,
+      "lane": "client-b",
+      "name": "fault-start partition",
+      "to": "n1"
+    },
+    {
+      "n": 14,
+      "at": 500,
+      "lane": "client-b",
+      "name": "fault-start partition",
+      "to": "n2"
+    },
+    {
+      "n": 15,
+      "at": 722,
+      "lane": "n3",
+      "name": "result candidate",
+      "input": "term 2"
+    },
+    {
+      "n": 16,
+      "at": 735,
+      "lane": "n3",
+      "name": "result leader",
+      "input": "term 2"
+    },
+    {
+      "n": 17,
+      "at": 735,
+      "lane": "n3",
+      "name": "mark second_leader"
+    },
+    {
+      "n": 18,
+      "at": 830,
+      "lane": "n3",
+      "name": "result commit",
+      "input": "slot 3 = blue"
+    },
+    {
+      "n": 19,
+      "at": 830,
+      "lane": "n3",
+      "name": "mark committed"
+    },
+    {
+      "n": 20,
+      "at": 1308,
+      "lane": "n1",
+      "name": "result step down",
+      "input": "heard term 2"
+    },
+    {
+      "n": 21,
+      "at": 1308,
+      "lane": "n1",
+      "name": "mark stepped_down"
+    },
+    {
+      "n": 22,
+      "at": 1312,
+      "lane": "n3",
+      "name": "result commit",
+      "input": "slot 4 = red"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "leader_elected",
+      "first": 1,
+      "last": 16
+    },
+    {
+      "tag": "second_leader",
+      "first": 17,
+      "last": 18
+    },
+    {
+      "tag": "committed",
+      "first": 19,
+      "last": 20
+    },
+    {
+      "tag": "stepped_down",
+      "first": 21,
+      "last": 22
+    }
+  ]
+}

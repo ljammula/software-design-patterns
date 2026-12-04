@@ -1,0 +1,474 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "fan_out_on_write",
+  "scenario": "without",
+  "seed": 7,
+  "example_sha256": "32ad942f3a2254521e30f1238e9648f88b65e1d7320d32ffe90f0f8a889073d9",
+  "stdout": "\nwithout fan-out on write (an inbox asks each subscribed channel when it is opened)\n  inbox views answered correctly: 6 of 6\n  store lookups per inbox view: 3\n  store writes per notice: 1\n  store operations in all: 20\n",
+  "outcome": "store writes per notice: 1; store operations in all: 20",
+  "steps": [
+    {
+      "n": 1,
+      "at": 20,
+      "lane": "publisher",
+      "name": "mark notice"
+    },
+    {
+      "n": 2,
+      "at": 20,
+      "lane": "publisher",
+      "name": "send main.noticeMsg",
+      "to": "service",
+      "input": "{1 0}"
+    },
+    {
+      "n": 3,
+      "at": 21,
+      "lane": "service",
+      "name": "send main.appendChannel",
+      "to": "store",
+      "input": "{1 0}"
+    },
+    {
+      "n": 4,
+      "at": 21,
+      "lane": "service",
+      "name": "mark stored"
+    },
+    {
+      "n": 5,
+      "at": 50,
+      "lane": "reader",
+      "name": "mark read"
+    },
+    {
+      "n": 6,
+      "at": 50,
+      "lane": "reader",
+      "name": "send main.readMsg",
+      "to": "service",
+      "input": "{1 0}"
+    },
+    {
+      "n": 7,
+      "at": 55,
+      "lane": "service",
+      "name": "send main.queryChannel",
+      "to": "store",
+      "input": "{1 0}"
+    },
+    {
+      "n": 8,
+      "at": 55,
+      "lane": "service",
+      "name": "send main.queryChannel",
+      "to": "store",
+      "input": "{1 1}"
+    },
+    {
+      "n": 9,
+      "at": 55,
+      "lane": "service",
+      "name": "send main.queryChannel",
+      "to": "store",
+      "input": "{1 2}"
+    },
+    {
+      "n": 10,
+      "at": 59,
+      "lane": "store",
+      "name": "send main.listResp",
+      "to": "service",
+      "input": "{1 [1]}"
+    },
+    {
+      "n": 11,
+      "at": 60,
+      "lane": "reader",
+      "name": "send main.readMsg",
+      "to": "service",
+      "input": "{2 1}"
+    },
+    {
+      "n": 12,
+      "at": 61,
+      "lane": "store",
+      "name": "send main.listResp",
+      "to": "service",
+      "input": "{1 []}"
+    },
+    {
+      "n": 13,
+      "at": 62,
+      "lane": "service",
+      "name": "send main.queryChannel",
+      "to": "store",
+      "input": "{2 0}"
+    },
+    {
+      "n": 14,
+      "at": 62,
+      "lane": "service",
+      "name": "send main.queryChannel",
+      "to": "store",
+      "input": "{2 2}"
+    },
+    {
+      "n": 15,
+      "at": 62,
+      "lane": "service",
+      "name": "send main.queryChannel",
+      "to": "store",
+      "input": "{2 3}"
+    },
+    {
+      "n": 16,
+      "at": 63,
+      "lane": "store",
+      "name": "send main.listResp",
+      "to": "service",
+      "input": "{1 []}"
+    },
+    {
+      "n": 17,
+      "at": 63,
+      "lane": "store",
+      "name": "send main.listResp",
+      "to": "service",
+      "input": "{2 []}"
+    },
+    {
+      "n": 18,
+      "at": 68,
+      "lane": "store",
+      "name": "send main.listResp",
+      "to": "service",
+      "input": "{2 []}"
+    },
+    {
+      "n": 19,
+      "at": 70,
+      "lane": "reader",
+      "name": "send main.readMsg",
+      "to": "service",
+      "input": "{3 2}"
+    },
+    {
+      "n": 20,
+      "at": 71,
+      "lane": "store",
+      "name": "send main.listResp",
+      "to": "service",
+      "input": "{2 [1]}"
+    },
+    {
+      "n": 21,
+      "at": 72,
+      "lane": "service",
+      "name": "send main.readResp",
+      "to": "reader",
+      "input": "{1 [1]}"
+    },
+    {
+      "n": 22,
+      "at": 77,
+      "lane": "service",
+      "name": "send main.readResp",
+      "to": "reader",
+      "input": "{2 [1]}"
+    },
+    {
+      "n": 23,
+      "at": 77,
+      "lane": "service",
+      "name": "send main.queryChannel",
+      "to": "store",
+      "input": "{3 0}"
+    },
+    {
+      "n": 24,
+      "at": 77,
+      "lane": "service",
+      "name": "send main.queryChannel",
+      "to": "store",
+      "input": "{3 3}"
+    },
+    {
+      "n": 25,
+      "at": 77,
+      "lane": "service",
+      "name": "send main.queryChannel",
+      "to": "store",
+      "input": "{3 1}"
+    },
+    {
+      "n": 26,
+      "at": 78,
+      "lane": "reader",
+      "name": "mark answered"
+    },
+    {
+      "n": 27,
+      "at": 78,
+      "lane": "store",
+      "name": "send main.listResp",
+      "to": "service",
+      "input": "{3 []}"
+    },
+    {
+      "n": 28,
+      "at": 81,
+      "lane": "store",
+      "name": "send main.listResp",
+      "to": "service",
+      "input": "{3 []}"
+    },
+    {
+      "n": 29,
+      "at": 84,
+      "lane": "store",
+      "name": "send main.listResp",
+      "to": "service",
+      "input": "{3 [1]}"
+    },
+    {
+      "n": 30,
+      "at": 89,
+      "lane": "service",
+      "name": "send main.readResp",
+      "to": "reader",
+      "input": "{3 [1]}"
+    },
+    {
+      "n": 31,
+      "at": 220,
+      "lane": "publisher",
+      "name": "send main.noticeMsg",
+      "to": "service",
+      "input": "{2 2}"
+    },
+    {
+      "n": 32,
+      "at": 230,
+      "lane": "service",
+      "name": "send main.appendChannel",
+      "to": "store",
+      "input": "{2 2}"
+    },
+    {
+      "n": 33,
+      "at": 250,
+      "lane": "reader",
+      "name": "send main.readMsg",
+      "to": "service",
+      "input": "{4 3}"
+    },
+    {
+      "n": 34,
+      "at": 256,
+      "lane": "service",
+      "name": "send main.queryChannel",
+      "to": "store",
+      "input": "{4 0}"
+    },
+    {
+      "n": 35,
+      "at": 256,
+      "lane": "service",
+      "name": "send main.queryChannel",
+      "to": "store",
+      "input": "{4 1}"
+    },
+    {
+      "n": 36,
+      "at": 256,
+      "lane": "service",
+      "name": "send main.queryChannel",
+      "to": "store",
+      "input": "{4 2}"
+    },
+    {
+      "n": 37,
+      "at": 260,
+      "lane": "reader",
+      "name": "send main.readMsg",
+      "to": "service",
+      "input": "{5 4}"
+    },
+    {
+      "n": 38,
+      "at": 260,
+      "lane": "store",
+      "name": "send main.listResp",
+      "to": "service",
+      "input": "{4 []}"
+    },
+    {
+      "n": 39,
+      "at": 261,
+      "lane": "store",
+      "name": "send main.listResp",
+      "to": "service",
+      "input": "{4 [1]}"
+    },
+    {
+      "n": 40,
+      "at": 264,
+      "lane": "store",
+      "name": "send main.listResp",
+      "to": "service",
+      "input": "{4 [2]}"
+    },
+    {
+      "n": 41,
+      "at": 269,
+      "lane": "service",
+      "name": "send main.queryChannel",
+      "to": "store",
+      "input": "{5 0}"
+    },
+    {
+      "n": 42,
+      "at": 269,
+      "lane": "service",
+      "name": "send main.queryChannel",
+      "to": "store",
+      "input": "{5 2}"
+    },
+    {
+      "n": 43,
+      "at": 269,
+      "lane": "service",
+      "name": "send main.queryChannel",
+      "to": "store",
+      "input": "{5 3}"
+    },
+    {
+      "n": 44,
+      "at": 270,
+      "lane": "reader",
+      "name": "send main.readMsg",
+      "to": "service",
+      "input": "{6 5}"
+    },
+    {
+      "n": 45,
+      "at": 274,
+      "lane": "service",
+      "name": "send main.readResp",
+      "to": "reader",
+      "input": "{4 [2 1]}"
+    },
+    {
+      "n": 46,
+      "at": 274,
+      "lane": "store",
+      "name": "send main.listResp",
+      "to": "service",
+      "input": "{5 [1]}"
+    },
+    {
+      "n": 47,
+      "at": 274,
+      "lane": "store",
+      "name": "send main.listResp",
+      "to": "service",
+      "input": "{5 [2]}"
+    },
+    {
+      "n": 48,
+      "at": 278,
+      "lane": "service",
+      "name": "send main.queryChannel",
+      "to": "store",
+      "input": "{6 0}"
+    },
+    {
+      "n": 49,
+      "at": 278,
+      "lane": "service",
+      "name": "send main.queryChannel",
+      "to": "store",
+      "input": "{6 3}"
+    },
+    {
+      "n": 50,
+      "at": 278,
+      "lane": "service",
+      "name": "send main.queryChannel",
+      "to": "store",
+      "input": "{6 1}"
+    },
+    {
+      "n": 51,
+      "at": 279,
+      "lane": "store",
+      "name": "send main.listResp",
+      "to": "service",
+      "input": "{5 []}"
+    },
+    {
+      "n": 52,
+      "at": 280,
+      "lane": "store",
+      "name": "send main.listResp",
+      "to": "service",
+      "input": "{6 [1]}"
+    },
+    {
+      "n": 53,
+      "at": 281,
+      "lane": "store",
+      "name": "send main.listResp",
+      "to": "service",
+      "input": "{6 []}"
+    },
+    {
+      "n": 54,
+      "at": 286,
+      "lane": "store",
+      "name": "send main.listResp",
+      "to": "service",
+      "input": "{6 []}"
+    },
+    {
+      "n": 55,
+      "at": 286,
+      "lane": "service",
+      "name": "send main.readResp",
+      "to": "reader",
+      "input": "{5 [2 1]}"
+    },
+    {
+      "n": 56,
+      "at": 289,
+      "lane": "service",
+      "name": "send main.readResp",
+      "to": "reader",
+      "input": "{6 [1]}"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "notice",
+      "first": 1,
+      "last": 3
+    },
+    {
+      "tag": "stored",
+      "first": 4,
+      "last": 4
+    },
+    {
+      "tag": "read",
+      "first": 5,
+      "last": 25
+    },
+    {
+      "tag": "answered",
+      "first": 26,
+      "last": 56
+    }
+  ]
+}

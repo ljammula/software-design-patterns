@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "lsm_tree",
+  "scenario": "with",
+  "seed": 5,
+  "example_sha256": "3b38d04706b4061abe2bd5f4e551e41fe87bce728a63e534599bea181abb6035",
+  "stdout": "\nwith an LSM tree (memtable of 64 sightings, sorted runs, merging)\n  bytes written for every 1000 bytes stored: 6678\n  page reads for the 500 lookups: 2451\n  lookups that returned a wrong or missing value: 0\n",
+  "outcome": "lookups that returned a wrong or missing value: 0",
+  "steps": [
+    {
+      "n": 1,
+      "at": 0,
+      "lane": "tree",
+      "name": "mark run_flushed"
+    },
+    {
+      "n": 2,
+      "at": 0,
+      "lane": "tree",
+      "name": "mark runs_merged"
+    },
+    {
+      "n": 3,
+      "at": 0,
+      "lane": "client",
+      "name": "mark key_found"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "run_flushed",
+      "first": 1,
+      "last": 1
+    },
+    {
+      "tag": "runs_merged",
+      "first": 2,
+      "last": 2
+    },
+    {
+      "tag": "key_found",
+      "first": 3,
+      "last": 3
+    }
+  ]
+}

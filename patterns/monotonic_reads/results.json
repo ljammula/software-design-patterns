@@ -1,0 +1,162 @@
+{
+  "kind": "safety",
+  "without": "each refresh shows the answer of the copy it reaches",
+  "with": "the reader skips any answer below the highest version it has shown",
+  "distribution": "Every case posts one new total at 0 ms and refreshes at 40, 80 and 120 ms; each refresh goes to a random copy other than the one before it. Each fault case slows the leader's copy of the total to r2 by 20 to 200 ms with probability 0.79 and to r3 with probability 0.7; the 0.79 is 0.7 plus 0.3 x 0.3, because a fault case that draws neither slows r2, so there is at least one fault per fault case; the ten no-fault cases slow nothing.",
+  "metrics": [
+    {
+      "name": "messages",
+      "unit": "messages",
+      "better": "lower"
+    },
+    {
+      "name": "virtual_ms_to_last_answer",
+      "unit": "ms",
+      "better": "lower"
+    }
+  ],
+  "arms": {
+    "without": {
+      "all": {
+        "cases": 40,
+        "correct": 27,
+        "errors": 0,
+        "acked": 120,
+        "attempted": 120,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 9,
+            "n": 40,
+            "median": 9,
+            "max": 9
+          },
+          {
+            "name": "virtual_ms_to_last_answer",
+            "min": 3,
+            "n": 40,
+            "median": 10,
+            "max": 19
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 17,
+        "errors": 0,
+        "acked": 90,
+        "attempted": 90,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 9,
+            "n": 30,
+            "median": 9,
+            "max": 9
+          },
+          {
+            "name": "virtual_ms_to_last_answer",
+            "min": 3,
+            "n": 30,
+            "median": 9,
+            "max": 19
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 30,
+        "attempted": 30,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 9,
+            "n": 10,
+            "median": 9,
+            "max": 9
+          },
+          {
+            "name": "virtual_ms_to_last_answer",
+            "min": 3,
+            "n": 10,
+            "median": 11,
+            "max": 19
+          }
+        ]
+      }
+    },
+    "with": {
+      "all": {
+        "cases": 40,
+        "correct": 40,
+        "errors": 0,
+        "acked": 120,
+        "attempted": 120,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 9,
+            "n": 40,
+            "median": 9,
+            "max": 13
+          },
+          {
+            "name": "virtual_ms_to_last_answer",
+            "min": 3,
+            "n": 40,
+            "median": 12,
+            "max": 31
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 30,
+        "errors": 0,
+        "acked": 90,
+        "attempted": 90,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 9,
+            "n": 30,
+            "median": 9,
+            "max": 13
+          },
+          {
+            "name": "virtual_ms_to_last_answer",
+            "min": 3,
+            "n": 30,
+            "median": 12,
+            "max": 31
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 30,
+        "attempted": 30,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 9,
+            "n": 10,
+            "median": 9,
+            "max": 9
+          },
+          {
+            "name": "virtual_ms_to_last_answer",
+            "min": 3,
+            "n": 10,
+            "median": 11,
+            "max": 19
+          }
+        ]
+      }
+    }
+  }
+}

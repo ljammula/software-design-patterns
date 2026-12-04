@@ -1,0 +1,48 @@
+{
+ "id": "__ID__",
+ "title": "",
+ "aliases": [],
+ "canonical": "",
+ "summary": "",
+ "problem": "",
+ "use_when": "",
+ "not_for": "",
+ "cost": "",
+ "breaks_when": "",
+ "path": "",
+ "level": 2,
+ "requires": [],
+ "terms": [],
+ "plain": "",
+ "everyday": "",
+ "deep_dive": "",
+ "flow": [],
+ "lanes": [],
+ "confused_with": [],
+ "origin": {
+  "title": "",
+  "authors": "",
+  "year": 0,
+  "url": ""
+ },
+ "references": [],
+ "chapters": {},
+ "example": {
+  "file": "example.go",
+  "run": "go run ./patterns/__ID__",
+  "expect": ""
+ },
+ "predict": {
+  "question": "",
+  "options": [
+   {"text": "", "correct": true, "why": ""},
+   {"text": "", "correct": false, "why": ""},
+   {"text": "", "correct": false, "why": ""}
+  ]
+ },
+ "checks": [],
+ "pitch": {
+  "prompt": "",
+  "rubric": []
+ }
+}

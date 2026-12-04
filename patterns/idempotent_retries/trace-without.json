@@ -1,0 +1,299 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "idempotent_retries",
+  "scenario": "without",
+  "seed": 7,
+  "example_sha256": "58a7f3846452251937ed5efefd4d1fb3d99770a53c1bd0d0607f078e4735db65",
+  "stdout": "\nwithout idempotent requests (the request says: add 5 minutes)\n  zone-1: 25 minutes after 1 change\n  zone-2: 25 minutes after 3 changes: wrong, wanted 15\n  zone-3: 40 minutes after 2 changes: wrong, wanted 35\n  zones with the planned time: 1 of 3\n",
+  "outcome": "zones with the planned time: 1 of 3",
+  "steps": [
+    {
+      "n": 1,
+      "at": 0,
+      "lane": "phone",
+      "name": "mark request"
+    },
+    {
+      "n": 2,
+      "at": 0,
+      "lane": "phone",
+      "name": "send main.addReq",
+      "to": "zone-1",
+      "input": "{1 5}"
+    },
+    {
+      "n": 3,
+      "at": 0,
+      "lane": "phone",
+      "name": "mark request"
+    },
+    {
+      "n": 4,
+      "at": 0,
+      "lane": "phone",
+      "name": "send main.addReq",
+      "to": "zone-2",
+      "input": "{2 5}"
+    },
+    {
+      "n": 5,
+      "at": 0,
+      "lane": "phone",
+      "name": "mark request"
+    },
+    {
+      "n": 6,
+      "at": 0,
+      "lane": "phone",
+      "name": "send main.addReq",
+      "to": "zone-3",
+      "input": "{3 5}"
+    },
+    {
+      "n": 7,
+      "at": 1,
+      "lane": "zone-1",
+      "name": "mark applied"
+    },
+    {
+      "n": 8,
+      "at": 1,
+      "lane": "zone-1",
+      "name": "send main.reply",
+      "to": "phone",
+      "input": "{1}"
+    },
+    {
+      "n": 9,
+      "at": 3,
+      "lane": "zone-2",
+      "name": "mark applied"
+    },
+    {
+      "n": 10,
+      "at": 3,
+      "lane": "zone-2",
+      "name": "send main.reply",
+      "to": "phone",
+      "input": "{2}"
+    },
+    {
+      "n": 11,
+      "at": 3,
+      "lane": "zone-2",
+      "name": "drop drop",
+      "to": "phone",
+      "input": "{2}"
+    },
+    {
+      "n": 12,
+      "at": 5,
+      "lane": "zone-3",
+      "name": "mark applied"
+    },
+    {
+      "n": 13,
+      "at": 5,
+      "lane": "zone-3",
+      "name": "send main.reply",
+      "to": "phone",
+      "input": "{3}"
+    },
+    {
+      "n": 14,
+      "at": 5,
+      "lane": "zone-3",
+      "name": "drop drop",
+      "to": "phone",
+      "input": "{3}"
+    },
+    {
+      "n": 15,
+      "at": 5,
+      "lane": "phone",
+      "name": "mark answered"
+    },
+    {
+      "n": 16,
+      "at": 60,
+      "lane": "phone",
+      "name": "mark retry"
+    },
+    {
+      "n": 17,
+      "at": 60,
+      "lane": "phone",
+      "name": "send main.addReq",
+      "to": "zone-2",
+      "input": "{2 5}"
+    },
+    {
+      "n": 18,
+      "at": 60,
+      "lane": "phone",
+      "name": "mark retry"
+    },
+    {
+      "n": 19,
+      "at": 60,
+      "lane": "phone",
+      "name": "send main.addReq",
+      "to": "zone-3",
+      "input": "{3 5}"
+    },
+    {
+      "n": 20,
+      "at": 62,
+      "lane": "zone-3",
+      "name": "mark applied"
+    },
+    {
+      "n": 21,
+      "at": 62,
+      "lane": "zone-3",
+      "name": "send main.reply",
+      "to": "phone",
+      "input": "{3}"
+    },
+    {
+      "n": 22,
+      "at": 65,
+      "lane": "phone",
+      "name": "mark answered"
+    },
+    {
+      "n": 23,
+      "at": 67,
+      "lane": "zone-2",
+      "name": "mark applied"
+    },
+    {
+      "n": 24,
+      "at": 67,
+      "lane": "zone-2",
+      "name": "send main.reply",
+      "to": "phone",
+      "input": "{2}"
+    },
+    {
+      "n": 25,
+      "at": 67,
+      "lane": "zone-2",
+      "name": "drop drop",
+      "to": "phone",
+      "input": "{2}"
+    },
+    {
+      "n": 26,
+      "at": 120,
+      "lane": "phone",
+      "name": "mark retry"
+    },
+    {
+      "n": 27,
+      "at": 120,
+      "lane": "phone",
+      "name": "send main.addReq",
+      "to": "zone-2",
+      "input": "{2 5}"
+    },
+    {
+      "n": 28,
+      "at": 121,
+      "lane": "zone-2",
+      "name": "mark applied"
+    },
+    {
+      "n": 29,
+      "at": 121,
+      "lane": "zone-2",
+      "name": "send main.reply",
+      "to": "phone",
+      "input": "{2}"
+    },
+    {
+      "n": 30,
+      "at": 127,
+      "lane": "phone",
+      "name": "mark answered"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "request",
+      "first": 1,
+      "last": 2
+    },
+    {
+      "tag": "request",
+      "first": 3,
+      "last": 4
+    },
+    {
+      "tag": "request",
+      "first": 5,
+      "last": 6
+    },
+    {
+      "tag": "applied",
+      "first": 7,
+      "last": 8
+    },
+    {
+      "tag": "applied",
+      "first": 9,
+      "last": 11
+    },
+    {
+      "tag": "applied",
+      "first": 12,
+      "last": 14
+    },
+    {
+      "tag": "answered",
+      "first": 15,
+      "last": 15
+    },
+    {
+      "tag": "retry",
+      "first": 16,
+      "last": 17
+    },
+    {
+      "tag": "retry",
+      "first": 18,
+      "last": 19
+    },
+    {
+      "tag": "applied",
+      "first": 20,
+      "last": 21
+    },
+    {
+      "tag": "answered",
+      "first": 22,
+      "last": 22
+    },
+    {
+      "tag": "applied",
+      "first": 23,
+      "last": 25
+    },
+    {
+      "tag": "retry",
+      "first": 26,
+      "last": 27
+    },
+    {
+      "tag": "applied",
+      "first": 28,
+      "last": 29
+    },
+    {
+      "tag": "answered",
+      "first": 30,
+      "last": 30
+    }
+  ]
+}

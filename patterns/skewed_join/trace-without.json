@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "skewed_join",
+  "scenario": "without",
+  "seed": 7,
+  "example_sha256": "74658012739a7bf3bf1048e395669c28be964919c239974554def34d2d7c4ac3",
+  "stdout": "\nwithout salting\n  records received per worker: 14 60 13 13\n  busiest worker: 60 records\n  extra copies of book records: 0\n  joined rows: 80\n  same rows as checking every pair: true\n",
+  "outcome": "busiest worker: 60 records",
+  "steps": [
+    {
+      "n": 1,
+      "at": 0,
+      "lane": "input",
+      "name": "mark shuffle"
+    },
+    {
+      "n": 2,
+      "at": 1,
+      "lane": "worker-1",
+      "name": "result joined",
+      "input": "records=14 rows=10"
+    },
+    {
+      "n": 3,
+      "at": 1,
+      "lane": "worker-2",
+      "name": "result joined",
+      "input": "records=60 rows=54"
+    },
+    {
+      "n": 4,
+      "at": 1,
+      "lane": "worker-3",
+      "name": "result joined",
+      "input": "records=13 rows=7"
+    },
+    {
+      "n": 5,
+      "at": 1,
+      "lane": "worker-4",
+      "name": "result joined",
+      "input": "records=13 rows=9"
+    },
+    {
+      "n": 6,
+      "at": 1,
+      "lane": "worker-4",
+      "name": "mark joined"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "shuffle",
+      "first": 1,
+      "last": 5
+    },
+    {
+      "tag": "joined",
+      "first": 6,
+      "last": 6
+    }
+  ]
+}

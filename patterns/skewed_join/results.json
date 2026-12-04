@@ -1,0 +1,307 @@
+{
+  "kind": "cost",
+  "without": "hash every record to the worker its key picks",
+  "with": "find hot keys by sampling, deal their loans out, copy their book records",
+  "distribution": "No faults. Each case joins 200 book records, one per book, with 400 loan records. In each loan the book is the one popular book with probability 0, 40, 60 or 90 in a hundred, and otherwise any book drawn evenly. The workers are 4, 8 or 16. All twelve pairs run with two seeds. The network keeps messages in order. The salted arm looks at every fourth loan, and treats a book as hot when its estimated loans are more than the loans divided by the workers. Records received counts book records and loan records together, copies included. Records sent counts every record the input sends. Both arms are checked against a join of every pair. With no popular book nothing is hot, so the arms behave alike.",
+  "metrics": [
+    {
+      "name": "max_worker_load",
+      "unit": "records",
+      "better": "lower"
+    },
+    {
+      "name": "records_sent",
+      "unit": "records",
+      "better": "lower"
+    },
+    {
+      "name": "extra_book_copies",
+      "unit": "records",
+      "better": "lower"
+    }
+  ],
+  "arms": {
+    "without": {
+      "all": {
+        "cases": 24,
+        "correct": 24,
+        "errors": 0,
+        "acked": 9600,
+        "attempted": 9600,
+        "metrics": [
+          {
+            "name": "max_worker_load",
+            "min": 55,
+            "n": 24,
+            "median": 249,
+            "max": 425
+          },
+          {
+            "name": "records_sent",
+            "min": 600,
+            "n": 24,
+            "median": 600,
+            "max": 600
+          },
+          {
+            "name": "extra_book_copies",
+            "min": 0,
+            "n": 24,
+            "median": 0,
+            "max": 0
+          }
+        ]
+      },
+      "fault": {
+        "cases": 0,
+        "correct": 0,
+        "errors": 0,
+        "acked": 0,
+        "attempted": 0,
+        "metrics": [
+          {
+            "name": "max_worker_load",
+            "n": 0
+          },
+          {
+            "name": "records_sent",
+            "n": 0
+          },
+          {
+            "name": "extra_book_copies",
+            "n": 0
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 24,
+        "correct": 24,
+        "errors": 0,
+        "acked": 9600,
+        "attempted": 9600,
+        "metrics": [
+          {
+            "name": "max_worker_load",
+            "min": 55,
+            "n": 24,
+            "median": 249,
+            "max": 425
+          },
+          {
+            "name": "records_sent",
+            "min": 600,
+            "n": 24,
+            "median": 600,
+            "max": 600
+          },
+          {
+            "name": "extra_book_copies",
+            "min": 0,
+            "n": 24,
+            "median": 0,
+            "max": 0
+          }
+        ]
+      }
+    },
+    "with": {
+      "all": {
+        "cases": 24,
+        "correct": 24,
+        "errors": 0,
+        "acked": 9600,
+        "attempted": 9600,
+        "metrics": [
+          {
+            "name": "max_worker_load",
+            "min": 43,
+            "n": 24,
+            "median": 86,
+            "max": 177
+          },
+          {
+            "name": "records_sent",
+            "min": 600,
+            "n": 24,
+            "median": 603,
+            "max": 615
+          },
+          {
+            "name": "extra_book_copies",
+            "min": 0,
+            "n": 24,
+            "median": 3,
+            "max": 15
+          }
+        ]
+      },
+      "fault": {
+        "cases": 0,
+        "correct": 0,
+        "errors": 0,
+        "acked": 0,
+        "attempted": 0,
+        "metrics": [
+          {
+            "name": "max_worker_load",
+            "n": 0
+          },
+          {
+            "name": "records_sent",
+            "n": 0
+          },
+          {
+            "name": "extra_book_copies",
+            "n": 0
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 24,
+        "correct": 24,
+        "errors": 0,
+        "acked": 9600,
+        "attempted": 9600,
+        "metrics": [
+          {
+            "name": "max_worker_load",
+            "min": 43,
+            "n": 24,
+            "median": 86,
+            "max": 177
+          },
+          {
+            "name": "records_sent",
+            "min": 600,
+            "n": 24,
+            "median": 603,
+            "max": 615
+          },
+          {
+            "name": "extra_book_copies",
+            "min": 0,
+            "n": 24,
+            "median": 3,
+            "max": 15
+          }
+        ]
+      }
+    }
+  },
+  "claim": {
+    "ok": true,
+    "statement": "Both arms returned the right rows in 24 of 24 cases. The salted arm's busiest worker held no more records than the plain arm's in 24 cases, and strictly fewer in 18 of the 18 cases with 40 or more hot loans in a hundred (worst: 731 per thousand of the plain arm's). The arms tied in 6 cases. Salting sent 150 extra copies of book records in all."
+  },
+  "params": [
+    {
+      "name": "hot_loans_per_hundred",
+      "rows": [
+        {
+          "value": 0,
+          "without": [
+            90,
+            600,
+            0
+          ],
+          "with": [
+            90,
+            600,
+            0
+          ],
+          "loses": false
+        },
+        {
+          "value": 40,
+          "without": [
+            218,
+            600,
+            0
+          ],
+          "with": [
+            85,
+            607,
+            7
+          ],
+          "loses": false
+        },
+        {
+          "value": 60,
+          "without": [
+            279,
+            600,
+            0
+          ],
+          "with": [
+            85,
+            607,
+            7
+          ],
+          "loses": false
+        },
+        {
+          "value": 90,
+          "without": [
+            387,
+            600,
+            0
+          ],
+          "with": [
+            82,
+            607,
+            7
+          ],
+          "loses": false
+        }
+      ],
+      "claim_metric": "max_worker_load"
+    },
+    {
+      "name": "workers",
+      "rows": [
+        {
+          "value": 4,
+          "without": [
+            249,
+            600,
+            0
+          ],
+          "with": [
+            165,
+            603,
+            3
+          ],
+          "loses": true
+        },
+        {
+          "value": 8,
+          "without": [
+            226,
+            600,
+            0
+          ],
+          "with": [
+            86,
+            607,
+            7
+          ],
+          "loses": true
+        },
+        {
+          "value": 16,
+          "without": [
+            201,
+            600,
+            0
+          ],
+          "with": [
+            49,
+            615,
+            15
+          ],
+          "loses": true
+        }
+      ],
+      "claim_metric": "records_sent"
+    }
+  ]
+}

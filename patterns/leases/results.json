@@ -1,0 +1,209 @@
+{
+  "kind": "safety",
+  "without": "the display keeps its copy until told to drop it",
+  "with": "the server leases the copy for 1000 ms and waits for the lease to run out, plus 150 ms",
+  "distribution": "The inspector sends the change at 225, 325, 425, 525, 625 or 725 ms, chosen evenly, in every case. In each fault case the display is cut off from the server with probability 0.8, from 10 ms before the change for a uniform 100 to 400 ms, and its clock loses time with probability 0.7, by a uniform 20 to 120 ms in every 1000 (far worse than real hardware, so that a short run shows the effect). A case that draws neither, probability 0.06, gets the cut-off, so every fault case has at least one fault. Messages take 1 to 10 ms. The display looks at its copy every 50 ms from 0 to 3000 ms. The ten no-fault cases have neither fault. The grid beneath the table shows the server's extra wait from 0 to 150 ms.",
+  "metrics": [
+    {
+      "name": "messages",
+      "unit": "messages",
+      "better": "lower"
+    },
+    {
+      "name": "ms_to_answer_change",
+      "unit": "ms",
+      "better": "lower"
+    }
+  ],
+  "arms": {
+    "without": {
+      "all": {
+        "cases": 40,
+        "correct": 13,
+        "errors": 0,
+        "acked": 2480,
+        "attempted": 2480,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 5,
+            "n": 40,
+            "median": 5,
+            "max": 8
+          },
+          {
+            "name": "ms_to_answer_change",
+            "min": 3,
+            "n": 40,
+            "median": 11,
+            "max": 19
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 3,
+        "errors": 0,
+        "acked": 1860,
+        "attempted": 1860,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 5,
+            "n": 30,
+            "median": 5,
+            "max": 8
+          },
+          {
+            "name": "ms_to_answer_change",
+            "min": 3,
+            "n": 30,
+            "median": 11,
+            "max": 17
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 620,
+        "attempted": 620,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 8,
+            "n": 10,
+            "median": 8,
+            "max": 8
+          },
+          {
+            "name": "ms_to_answer_change",
+            "min": 5,
+            "n": 10,
+            "median": 10,
+            "max": 19
+          }
+        ]
+      }
+    },
+    "with": {
+      "all": {
+        "cases": 40,
+        "correct": 40,
+        "errors": 0,
+        "acked": 2417,
+        "attempted": 2480,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 9,
+            "n": 40,
+            "median": 12,
+            "max": 17
+          },
+          {
+            "name": "ms_to_answer_change",
+            "min": 13,
+            "n": 40,
+            "median": 540,
+            "max": 942
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 30,
+        "errors": 0,
+        "acked": 1797,
+        "attempted": 1860,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 9,
+            "n": 30,
+            "median": 13,
+            "max": 17
+          },
+          {
+            "name": "ms_to_answer_change",
+            "min": 16,
+            "n": 30,
+            "median": 637,
+            "max": 942
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 620,
+        "attempted": 620,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 12,
+            "n": 10,
+            "median": 12,
+            "max": 12
+          },
+          {
+            "name": "ms_to_answer_change",
+            "min": 13,
+            "n": 10,
+            "median": 20,
+            "max": 33
+          }
+        ]
+      }
+    }
+  },
+  "sweep": {
+    "params": [
+      {
+        "name": "extra_wait_ms",
+        "values": [
+          0,
+          50,
+          100,
+          150
+        ]
+      }
+    ],
+    "rows": [
+      {
+        "values": [
+          0
+        ],
+        "cases": 30,
+        "correct": 19,
+        "completed": 26
+      },
+      {
+        "values": [
+          50
+        ],
+        "cases": 30,
+        "correct": 27,
+        "completed": 17
+      },
+      {
+        "values": [
+          100
+        ],
+        "cases": 30,
+        "correct": 30,
+        "completed": 12
+      },
+      {
+        "values": [
+          150
+        ],
+        "cases": 30,
+        "correct": 30,
+        "completed": 4
+      }
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+[
+ {"expectWithinViewport": "#u-quorum_reads_writes .trace .seq-box"},
+ {"expectWithinViewport": "#u-quorum_reads_writes .trace .player-panel"},
+ {"click": "#u-quorum_reads_writes .trace .player-last"},
+ {"expectText": {"selector": "#u-quorum_reads_writes .trace .player-position", "includes": "Step 34 of 34"}},
+ {"expectWithinViewport": "#u-quorum_reads_writes .trace .player-now"}
+]

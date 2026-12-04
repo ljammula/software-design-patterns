@@ -1,0 +1,280 @@
+{
+ "id": "quorum_reads_writes",
+ "title": "Quorum reads and writes",
+ "aliases": [
+  "quorum consensus",
+  "weighted voting",
+  "R + W > N"
+ ],
+ "canonical": "Quorum reads and writes",
+ "summary": "Keep N copies of a value. Send each write to every copy and count it done once W acknowledge; ask R copies on each read, with W plus R larger than N. Any read set then overlaps the acknowledged write set, so the read can see the newest version.",
+ "problem": "A feature flag lives on three replicas. A client turns it on and enough replicas acknowledge, but one copy lags and still holds the old value. Another client reads, and the first reply to arrive comes from that lagging copy, so it returns the old value: nothing forces a read to meet a copy that holds the write.",
+ "use_when": "Reads and writes can reach different subsets of the replicas, and you want a newer write to be visible to later reads without electing a single leader. You can tolerate waiting for several replicas, and you can version each value.",
+ "not_for": "Histories that need a single global order of operations, or read-modify-write steps that must not interleave. Overlap guarantees that a read sees the newest write it can find, not that two concurrent writes are ordered or that a failed write left nothing behind.",
+ "cost": "Every operation waits for more than one replica, so latency follows the slowest member of the quorum. Each side tolerates fewer failures: with N=3, W=2 and R=2, losing two replicas stops both reads and writes. Values need version numbers.",
+ "breaks_when": "A partition or crash leaves fewer than W or R replicas reachable, so the operation times out. A write that reached fewer than W replicas may still be visible to some reads. Clocks used as versions can also rank a stale write above a newer one.",
+ "flow": [
+  {
+   "tag": "write",
+   "label": "The writer sends version 2 of the flag to every replica"
+  },
+  {
+   "tag": "write_acked",
+   "label": "W replicas acknowledge, so the write counts as done while a slower replica lags"
+  },
+  {
+   "tag": "read",
+   "label": "The reader asks every replica it can reach"
+  },
+  {
+   "tag": "read_resolved",
+   "label": "R replies arrive and the highest version is returned"
+  }
+ ],
+ "lanes": [
+  {
+   "name": "writer",
+   "kind": "client"
+  },
+  {
+   "name": "reader",
+   "kind": "client"
+  },
+  {
+   "name": "r1",
+   "kind": "node"
+  },
+  {
+   "name": "r2",
+   "kind": "node"
+  },
+  {
+   "name": "r3",
+   "kind": "node"
+  }
+ ],
+ "confused_with": [
+  {
+   "id": "read_your_writes",
+   "difference": "Read-your-writes promises one client sees its own updates, often by routing it to a fresh copy. Quorum overlap covers every reader, but only while the quorums hold."
+  },
+  {
+   "id": "single_leader_failover",
+   "difference": "A single leader orders all writes and followers copy them. Quorums have no leader and let any client coordinate, so ordering of concurrent writes is not given."
+  }
+ ],
+ "requires": [],
+ "path": "replication_and_sharding",
+ "level": 2,
+ "plain": "Keep several replicas of a value. A write is done once a quorum of them acknowledge it. A read asks a quorum too and keeps the newest version it hears. Pick the sizes so the two quorums must share a replica.",
+ "everyday": "A club pins its rota on three noticeboards in different halls. A change counts once two boards show it. Anyone checking reads two boards and trusts the later date, so one board they read always has the change.",
+ "terms": [
+  "acknowledge",
+  "clock skew",
+  "hinted handoff",
+  "linearizability",
+  "partition",
+  "quorum",
+  "read repair",
+  "replica",
+  "sloppy quorum",
+  "version"
+ ],
+ "deep_dive": [
+  {
+   "point": "A sloppy quorum trades the overlap guarantee for availability",
+   "why": "Dynamo fills a quorum with the first reachable nodes and parks the write on a stand-in with a hint (hinted handoff), then hands it back later. Writes keep succeeding during a partition, but W plus R above N no longer promises a read meets the write until the handoff finishes."
+  },
+  {
+   "point": "Read repair heals only what reads touch",
+   "why": "A reader that sees mixed versions can send the newest back to the stale replicas. A key that is rarely read never gets that push, so a lagging copy can stay behind until a background sync fixes it."
+  },
+  {
+   "point": "Timestamps as versions can silently drop a write",
+   "why": "If versions are wall-clock times, clock skew can give a later write a smaller stamp. Readers then rank it below an older write and the newer value is lost with no error. Gifford's scheme reads a quorum first and uses the highest version number plus one."
+  },
+  {
+   "point": "Overlap is not linearizability",
+   "why": "Overlap only promises that a read set holds the newest acknowledged version. Two concurrent writes have no agreed order, and a write that reached fewer than W replicas can show up in one read and vanish in the next."
+  }
+ ],
+ "origin": {
+  "title": "Weighted Voting for Replicated Data",
+  "authors": "David K. Gifford",
+  "year": 1979,
+  "url": "https://doi.org/10.1145/800215.806583"
+ },
+ "references": [
+  {
+   "title": "Weighted Voting for Replicated Data, David K. Gifford, SOSP 1979",
+   "url": "https://doi.org/10.1145/800215.806583",
+   "kind": "paper"
+  },
+  {
+   "title": "Dynamo: Amazon's Highly Available Key-value Store, DeCandia et al., SOSP 2007",
+   "url": "https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf",
+   "kind": "paper"
+  },
+  {
+   "title": "Designing Data-Intensive Applications, 1st ed., ch. 5: Replication",
+   "url": "https://martin.kleppmann.com/",
+   "kind": "book"
+  }
+ ],
+ "chapters": {
+  "1": [
+   5
+  ]
+ },
+ "chapter_checked": [
+  {
+   "by": "main session (owner-delegated 2026-12-03), against the 1st-edition contents pages",
+   "date": "2026-12-03",
+   "edition": "1",
+   "hash": "f2bc03c3eead9a168950974c7e44d832c24bd3764dccebdd112af6c40aa185be"
+  }
+ ],
+ "checks": [
+  {
+   "question": "With N=3, which choice guarantees that every read set overlaps every write set?",
+   "options": [
+    {
+     "text": "W=1 and R=1",
+     "correct": false,
+     "why": "One write replica and one read replica can be different machines, so the read can miss the write."
+    },
+    {
+     "text": "W=2 and R=2",
+     "correct": true,
+     "why": "W plus R is 4, above N=3, so any two sets of that size must share a replica."
+    },
+    {
+     "text": "W=1 and R=2",
+     "correct": false,
+     "why": "W plus R is 3, which equals N, so a read pair can avoid the one replica that took the write."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "A reader gets replies from two replicas: version 1 and version 2. What does it return?",
+   "options": [
+    {
+     "text": "Version 2, the higher version",
+     "correct": true,
+     "why": "The overlap guarantees at least one reply comes from a replica holding the newest acknowledged write, so the reader keeps the highest version."
+    },
+    {
+     "text": "Version 1, because it came first",
+     "correct": false,
+     "why": "Arrival order says nothing about freshness; the version number does."
+    },
+    {
+     "text": "It asks again until both agree",
+     "correct": false,
+     "why": "Agreement is not required: one reply from the overlap is enough, because versions rank the replies."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "A write reaches only one of the three replicas before the writer gives up. What can a later read see?",
+   "options": [
+    {
+     "text": "Always the old value",
+     "correct": false,
+     "why": "The replica that took the write can still be in a later read set."
+    },
+    {
+     "text": "Either value, depending on which replicas answer",
+     "correct": true,
+     "why": "The write was not acknowledged by W replicas, so the overlap guarantee does not cover it."
+    },
+    {
+     "text": "Always the new value",
+     "correct": false,
+     "why": "Only replicas that hold the write can return it, and the read may not reach one."
+    }
+   ],
+   "level": 3
+  },
+  {
+   "question": "With N=3, W=2, R=2, two replicas go down. What happens?",
+   "options": [
+    {
+     "text": "Reads and writes both time out",
+     "correct": true,
+     "why": "Only one replica is left, which is short of both W and R."
+    },
+    {
+     "text": "Reads work and writes fail",
+     "correct": false,
+     "why": "A read also needs two replies, so it fails as well."
+    },
+    {
+     "text": "Both continue on the last replica",
+     "correct": false,
+     "why": "The quorum sizes are fixed; one replica cannot satisfy either."
+    }
+   ],
+   "level": 2
+  }
+ ],
+ "pitch": {
+  "prompt": "In 60 seconds, explain to a colleague why a read from R replicas can miss a write that W replicas acknowledged, and how choosing W and R fixes it.",
+  "rubric": [
+   "States that reads and writes may touch different replicas, using the feature-flag example",
+   "Gives the rule W plus R greater than N and says why the sets must share a replica",
+   "Names the cost: waiting for several replicas and losing availability when too many are down",
+   "Says the reader picks the highest version among the replies"
+  ]
+ },
+ "predict": {
+  "question": "With W=1 and R=1, which value does the reader get?",
+  "options": [
+   {
+    "text": "The new value, dark-mode on: the write was acknowledged",
+    "correct": false,
+    "why": "One replica acknowledged the write, but the reader's single reply can come from a different replica that has not seen it."
+   },
+   {
+    "text": "The old value, dark-mode off (version 1)",
+    "correct": true,
+    "why": "The reader keeps the first reply, and that reply comes from the lagging replica, which still holds version 1."
+   },
+   {
+    "text": "An error, because the replicas disagree",
+    "correct": false,
+    "why": "With one reply needed, the reader never compares replicas, so it cannot notice any disagreement."
+   }
+  ],
+  "why_prompt": "With two acknowledgements and two replies, the same read returned the new value. Why?",
+  "why_answer": "Two plus two is 4, which is above the 3 replicas. The two replies must then include a replica that took the write, and the reader keeps the highest version."
+ },
+ "example": {
+  "file": "example.go",
+  "run": "go run ./patterns/quorum_reads_writes",
+  "expect": "Flag dark-mode is off (version 1) on three replicas, r1 r2 r3.\nA writer turns it on (version 2); later a reader asks.\nr3 receives the write late, the reader cannot reach r1,\nand the link from r2 to the reader is slow.\n\nwithout quorums (N=3 W=1 R=1)\n  write acknowledged: true\n  read returned dark-mode=off (version 1): stale\n\nwith quorums (N=3 W=2 R=2)\n  write acknowledged: true\n  read returned dark-mode=on (version 2): fresh\n\nThe slow r2 link is why the first reply comes from lagging r3.\nW + R = 4 is above N = 3.\nSo every read set meets the write set.\n",
+  "glosses": {
+   "without quorums (N=3 W=1 R=1)": "N is the number of copies, W is how many must confirm a write, and R is how many a read asks.",
+   "with quorums (N=3 W=2 R=2)": "The same three copies, but two must confirm each write and two answer each read.",
+   "write acknowledged: true": "Enough replicas said they stored the new value, so the write counts as done.",
+   "read returned dark-mode=off (version 1): stale": "The reader got the old value because its only reply came from a replica that had not received the write yet.",
+   "read returned dark-mode=on (version 2): fresh": "The reader got the new value: one of its two replies came from a replica holding the write, and the higher version won.",
+   "W + R = 4 is above N = 3.": "Four is more than three, so any group of two writers and any group of two readers must share a copy."
+  }
+ },
+ "reviewed": {
+  "by": "main session (owner-delegated): read prose, quiz, code; scenario holds on seeds 1-200",
+  "date": "2026-12-03"
+ },
+ "compare_why": {
+  "prompt": "The single-copy arm fails in half of the fault cases and the quorum arm in none. Which change to the quorum arm would make it fail too?",
+  "answer": "Shrink either count until W plus R is no more than N, for example W=2 and R=1. A read can then miss every replica that took the write, as the single-copy arm does. The grid below tries every pair."
+ },
+ "overlap_checked": {
+  "date": "2026-12-04",
+  "hash": "33929f561e89ee3e9857cd671a94eae1cb115c5f6959ddf9a61c9f1de8701cae",
+  "source": "owner-provided 1st-edition PDF, text extracted outside the repo, scanned by the main session 2026-12-04"
+ }
+}

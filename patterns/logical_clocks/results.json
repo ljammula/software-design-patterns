@@ -1,0 +1,162 @@
+{
+  "kind": "safety",
+  "without": "each tower stamps events with its own clock",
+  "with": "each tower stamps events with a Lamport counter",
+  "distribution": "In each fault case every tower's clock is off from true time with probability 0.7, by a uniform 1 to 100 ms, ahead or behind with equal probability. A case that draws no skewed tower, probability 0.027, skews tower-2 by its drawn amount, so every fault case has at least one fault. Radio messages take 1 to 10 ms. The ten no-fault cases have true clocks.",
+  "metrics": [
+    {
+      "name": "messages",
+      "unit": "messages",
+      "better": "lower"
+    },
+    {
+      "name": "bytes_sent",
+      "unit": "bytes",
+      "better": "lower"
+    }
+  ],
+  "arms": {
+    "without": {
+      "all": {
+        "cases": 40,
+        "correct": 16,
+        "errors": 0,
+        "acked": 160,
+        "attempted": 160,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 3,
+            "n": 40,
+            "median": 3,
+            "max": 3
+          },
+          {
+            "name": "bytes_sent",
+            "min": 9,
+            "n": 40,
+            "median": 9,
+            "max": 9
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 6,
+        "errors": 0,
+        "acked": 120,
+        "attempted": 120,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 3,
+            "n": 30,
+            "median": 3,
+            "max": 3
+          },
+          {
+            "name": "bytes_sent",
+            "min": 9,
+            "n": 30,
+            "median": 9,
+            "max": 9
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 40,
+        "attempted": 40,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 3,
+            "n": 10,
+            "median": 3,
+            "max": 3
+          },
+          {
+            "name": "bytes_sent",
+            "min": 9,
+            "n": 10,
+            "median": 9,
+            "max": 9
+          }
+        ]
+      }
+    },
+    "with": {
+      "all": {
+        "cases": 40,
+        "correct": 40,
+        "errors": 0,
+        "acked": 160,
+        "attempted": 160,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 3,
+            "n": 40,
+            "median": 3,
+            "max": 3
+          },
+          {
+            "name": "bytes_sent",
+            "min": 15,
+            "n": 40,
+            "median": 15,
+            "max": 15
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 30,
+        "errors": 0,
+        "acked": 120,
+        "attempted": 120,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 3,
+            "n": 30,
+            "median": 3,
+            "max": 3
+          },
+          {
+            "name": "bytes_sent",
+            "min": 15,
+            "n": 30,
+            "median": 15,
+            "max": 15
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 40,
+        "attempted": 40,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 3,
+            "n": 10,
+            "median": 3,
+            "max": 3
+          },
+          {
+            "name": "bytes_sent",
+            "min": 15,
+            "n": 10,
+            "median": 15,
+            "max": 15
+          }
+        ]
+      }
+    }
+  }
+}

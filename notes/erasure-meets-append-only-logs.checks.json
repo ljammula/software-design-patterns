@@ -1,0 +1,18 @@
+[
+ {
+  "question": "Personal data sits in an append-only log that cannot be edited. Which design lets a person's data be erased without rewriting the log?",
+  "options": [
+   {"text": "Encrypt each person's data under its own key and destroy the key to erase", "correct": true, "why": "Once the key is gone every copy of the ciphertext, including copies in logs and backups, can no longer be read."},
+   {"text": "Add a delete line at the end of the log", "correct": false, "why": "The original bytes are still in the log and in any copy of it; the marker hides them without removing them."},
+   {"text": "Keep a second log with the same data", "correct": false, "why": "A second copy gives one more place the data lives and has to be erased from."}
+  ]
+ },
+ {
+  "question": "Why can a delete in a log-structured tree leave the old bytes on disk for a while?",
+  "options": [
+   {"text": "A delete is written as a new marker, and the old bytes go only when a later compaction rewrites the files", "correct": true, "why": "Files are immutable once written, so removal waits for the merge that drops shadowed entries."},
+   {"text": "The disk refuses to overwrite data", "correct": false, "why": "The tree chooses not to overwrite; the limit is its design, not the disk."},
+   {"text": "Deletes are queued until the next backup", "correct": false, "why": "Backups are separate copies and do not cause the delay in the live tree."}
+  ]
+ }
+]

@@ -1,0 +1,162 @@
+{
+  "kind": "safety",
+  "without": "the read goes to whichever copy the balancer picks",
+  "with": "the client refuses an answer below its own version and asks the leader",
+  "distribution": "Every case changes the stop once and reloads 30 to 60 ms later; the balancer picks the leader, r2 or r3 with equal chance. Each fault case slows the leader's copy of the change to r2 by 100 to 300 ms with probability 0.79 and to r3 with probability 0.7; the 0.79 is 0.7 plus 0.3 x 0.3, because a fault case that draws neither slows r2, so there is at least one fault per fault case; the ten no-fault cases slow nothing.",
+  "metrics": [
+    {
+      "name": "messages",
+      "unit": "messages",
+      "better": "lower"
+    },
+    {
+      "name": "virtual_ms_to_read",
+      "unit": "ms",
+      "better": "lower"
+    }
+  ],
+  "arms": {
+    "without": {
+      "all": {
+        "cases": 40,
+        "correct": 21,
+        "errors": 0,
+        "acked": 80,
+        "attempted": 80,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 6,
+            "n": 40,
+            "median": 6,
+            "max": 6
+          },
+          {
+            "name": "virtual_ms_to_read",
+            "min": 3,
+            "n": 40,
+            "median": 10,
+            "max": 20
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 11,
+        "errors": 0,
+        "acked": 60,
+        "attempted": 60,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 6,
+            "n": 30,
+            "median": 6,
+            "max": 6
+          },
+          {
+            "name": "virtual_ms_to_read",
+            "min": 3,
+            "n": 30,
+            "median": 11,
+            "max": 18
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 20,
+        "attempted": 20,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 6,
+            "n": 10,
+            "median": 6,
+            "max": 6
+          },
+          {
+            "name": "virtual_ms_to_read",
+            "min": 4,
+            "n": 10,
+            "median": 7,
+            "max": 20
+          }
+        ]
+      }
+    },
+    "with": {
+      "all": {
+        "cases": 40,
+        "correct": 40,
+        "errors": 0,
+        "acked": 80,
+        "attempted": 80,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 6,
+            "n": 40,
+            "median": 6,
+            "max": 8
+          },
+          {
+            "name": "virtual_ms_to_read",
+            "min": 3,
+            "n": 40,
+            "median": 14,
+            "max": 32
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 30,
+        "errors": 0,
+        "acked": 60,
+        "attempted": 60,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 6,
+            "n": 30,
+            "median": 8,
+            "max": 8
+          },
+          {
+            "name": "virtual_ms_to_read",
+            "min": 3,
+            "n": 30,
+            "median": 16,
+            "max": 32
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 20,
+        "attempted": 20,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 6,
+            "n": 10,
+            "median": 6,
+            "max": 6
+          },
+          {
+            "name": "virtual_ms_to_read",
+            "min": 4,
+            "n": 10,
+            "median": 7,
+            "max": 20
+          }
+        ]
+      }
+    }
+  }
+}

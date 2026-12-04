@@ -1,0 +1,162 @@
+{
+  "kind": "safety",
+  "without": "huts answer from whatever they hold",
+  "with": "huts check ownership and redirect",
+  "distribution": "Each fault case moves one row to another hut at a time drawn uniformly from 30 to 520 ms, while the app reads one pitch every 50 ms from 20 ms to 470 ms and refreshes its cached map every 150 ms; with probability 0.5 the link carrying the row between the two huts is also slowed to 40 to 80 ms. The ten no-fault cases move nothing.",
+  "metrics": [
+    {
+      "name": "messages",
+      "unit": "messages",
+      "better": "lower"
+    },
+    {
+      "name": "slowest_read_ms",
+      "unit": "ms",
+      "better": "lower"
+    }
+  ],
+  "arms": {
+    "without": {
+      "all": {
+        "cases": 40,
+        "correct": 17,
+        "errors": 0,
+        "acked": 440,
+        "attempted": 440,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 32,
+            "n": 40,
+            "median": 35,
+            "max": 35
+          },
+          {
+            "name": "slowest_read_ms",
+            "min": 12,
+            "n": 40,
+            "median": 18,
+            "max": 20
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 7,
+        "errors": 0,
+        "acked": 330,
+        "attempted": 330,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 35,
+            "n": 30,
+            "median": 35,
+            "max": 35
+          },
+          {
+            "name": "slowest_read_ms",
+            "min": 12,
+            "n": 30,
+            "median": 18,
+            "max": 20
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 110,
+        "attempted": 110,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 32,
+            "n": 10,
+            "median": 32,
+            "max": 32
+          },
+          {
+            "name": "slowest_read_ms",
+            "min": 16,
+            "n": 10,
+            "median": 18,
+            "max": 20
+          }
+        ]
+      }
+    },
+    "with": {
+      "all": {
+        "cases": 40,
+        "correct": 40,
+        "errors": 0,
+        "acked": 440,
+        "attempted": 440,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 32,
+            "n": 40,
+            "median": 37,
+            "max": 45
+          },
+          {
+            "name": "slowest_read_ms",
+            "min": 13,
+            "n": 40,
+            "median": 34,
+            "max": 92
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 30,
+        "errors": 0,
+        "acked": 330,
+        "attempted": 330,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 35,
+            "n": 30,
+            "median": 39,
+            "max": 45
+          },
+          {
+            "name": "slowest_read_ms",
+            "min": 13,
+            "n": 30,
+            "median": 50,
+            "max": 92
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 110,
+        "attempted": 110,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 32,
+            "n": 10,
+            "median": 32,
+            "max": 32
+          },
+          {
+            "name": "slowest_read_ms",
+            "min": 16,
+            "n": 10,
+            "median": 18,
+            "max": 20
+          }
+        ]
+      }
+    }
+  }
+}

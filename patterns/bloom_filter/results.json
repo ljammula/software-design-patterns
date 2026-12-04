@@ -1,0 +1,291 @@
+{
+  "kind": "cost",
+  "without": "read each run's page that could hold the key",
+  "with": "a Bloom filter for each run, asked before its page is read",
+  "distribution": "No faults. Each case stores 8 runs of 1000 keys, drawn at random from 2 to the power 48 without repeats and sorted. A record is 40 bytes and a page 4096 bytes. Memory holds the first key of each page, so a lookup of a key reads at most one page of a run. A case makes 600 lookups in random order: 0, 300 or 600 of them ask for stored keys, drawn uniformly from the stored keys, and the rest ask for keys that were never stored. A lookup asks the runs from the newest and stops at the first one that holds the key. The filter has 2, 8 or 16 bits for each key, and a number of hash functions equal to 0.7 times that, rounded down and at least one. Every combination runs with two seeds. An empty check is a run that lacks the key and that the first keys in memory do not rule out; runs they rule out are left out of the empty checks. Pages read per 1000 empty checks is the false-positive rate of the filter. Not counted: the reads and writes that built the runs, and the time to compute a hash.",
+  "metrics": [
+    {
+      "name": "page_reads_per_1000_lookups",
+      "unit": "pages",
+      "better": "lower"
+    },
+    {
+      "name": "filter_memory_bytes",
+      "unit": "bytes",
+      "better": "lower"
+    },
+    {
+      "name": "pages_read_per_1000_empty_checks",
+      "unit": "pages",
+      "better": "lower"
+    }
+  ],
+  "arms": {
+    "without": {
+      "all": {
+        "cases": 18,
+        "correct": 18,
+        "errors": 0,
+        "acked": 10800,
+        "attempted": 10800,
+        "metrics": [
+          {
+            "name": "page_reads_per_1000_lookups",
+            "min": 4360,
+            "n": 18,
+            "median": 6283,
+            "max": 8000
+          },
+          {
+            "name": "filter_memory_bytes",
+            "min": 0,
+            "n": 18,
+            "median": 0,
+            "max": 0
+          },
+          {
+            "name": "pages_read_per_1000_empty_checks",
+            "min": 1000,
+            "n": 18,
+            "median": 1000,
+            "max": 1000
+          }
+        ]
+      },
+      "fault": {
+        "cases": 0,
+        "correct": 0,
+        "errors": 0,
+        "acked": 0,
+        "attempted": 0,
+        "metrics": [
+          {
+            "name": "page_reads_per_1000_lookups",
+            "n": 0
+          },
+          {
+            "name": "filter_memory_bytes",
+            "n": 0
+          },
+          {
+            "name": "pages_read_per_1000_empty_checks",
+            "n": 0
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 18,
+        "correct": 18,
+        "errors": 0,
+        "acked": 10800,
+        "attempted": 10800,
+        "metrics": [
+          {
+            "name": "page_reads_per_1000_lookups",
+            "min": 4360,
+            "n": 18,
+            "median": 6283,
+            "max": 8000
+          },
+          {
+            "name": "filter_memory_bytes",
+            "min": 0,
+            "n": 18,
+            "median": 0,
+            "max": 0
+          },
+          {
+            "name": "pages_read_per_1000_empty_checks",
+            "min": 1000,
+            "n": 18,
+            "median": 1000,
+            "max": 1000
+          }
+        ]
+      }
+    },
+    "with": {
+      "all": {
+        "cases": 18,
+        "correct": 18,
+        "errors": 0,
+        "acked": 10800,
+        "attempted": 10800,
+        "metrics": [
+          {
+            "name": "page_reads_per_1000_lookups",
+            "min": 6,
+            "n": 18,
+            "median": 1000,
+            "max": 3123
+          },
+          {
+            "name": "filter_memory_bytes",
+            "min": 2048,
+            "n": 18,
+            "median": 8000,
+            "max": 16000
+          },
+          {
+            "name": "pages_read_per_1000_empty_checks",
+            "min": 0,
+            "n": 18,
+            "median": 19,
+            "max": 400
+          }
+        ]
+      },
+      "fault": {
+        "cases": 0,
+        "correct": 0,
+        "errors": 0,
+        "acked": 0,
+        "attempted": 0,
+        "metrics": [
+          {
+            "name": "page_reads_per_1000_lookups",
+            "n": 0
+          },
+          {
+            "name": "filter_memory_bytes",
+            "n": 0
+          },
+          {
+            "name": "pages_read_per_1000_empty_checks",
+            "n": 0
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 18,
+        "correct": 18,
+        "errors": 0,
+        "acked": 10800,
+        "attempted": 10800,
+        "metrics": [
+          {
+            "name": "page_reads_per_1000_lookups",
+            "min": 6,
+            "n": 18,
+            "median": 1000,
+            "max": 3123
+          },
+          {
+            "name": "filter_memory_bytes",
+            "min": 2048,
+            "n": 18,
+            "median": 8000,
+            "max": 16000
+          },
+          {
+            "name": "pages_read_per_1000_empty_checks",
+            "min": 0,
+            "n": 18,
+            "median": 19,
+            "max": 400
+          }
+        ]
+      }
+    }
+  },
+  "claim": {
+    "ok": true,
+    "statement": "With a filter the lookups read fewer pages in 18 of 18 cases. From 8 bits for each key, 12 of 12 cases wasted at most 50 reads per thousand empty checks, the most being 27, where no filter wasted at least 900. The filters' memory is not claimed to be small."
+  },
+  "params": [
+    {
+      "name": "bits_per_key",
+      "rows": [
+        {
+          "value": 2,
+          "without": [
+            6230,
+            0,
+            1000
+          ],
+          "with": [
+            2773,
+            2048,
+            390
+          ],
+          "loses": true
+        },
+        {
+          "value": 8,
+          "without": [
+            6223,
+            0,
+            1000
+          ],
+          "with": [
+            631,
+            8000,
+            19
+          ],
+          "loses": true
+        },
+        {
+          "value": 16,
+          "without": [
+            6298,
+            0,
+            1000
+          ],
+          "with": [
+            500,
+            16000,
+            0
+          ],
+          "loses": true
+        }
+      ]
+    },
+    {
+      "name": "hits_per_thousand",
+      "rows": [
+        {
+          "value": 0,
+          "without": [
+            7998,
+            0,
+            1000
+          ],
+          "with": [
+            141,
+            8000,
+            17
+          ],
+          "loses": true
+        },
+        {
+          "value": 500,
+          "without": [
+            6283,
+            0,
+            1000
+          ],
+          "with": [
+            631,
+            8000,
+            23
+          ],
+          "loses": true
+        },
+        {
+          "value": 1000,
+          "without": [
+            4421,
+            0,
+            1000
+          ],
+          "with": [
+            1063,
+            8000,
+            18
+          ],
+          "loses": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+package main
+
+import (
+	"strings"
+	"testing"
+
+	"github.com/ljammula/software-design-patterns/sim"
+)
+
+// fakeNet delivers synchronously and records the messages sent.
+type fakeNet struct {
+	handlers map[string]sim.Handler
+	sent     []any
+}
+
+func (n *fakeNet) AddNode(name string, h sim.Handler) {
+	if n.handlers == nil {
+		n.handlers = map[string]sim.Handler{}
+	}
+	n.handlers[name] = h
+}
+
+func (n *fakeNet) Send(from, to string, msg any) {
+	n.sent = append(n.sent, msg)
+	n.handlers[to].Receive(from, msg)
+}
+
+// fakeClock runs a timer at once.
+type fakeClock struct{}
+
+func (fakeClock) After(_ string, _ int64, fn func()) { fn() }
+
+type fakeMarks struct{ tags []string }
+
+func (m *fakeMarks) Mark(_, tag string) { m.tags = append(m.tags, tag) }
+
+func TestWithTheArmTheClientIsAnswered(t *testing.T) {
+	marks := &fakeMarks{}
+	out := Run(&fakeNet{}, fakeClock{}, marks, Config{With: true})
+	if !out.Answered || strings.Join(marks.tags, ",") != "start,finished" {
+		t.Fatalf("answered=%v marks=%v", out.Answered, marks.tags)
+	}
+}
+
+func TestWithoutTheArmNothingIsSent(t *testing.T) {
+	net := &fakeNet{}
+	out := Run(net, fakeClock{}, &fakeMarks{}, Config{With: false})
+	if out.Answered || len(net.sent) != 0 {
+		t.Fatalf("answered=%v sent=%d", out.Answered, len(net.sent))
+	}
+}
+
+func TestExampleIsTheSameOnEveryRun(t *testing.T) {
+	p := pattern{}
+	first := p.Example()
+	for i := 0; i < 3; i++ {
+		if p.Example() != first {
+			t.Fatalf("run %d differs", i)
+		}
+	}
+}

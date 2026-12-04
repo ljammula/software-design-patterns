@@ -1,0 +1,279 @@
+{
+  "kind": "cost",
+  "without": "B-tree changed in place, with a log",
+  "with": "LSM tree: memtable, sorted runs, merging",
+  "distribution": "No faults. Each case puts 4000 keys drawn uniformly from 2000, then looks up 500 keys drawn from the puts. Keys are 8 bytes. The page is 4, 16 or 32 KB, the memtable holds 64, 256 or 1024 keys, and the value is 32, 128 or 256 bytes; all 27 combinations run once, each with its own seed.  Bytes written count every byte sent to the disk in whole pages: the B-tree's leaf and directory pages, the LSM tree's run pages, the manifest page or pages written and synced at each flush and merge, and each put's log record in both arms, counted as the record alone, with no block padding. Not counted: reads made by merging, time, a Bloom filter (neither arm has one), and B-tree checkpoints. The B-tree's directory is cached in memory, so a lookup reads one page.",
+  "metrics": [
+    {
+      "name": "disk_bytes_written_per_1000_stored",
+      "unit": "bytes",
+      "better": "lower"
+    },
+    {
+      "name": "pages_read_per_1000_lookups",
+      "unit": "pages",
+      "better": "lower"
+    }
+  ],
+  "arms": {
+    "without": {
+      "all": {
+        "cases": 27,
+        "correct": 27,
+        "errors": 0,
+        "acked": 108000,
+        "attempted": 108000,
+        "metrics": [
+          {
+            "name": "disk_bytes_written_per_1000_stored",
+            "min": 17786,
+            "n": 27,
+            "median": 122613,
+            "max": 821628
+          },
+          {
+            "name": "pages_read_per_1000_lookups",
+            "min": 1000,
+            "n": 27,
+            "median": 1000,
+            "max": 1000
+          }
+        ]
+      },
+      "fault": {
+        "cases": 0,
+        "correct": 0,
+        "errors": 0,
+        "acked": 0,
+        "attempted": 0,
+        "metrics": [
+          {
+            "name": "disk_bytes_written_per_1000_stored",
+            "n": 0
+          },
+          {
+            "name": "pages_read_per_1000_lookups",
+            "n": 0
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 27,
+        "correct": 27,
+        "errors": 0,
+        "acked": 108000,
+        "attempted": 108000,
+        "metrics": [
+          {
+            "name": "disk_bytes_written_per_1000_stored",
+            "min": 17786,
+            "n": 27,
+            "median": 122613,
+            "max": 821628
+          },
+          {
+            "name": "pages_read_per_1000_lookups",
+            "min": 1000,
+            "n": 27,
+            "median": 1000,
+            "max": 1000
+          }
+        ]
+      }
+    },
+    "with": {
+      "all": {
+        "cases": 27,
+        "correct": 27,
+        "errors": 0,
+        "acked": 108000,
+        "attempted": 108000,
+        "metrics": [
+          {
+            "name": "disk_bytes_written_per_1000_stored",
+            "min": 1806,
+            "n": 27,
+            "median": 3588,
+            "max": 33968
+          },
+          {
+            "name": "pages_read_per_1000_lookups",
+            "min": 1472,
+            "n": 27,
+            "median": 3460,
+            "max": 5122
+          }
+        ]
+      },
+      "fault": {
+        "cases": 0,
+        "correct": 0,
+        "errors": 0,
+        "acked": 0,
+        "attempted": 0,
+        "metrics": [
+          {
+            "name": "disk_bytes_written_per_1000_stored",
+            "n": 0
+          },
+          {
+            "name": "pages_read_per_1000_lookups",
+            "n": 0
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 27,
+        "correct": 27,
+        "errors": 0,
+        "acked": 108000,
+        "attempted": 108000,
+        "metrics": [
+          {
+            "name": "disk_bytes_written_per_1000_stored",
+            "min": 1806,
+            "n": 27,
+            "median": 3588,
+            "max": 33968
+          },
+          {
+            "name": "pages_read_per_1000_lookups",
+            "min": 1472,
+            "n": 27,
+            "median": 3460,
+            "max": 5122
+          }
+        ]
+      }
+    }
+  },
+  "claim": {
+    "ok": true,
+    "statement": "The LSM tree wrote fewer bytes to disk per byte stored in 27 of 27 cases. It read more pages per lookup in 27 of 27 cases, and that is not claimed to improve."
+  },
+  "params": [
+    {
+      "name": "page_kb",
+      "rows": [
+        {
+          "value": 4,
+          "without": [
+            32396,
+            1000
+          ],
+          "with": [
+            2820,
+            3490
+          ],
+          "loses": true
+        },
+        {
+          "value": 16,
+          "without": [
+            122613,
+            1000
+          ],
+          "with": [
+            3588,
+            3422
+          ],
+          "loses": true
+        },
+        {
+          "value": 32,
+          "without": [
+            242843,
+            1000
+          ],
+          "with": [
+            4612,
+            3460
+          ],
+          "loses": true
+        }
+      ]
+    },
+    {
+      "name": "memtable_keys",
+      "rows": [
+        {
+          "value": 64,
+          "without": [
+            122613,
+            1000
+          ],
+          "with": [
+            7050,
+            4906
+          ],
+          "loses": true
+        },
+        {
+          "value": 256,
+          "without": [
+            122613,
+            1000
+          ],
+          "with": [
+            3588,
+            3460
+          ],
+          "loses": true
+        },
+        {
+          "value": 1024,
+          "without": [
+            122673,
+            1000
+          ],
+          "with": [
+            1902,
+            1522
+          ],
+          "loses": true
+        }
+      ]
+    },
+    {
+      "name": "value_bytes",
+      "rows": [
+        {
+          "value": 32,
+          "without": [
+            411824,
+            1000
+          ],
+          "with": [
+            5500,
+            3490
+          ],
+          "loses": true
+        },
+        {
+          "value": 128,
+          "without": [
+            122613,
+            1000
+          ],
+          "with": [
+            3588,
+            3528
+          ],
+          "loses": true
+        },
+        {
+          "value": 256,
+          "without": [
+            64301,
+            1000
+          ],
+          "with": [
+            3093,
+            3422
+          ],
+          "loses": true
+        }
+      ]
+    }
+  ]
+}

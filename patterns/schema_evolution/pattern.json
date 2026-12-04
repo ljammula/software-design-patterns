@@ -1,0 +1,296 @@
+{
+ "id": "schema_evolution",
+ "title": "Schema evolution with compatible encodings",
+ "aliases": [
+  "backward and forward compatibility",
+  "tagged fields",
+  "protocol evolution"
+ ],
+ "canonical": "Schema evolution with compatible encodings",
+ "summary": "Write each field with a tag, give a missing field a default, and keep fields you do not know when you rewrite a record. Old and new code can then read each other's records during a rolling upgrade, and old code cannot drop a field it never heard of.",
+ "problem": "A swimming club stores membership cards with fields written in a fixed order. Release 2 adds a phone number between name and postcode. Release 1 reads a new card and takes the phone number for the postcode. Release 2 cannot decode a card that release 1 rewrote in the old layout, or one written before the phone field existed.",
+ "use_when": "Records outlive the code that wrote them, or several releases run at once, as in a rolling upgrade, a queue of old messages or files on disk. You control the schema and can promise never to reuse a tag or change a field's type.",
+ "not_for": "Short-lived data read only by the code that wrote it, or one-off formats where every reader and writer upgrades at the same instant. Also cases where tags are too costly in bytes: the tagged form is larger.",
+ "cost": "Every field carries a tag and a length, so records are larger: about a third more bytes in the example. Fields can never be reused or retyped. A new field must have a default, and code must carry unknown fields through each rewrite.",
+ "breaks_when": "A tag is reused for a different meaning, or a field's type is changed. Or code decodes a record into its own structure and writes that back, dropping unknown fields. Required fields added later also break old data.",
+ "flow": [
+  {
+   "tag": "card_written",
+   "label": "A writer encodes a card with its own release and stores it"
+  },
+  {
+   "tag": "card_read",
+   "label": "A reader of another release decodes the card with its own schema"
+  },
+  {
+   "tag": "card_updated",
+   "label": "Old code reads the card, changes the postcode and writes it back"
+  },
+  {
+   "tag": "card_checked",
+   "label": "The newest release reads the updated card and every field is compared with the true card"
+  }
+ ],
+ "lanes": [
+  {
+   "name": "writer",
+   "kind": "client"
+  },
+  {
+   "name": "reader",
+   "kind": "client"
+  },
+  {
+   "name": "updater",
+   "kind": "client"
+  },
+  {
+   "name": "store",
+   "kind": "storage"
+  }
+ ],
+ "confused_with": [
+  {
+   "id": "rolling_upgrade_compatibility",
+   "difference": "Rolling upgrade is the deployment practice of replacing machines in steps, which makes mixed releases certain. Schema evolution is the encoding rule that lets those mixed releases read each other's data."
+  },
+  {
+   "id": "event_sourcing",
+   "difference": "Event sourcing keeps old events forever, so every event ever written must stay readable. It leans on schema evolution; it does not supply the rules."
+  }
+ ],
+ "requires": [],
+ "path": "storage_and_encoding",
+ "level": 2,
+ "plain": "During a rolling upgrade, old and new code share the same stored records. Fields stored by position shift when one is added. Field tags let old code find its own fields, skip unknown fields, and write them back unchanged.",
+ "everyday": "A club prints membership forms. A new form adds a box between two old ones. A clerk with the old stencil reads the new box as the next one down. Labelled boxes avoid this, and can be copied across unread.",
+ "terms": [
+  "field tag",
+  "rolling upgrade",
+  "unknown field"
+ ],
+ "deep_dive": [
+  {
+   "point": "Adding a field is safe; reusing a tag is not",
+   "why": "A new tag is unknown to old code, which skips it, and missing in old records, which take the default. A reused tag makes old code read the new bytes as the old field. Retire a tag instead of reusing it."
+  },
+  {
+   "point": "Old code only keeps what it keeps",
+   "why": "Decoding into a structure and writing that structure back drops every unknown field. Tag-based codecs avoid this only when the code carries the unknown fields from read to write. Some libraries have dropped them in some versions, so test the rewrite."
+  },
+  {
+   "point": "Avro resolves by names and two schemas",
+   "why": "Avro stores no tags. The reader needs the writer's schema as well as its own, and matches fields by name, with defaults for missing ones. This is cheaper in bytes, but readers must find the right writer schema for each record."
+  },
+  {
+   "point": "Both directions are needed",
+   "why": "New code reading old data is backward compatibility, and old code reading new data is forward compatibility. A rolling upgrade needs both. The example's old reader, new reader and old rewrite cover the three cases that fail by position."
+  }
+ ],
+ "origin": {
+  "title": "Thrift: Scalable Cross-Language Services Implementation",
+  "authors": "Mark Slee, Aditya Agarwal, Marc Kwiatkowski",
+  "year": 2007,
+  "url": "https://thrift.apache.org/static/files/thrift-20070401.pdf"
+ },
+ "references": [
+  {
+   "title": "Thrift: Scalable Cross-Language Services Implementation, Slee, Agarwal, Kwiatkowski, Facebook 2007",
+   "url": "https://thrift.apache.org/static/files/thrift-20070401.pdf",
+   "kind": "paper"
+  },
+  {
+   "title": "Protocol Buffers: Encoding",
+   "url": "https://protobuf.dev/programming-guides/encoding/",
+   "kind": "vendor"
+  },
+  {
+   "title": "Apache Avro specification: schema resolution",
+   "url": "https://avro.apache.org/docs/current/specification/",
+   "kind": "vendor"
+  },
+  {
+   "title": "Designing Data-Intensive Applications, 1st ed., ch. 4: Encoding and Evolution",
+   "url": "https://martin.kleppmann.com/",
+   "kind": "book"
+  }
+ ],
+ "chapters": {
+  "1": [
+   4
+  ]
+ },
+ "chapter_checked": [
+  {
+   "by": "main session (owner-delegated 2026-12-03), against the 1st-edition contents pages",
+   "date": "2026-12-04",
+   "edition": "1",
+   "hash": "21ee6cf58b1e945dd501b44a52abbffb586cf38c9dcc2dcd60adab1ce3a2ada1"
+  }
+ ],
+ "checks": [
+  {
+   "question": "Release 2 adds a phone number between name and postcode. Release 1 reads a release 2 card stored by position. What is the postcode?",
+   "options": [
+    {
+     "text": "The phone number",
+     "correct": true,
+     "why": "Release 1 takes the next bytes after the name to be the postcode."
+    },
+    {
+     "text": "Empty, because release 1 skips unknown bytes",
+     "correct": false,
+     "why": "A positional reader cannot tell which bytes are unknown."
+    },
+    {
+     "text": "An error: the card is too long",
+     "correct": false,
+     "why": "Extra bytes at the end are ignored, so no error is raised."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "A tagged reader meets a field tag it does not know. What does it do?",
+   "options": [
+    {
+     "text": "Skips it, or keeps it to write back",
+     "correct": true,
+     "why": "The length lets it step over the bytes, and the tag lets it return them unchanged."
+    },
+    {
+     "text": "Stops with an error",
+     "correct": false,
+     "why": "That would make every new field break old code."
+    },
+    {
+     "text": "Stores it in the nearest known field",
+     "correct": false,
+     "why": "Tags exist so that never happens."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "Release 2 reads a card written by release 1, which has no phone number. With tags, what is the phone?",
+   "options": [
+    {
+     "text": "The default, empty",
+     "correct": true,
+     "why": "A missing field takes its default."
+    },
+    {
+     "text": "The postcode",
+     "correct": false,
+     "why": "Tags tie each value to its field, so the postcode cannot move."
+    },
+    {
+     "text": "An error",
+     "correct": false,
+     "why": "A missing field is normal for old records."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "Old code reads a tagged card, changes the postcode and writes it back. Which design keeps the phone number?",
+   "options": [
+    {
+     "text": "The one that carries unknown fields from read to write",
+     "correct": true,
+     "why": "The phone number is unknown to old code, so only carrying it through keeps it."
+    },
+    {
+     "text": "Any tagged encoding",
+     "correct": false,
+     "why": "A codec that discards unknown fields on decode loses it too."
+    },
+    {
+     "text": "None: old code cannot keep a field it cannot name",
+     "correct": false,
+     "why": "It can keep the bytes without naming the field."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "A team gives a new field the tag of a field they removed last year. What can go wrong?",
+   "options": [
+    {
+     "text": "Old records hold the old field's bytes under that tag",
+     "correct": true,
+     "why": "New code would read old data as the new field."
+    },
+    {
+     "text": "Nothing: removed tags are free",
+     "correct": false,
+     "why": "Old stored records still carry the tag."
+    },
+    {
+     "text": "Old code rejects the new tag",
+     "correct": false,
+     "why": "Old code would read the new bytes as the old field instead."
+    }
+   ],
+   "level": 3
+  }
+ ],
+ "pitch": {
+  "prompt": "In 60 seconds, explain to a colleague why adding a field in the middle breaks positional records, and what field tags change.",
+  "rubric": [
+   "Says that during a rolling upgrade old and new code read each other's records",
+   "Explains the positional failure: the next field's bytes go to the wrong field, or the record is too short",
+   "Describes tags, defaults for missing fields and keeping unknown fields on rewrite",
+   "Names the cost: bigger records and the rule never to reuse a tag"
+  ]
+ },
+ "predict": {
+  "question": "Release 1 opens a positional release 2 card. What does it read as postcode?",
+  "options": [
+   {
+    "text": "An error: it notices the extra field",
+    "correct": false,
+    "why": "A positional reader has no way to tell that bytes are extra, so it reads on without complaint."
+   },
+   {
+    "text": "The phone number, which sits where it expects the postcode",
+    "correct": true,
+    "why": "Release 1 reads id, name, then the next bytes as the postcode. Those bytes are release 2's phone number."
+   },
+   {
+    "text": "The right postcode: it skips what it does not know",
+    "correct": false,
+    "why": "Skipping needs a tag or a length for the unknown field, and a positional card carries neither."
+   }
+  ],
+  "why_prompt": "With tags, release 1 returned the true postcode and release 2's rewrite kept the phone number. Why?",
+  "why_answer": "Each field carries its tag and length. Release 1 finds the postcode by tag, steps over the phone number as an unknown field, and writes those bytes back when it rewrites the card."
+ },
+ "compare_why": {
+  "prompt": "Tagged cards were larger in every case, yet correct in every fault case. What did the extra bytes buy?",
+  "answer": "Each field's tag and length let a reader find its own fields, skip the ones it does not know, and write them back. By position the same reader had only the order of fields to go on, and any change in the order broke it."
+ },
+ "headline_metric": "bytes_per_record",
+ "example": {
+  "file": "example.go",
+  "run": "go run ./patterns/schema_evolution",
+  "expect": "A swimming club stores membership cards: an id, a name and a postcode.\nRelease 2 of the card service adds a phone number between the name and the postcode.\nDuring the rollout both releases run at once. Four cards pass through:\ncard 0 is written by release 2 and read by release 1,\ncard 1 is written by release 1 and read by release 2,\ncard 2 is written by release 2, then release 1 changes its postcode, then release 2 reads it,\nand card 3 is written and read by release 1.\nEach reader checks every field its release knows against the true card.\n\nwithout field tags (fields stored by position)\n  fields read correctly: 9 of 10\n  cards a release could not decode: 2\n  card 0: release 1 read postcode as \"555 6485\", true value \"LS1 4AT\"\n  card 1: release 2 could not decode it\n  card 2: release 2 could not decode it\n\nwith field tags (tag, length and value; unknown fields kept)\n  fields read correctly: 18 of 18\n  cards a release could not decode: 0\n\nBy position, release 1 takes the next bytes to be the postcode, and the phone number is what it finds there.\nRelease 2 cannot decode card 1: it was written before the phone field, so its bytes run out.\nRelease 2 cannot decode card 2 either: release 1 rewrote it in its own layout,\nwith no phone field, so release 2 takes the postcode for the phone number and finds no postcode.\nWith tags, each field is found by its tag, a missing field takes its default,\nand release 1 hands the phone number back unread when it rewrites the card.\n",
+  "glosses": {
+   "without field tags (fields stored by position)": "Each card is written as its fields one after another. The reader knows which is which only by counting in its own schema.",
+   "with field tags (tag, length and value; unknown fields kept)": "Each field is written with a tag and a length. A reader finds fields by tag and keeps the ones it does not know.",
+   "fields read correctly: 9 of 10": "Reads compared each field a release knows with the true card. Nine matched and one was wrong; the two cards that could not be decoded add no fields.",
+   "cards a release could not decode: 2": "Release 2 could not decode card 1, written before the phone field, nor card 2, which release 1 rewrote without one. Its bytes ran out.",
+   "fields read correctly: 18 of 18": "Every field every release knew matched the true card, including the updated postcode and the phone number after the rewrite.",
+   "cards a release could not decode: 0": "Every card could be decoded by every release that read it."
+  }
+ },
+ "reviewed": {
+  "by": "main session (owner-delegated): read prose, sources, deep dive, comparison",
+  "date": "2026-12-04"
+ },
+ "overlap_checked": {
+  "date": "2026-12-04",
+  "hash": "5699a67cba691b8a49f3f88ccb61f8818c9b612d3d296880be581fbcaf6df4d3",
+  "source": "owner-provided 1st-edition PDF, text extracted outside the repo, scanned by the main session 2026-12-04"
+ }
+}

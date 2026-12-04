@@ -1,0 +1,431 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "load_shedding",
+  "scenario": "without",
+  "seed": 7,
+  "example_sha256": "5b076199596f749f4cb4883775a699599dc902336dd5057245ce58b83e2bd4ce",
+  "stdout": "\nwithout load shedding (the counter queues every customer)\n  served within 80 ms: 11 of 24\n  served after 80 ms: 13\n  turned away at once: 0\n",
+  "outcome": "served within 80 ms: 11 of 24; served after 80 ms: 13; turned away at once: 0",
+  "steps": [
+    {
+      "n": 1,
+      "at": 4,
+      "lane": "clients",
+      "name": "mark burst"
+    },
+    {
+      "n": 2,
+      "at": 4,
+      "lane": "clients",
+      "name": "send main.request",
+      "to": "server",
+      "input": "{0}"
+    },
+    {
+      "n": 3,
+      "at": 8,
+      "lane": "clients",
+      "name": "send main.request",
+      "to": "server",
+      "input": "{1}"
+    },
+    {
+      "n": 4,
+      "at": 12,
+      "lane": "clients",
+      "name": "send main.request",
+      "to": "server",
+      "input": "{2}"
+    },
+    {
+      "n": 5,
+      "at": 15,
+      "lane": "server",
+      "name": "send main.reply",
+      "to": "clients",
+      "input": "{0 false}"
+    },
+    {
+      "n": 6,
+      "at": 16,
+      "lane": "clients",
+      "name": "send main.request",
+      "to": "server",
+      "input": "{3}"
+    },
+    {
+      "n": 7,
+      "at": 20,
+      "lane": "clients",
+      "name": "send main.request",
+      "to": "server",
+      "input": "{4}"
+    },
+    {
+      "n": 8,
+      "at": 24,
+      "lane": "clients",
+      "name": "send main.request",
+      "to": "server",
+      "input": "{5}"
+    },
+    {
+      "n": 9,
+      "at": 25,
+      "lane": "server",
+      "name": "send main.reply",
+      "to": "clients",
+      "input": "{1 false}"
+    },
+    {
+      "n": 10,
+      "at": 28,
+      "lane": "clients",
+      "name": "send main.request",
+      "to": "server",
+      "input": "{6}"
+    },
+    {
+      "n": 11,
+      "at": 32,
+      "lane": "clients",
+      "name": "send main.request",
+      "to": "server",
+      "input": "{7}"
+    },
+    {
+      "n": 12,
+      "at": 35,
+      "lane": "server",
+      "name": "send main.reply",
+      "to": "clients",
+      "input": "{2 false}"
+    },
+    {
+      "n": 13,
+      "at": 36,
+      "lane": "clients",
+      "name": "send main.request",
+      "to": "server",
+      "input": "{8}"
+    },
+    {
+      "n": 14,
+      "at": 40,
+      "lane": "clients",
+      "name": "send main.request",
+      "to": "server",
+      "input": "{9}"
+    },
+    {
+      "n": 15,
+      "at": 44,
+      "lane": "clients",
+      "name": "send main.request",
+      "to": "server",
+      "input": "{10}"
+    },
+    {
+      "n": 16,
+      "at": 45,
+      "lane": "server",
+      "name": "send main.reply",
+      "to": "clients",
+      "input": "{3 false}"
+    },
+    {
+      "n": 17,
+      "at": 48,
+      "lane": "clients",
+      "name": "send main.request",
+      "to": "server",
+      "input": "{11}"
+    },
+    {
+      "n": 18,
+      "at": 52,
+      "lane": "clients",
+      "name": "send main.request",
+      "to": "server",
+      "input": "{12}"
+    },
+    {
+      "n": 19,
+      "at": 55,
+      "lane": "server",
+      "name": "send main.reply",
+      "to": "clients",
+      "input": "{4 false}"
+    },
+    {
+      "n": 20,
+      "at": 56,
+      "lane": "clients",
+      "name": "send main.request",
+      "to": "server",
+      "input": "{13}"
+    },
+    {
+      "n": 21,
+      "at": 60,
+      "lane": "clients",
+      "name": "send main.request",
+      "to": "server",
+      "input": "{14}"
+    },
+    {
+      "n": 22,
+      "at": 64,
+      "lane": "clients",
+      "name": "send main.request",
+      "to": "server",
+      "input": "{15}"
+    },
+    {
+      "n": 23,
+      "at": 65,
+      "lane": "server",
+      "name": "send main.reply",
+      "to": "clients",
+      "input": "{5 false}"
+    },
+    {
+      "n": 24,
+      "at": 68,
+      "lane": "clients",
+      "name": "send main.request",
+      "to": "server",
+      "input": "{16}"
+    },
+    {
+      "n": 25,
+      "at": 72,
+      "lane": "clients",
+      "name": "send main.request",
+      "to": "server",
+      "input": "{17}"
+    },
+    {
+      "n": 26,
+      "at": 75,
+      "lane": "server",
+      "name": "send main.reply",
+      "to": "clients",
+      "input": "{6 false}"
+    },
+    {
+      "n": 27,
+      "at": 76,
+      "lane": "clients",
+      "name": "send main.request",
+      "to": "server",
+      "input": "{18}"
+    },
+    {
+      "n": 28,
+      "at": 80,
+      "lane": "clients",
+      "name": "send main.request",
+      "to": "server",
+      "input": "{19}"
+    },
+    {
+      "n": 29,
+      "at": 84,
+      "lane": "clients",
+      "name": "send main.request",
+      "to": "server",
+      "input": "{20}"
+    },
+    {
+      "n": 30,
+      "at": 85,
+      "lane": "server",
+      "name": "send main.reply",
+      "to": "clients",
+      "input": "{7 false}"
+    },
+    {
+      "n": 31,
+      "at": 88,
+      "lane": "clients",
+      "name": "send main.request",
+      "to": "server",
+      "input": "{21}"
+    },
+    {
+      "n": 32,
+      "at": 92,
+      "lane": "clients",
+      "name": "send main.request",
+      "to": "server",
+      "input": "{22}"
+    },
+    {
+      "n": 33,
+      "at": 95,
+      "lane": "server",
+      "name": "send main.reply",
+      "to": "clients",
+      "input": "{8 false}"
+    },
+    {
+      "n": 34,
+      "at": 96,
+      "lane": "clients",
+      "name": "send main.request",
+      "to": "server",
+      "input": "{23}"
+    },
+    {
+      "n": 35,
+      "at": 105,
+      "lane": "server",
+      "name": "send main.reply",
+      "to": "clients",
+      "input": "{9 false}"
+    },
+    {
+      "n": 36,
+      "at": 115,
+      "lane": "server",
+      "name": "send main.reply",
+      "to": "clients",
+      "input": "{10 false}"
+    },
+    {
+      "n": 37,
+      "at": 125,
+      "lane": "server",
+      "name": "send main.reply",
+      "to": "clients",
+      "input": "{12 false}"
+    },
+    {
+      "n": 38,
+      "at": 135,
+      "lane": "clients",
+      "name": "mark late_reply"
+    },
+    {
+      "n": 39,
+      "at": 135,
+      "lane": "server",
+      "name": "send main.reply",
+      "to": "clients",
+      "input": "{11 false}"
+    },
+    {
+      "n": 40,
+      "at": 145,
+      "lane": "server",
+      "name": "send main.reply",
+      "to": "clients",
+      "input": "{13 false}"
+    },
+    {
+      "n": 41,
+      "at": 155,
+      "lane": "server",
+      "name": "send main.reply",
+      "to": "clients",
+      "input": "{14 false}"
+    },
+    {
+      "n": 42,
+      "at": 165,
+      "lane": "server",
+      "name": "send main.reply",
+      "to": "clients",
+      "input": "{15 false}"
+    },
+    {
+      "n": 43,
+      "at": 175,
+      "lane": "server",
+      "name": "send main.reply",
+      "to": "clients",
+      "input": "{16 false}"
+    },
+    {
+      "n": 44,
+      "at": 185,
+      "lane": "server",
+      "name": "send main.reply",
+      "to": "clients",
+      "input": "{18 false}"
+    },
+    {
+      "n": 45,
+      "at": 195,
+      "lane": "server",
+      "name": "send main.reply",
+      "to": "clients",
+      "input": "{17 false}"
+    },
+    {
+      "n": 46,
+      "at": 205,
+      "lane": "server",
+      "name": "send main.reply",
+      "to": "clients",
+      "input": "{19 false}"
+    },
+    {
+      "n": 47,
+      "at": 215,
+      "lane": "server",
+      "name": "send main.reply",
+      "to": "clients",
+      "input": "{20 false}"
+    },
+    {
+      "n": 48,
+      "at": 225,
+      "lane": "server",
+      "name": "send main.reply",
+      "to": "clients",
+      "input": "{21 false}"
+    },
+    {
+      "n": 49,
+      "at": 235,
+      "lane": "server",
+      "name": "send main.reply",
+      "to": "clients",
+      "input": "{22 false}"
+    },
+    {
+      "n": 50,
+      "at": 245,
+      "lane": "server",
+      "name": "send main.reply",
+      "to": "clients",
+      "input": "{23 false}"
+    },
+    {
+      "n": 51,
+      "at": 249,
+      "lane": "clients",
+      "name": "mark drained"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "burst",
+      "first": 1,
+      "last": 37
+    },
+    {
+      "tag": "late_reply",
+      "first": 38,
+      "last": 50
+    },
+    {
+      "tag": "drained",
+      "first": 51,
+      "last": 51
+    }
+  ]
+}

@@ -1,0 +1,404 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "version_vectors",
+  "scenario": "with",
+  "seed": 7,
+  "example_sha256": "a9f5900475b7439b81aea9c3534dd9cf1d741c0f0df51c2701a3770fbffaca4d",
+  "stdout": "\nwith version vectors\n  both edits acknowledged: true\n  r1 holds: fish, veg\n  r2 holds: fish, veg\n  a conflict was reported: true\n  no acknowledged edit lost without a report: true\n  bytes sent: 314\n",
+  "outcome": "a conflict was reported: true",
+  "steps": [
+    {
+      "n": 1,
+      "at": 0,
+      "lane": "r1",
+      "name": "fault-start partition",
+      "to": "r2"
+    },
+    {
+      "n": 2,
+      "at": 0,
+      "lane": "aunt",
+      "name": "mark write"
+    },
+    {
+      "n": 3,
+      "at": 0,
+      "lane": "aunt",
+      "name": "send main.putReq",
+      "to": "r1",
+      "input": "{fish}"
+    },
+    {
+      "n": 4,
+      "at": 1,
+      "lane": "aunt",
+      "name": "deliver main.putReq",
+      "to": "r1",
+      "input": "{fish}"
+    },
+    {
+      "n": 5,
+      "at": 1,
+      "lane": "r1",
+      "name": "send main.putAck",
+      "to": "aunt",
+      "input": "{[]}"
+    },
+    {
+      "n": 6,
+      "at": 4,
+      "lane": "r1",
+      "name": "deliver main.putAck",
+      "to": "aunt",
+      "input": "{[]}"
+    },
+    {
+      "n": 7,
+      "at": 4,
+      "lane": "aunt",
+      "name": "mark write_acked"
+    },
+    {
+      "n": 8,
+      "at": 50,
+      "lane": "r1",
+      "name": "send main.gossip",
+      "to": "r2",
+      "input": "{[{fish [1 0]}]}"
+    },
+    {
+      "n": 9,
+      "at": 50,
+      "lane": "r1",
+      "name": "drop partition",
+      "to": "r2",
+      "input": "{[{fish [1 0]}]}"
+    },
+    {
+      "n": 10,
+      "at": 50,
+      "lane": "r2",
+      "name": "send main.gossip",
+      "to": "r1",
+      "input": "{[]}"
+    },
+    {
+      "n": 11,
+      "at": 50,
+      "lane": "r2",
+      "name": "drop partition",
+      "to": "r1",
+      "input": "{[]}"
+    },
+    {
+      "n": 12,
+      "at": 100,
+      "lane": "cousin",
+      "name": "mark write"
+    },
+    {
+      "n": 13,
+      "at": 100,
+      "lane": "cousin",
+      "name": "send main.putReq",
+      "to": "r2",
+      "input": "{veg}"
+    },
+    {
+      "n": 14,
+      "at": 100,
+      "lane": "r1",
+      "name": "send main.gossip",
+      "to": "r2",
+      "input": "{[{fish [1 0]}]}"
+    },
+    {
+      "n": 15,
+      "at": 100,
+      "lane": "r1",
+      "name": "drop partition",
+      "to": "r2",
+      "input": "{[{fish [1 0]}]}"
+    },
+    {
+      "n": 16,
+      "at": 100,
+      "lane": "r2",
+      "name": "send main.gossip",
+      "to": "r1",
+      "input": "{[]}"
+    },
+    {
+      "n": 17,
+      "at": 100,
+      "lane": "r2",
+      "name": "drop partition",
+      "to": "r1",
+      "input": "{[]}"
+    },
+    {
+      "n": 18,
+      "at": 106,
+      "lane": "cousin",
+      "name": "deliver main.putReq",
+      "to": "r2",
+      "input": "{veg}"
+    },
+    {
+      "n": 19,
+      "at": 106,
+      "lane": "r2",
+      "name": "send main.putAck",
+      "to": "cousin",
+      "input": "{[]}"
+    },
+    {
+      "n": 20,
+      "at": 108,
+      "lane": "r2",
+      "name": "deliver main.putAck",
+      "to": "cousin",
+      "input": "{[]}"
+    },
+    {
+      "n": 21,
+      "at": 108,
+      "lane": "cousin",
+      "name": "mark write_acked"
+    },
+    {
+      "n": 22,
+      "at": 150,
+      "lane": "r1",
+      "name": "fault-end partition",
+      "to": "r2"
+    },
+    {
+      "n": 23,
+      "at": 150,
+      "lane": "r1",
+      "name": "send main.gossip",
+      "to": "r2",
+      "input": "{[{fish [1 0]}]}"
+    },
+    {
+      "n": 24,
+      "at": 150,
+      "lane": "r2",
+      "name": "send main.gossip",
+      "to": "r1",
+      "input": "{[{veg [0 1]}]}"
+    },
+    {
+      "n": 25,
+      "at": 153,
+      "lane": "r1",
+      "name": "deliver main.gossip",
+      "to": "r2",
+      "input": "{[{fish [1 0]}]}"
+    },
+    {
+      "n": 26,
+      "at": 153,
+      "lane": "r2",
+      "name": "mark merge"
+    },
+    {
+      "n": 27,
+      "at": 159,
+      "lane": "r2",
+      "name": "deliver main.gossip",
+      "to": "r1",
+      "input": "{[{veg [0 1]}]}"
+    },
+    {
+      "n": 28,
+      "at": 159,
+      "lane": "r1",
+      "name": "mark merge"
+    },
+    {
+      "n": 29,
+      "at": 200,
+      "lane": "r1",
+      "name": "send main.gossip",
+      "to": "r2",
+      "input": "{[{fish [1 0]} {veg [0 1]}]}"
+    },
+    {
+      "n": 30,
+      "at": 200,
+      "lane": "r2",
+      "name": "send main.gossip",
+      "to": "r1",
+      "input": "{[{fish [1 0]} {veg [0 1]}]}"
+    },
+    {
+      "n": 31,
+      "at": 201,
+      "lane": "r1",
+      "name": "deliver main.gossip",
+      "to": "r2",
+      "input": "{[{fish [1 0]} {veg [0 1]}]}"
+    },
+    {
+      "n": 32,
+      "at": 206,
+      "lane": "r2",
+      "name": "deliver main.gossip",
+      "to": "r1",
+      "input": "{[{fish [1 0]} {veg [0 1]}]}"
+    },
+    {
+      "n": 33,
+      "at": 250,
+      "lane": "r1",
+      "name": "send main.gossip",
+      "to": "r2",
+      "input": "{[{fish [1 0]} {veg [0 1]}]}"
+    },
+    {
+      "n": 34,
+      "at": 250,
+      "lane": "r2",
+      "name": "send main.gossip",
+      "to": "r1",
+      "input": "{[{fish [1 0]} {veg [0 1]}]}"
+    },
+    {
+      "n": 35,
+      "at": 256,
+      "lane": "r2",
+      "name": "deliver main.gossip",
+      "to": "r1",
+      "input": "{[{fish [1 0]} {veg [0 1]}]}"
+    },
+    {
+      "n": 36,
+      "at": 259,
+      "lane": "r1",
+      "name": "deliver main.gossip",
+      "to": "r2",
+      "input": "{[{fish [1 0]} {veg [0 1]}]}"
+    },
+    {
+      "n": 37,
+      "at": 300,
+      "lane": "r1",
+      "name": "send main.gossip",
+      "to": "r2",
+      "input": "{[{fish [1 0]} {veg [0 1]}]}"
+    },
+    {
+      "n": 38,
+      "at": 300,
+      "lane": "r2",
+      "name": "send main.gossip",
+      "to": "r1",
+      "input": "{[{fish [1 0]} {veg [0 1]}]}"
+    },
+    {
+      "n": 39,
+      "at": 307,
+      "lane": "r2",
+      "name": "deliver main.gossip",
+      "to": "r1",
+      "input": "{[{fish [1 0]} {veg [0 1]}]}"
+    },
+    {
+      "n": 40,
+      "at": 309,
+      "lane": "r1",
+      "name": "deliver main.gossip",
+      "to": "r2",
+      "input": "{[{fish [1 0]} {veg [0 1]}]}"
+    },
+    {
+      "n": 41,
+      "at": 350,
+      "lane": "r1",
+      "name": "send main.gossip",
+      "to": "r2",
+      "input": "{[{fish [1 0]} {veg [0 1]}]}"
+    },
+    {
+      "n": 42,
+      "at": 350,
+      "lane": "r2",
+      "name": "send main.gossip",
+      "to": "r1",
+      "input": "{[{fish [1 0]} {veg [0 1]}]}"
+    },
+    {
+      "n": 43,
+      "at": 352,
+      "lane": "r1",
+      "name": "deliver main.gossip",
+      "to": "r2",
+      "input": "{[{fish [1 0]} {veg [0 1]}]}"
+    },
+    {
+      "n": 44,
+      "at": 356,
+      "lane": "r2",
+      "name": "deliver main.gossip",
+      "to": "r1",
+      "input": "{[{fish [1 0]} {veg [0 1]}]}"
+    },
+    {
+      "n": 45,
+      "at": 450,
+      "lane": "r1",
+      "name": "mark settled"
+    },
+    {
+      "n": 46,
+      "at": 450,
+      "lane": "r2",
+      "name": "mark settled"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "write",
+      "first": 1,
+      "last": 6
+    },
+    {
+      "tag": "write_acked",
+      "first": 7,
+      "last": 11
+    },
+    {
+      "tag": "write",
+      "first": 12,
+      "last": 20
+    },
+    {
+      "tag": "write_acked",
+      "first": 21,
+      "last": 25
+    },
+    {
+      "tag": "merge",
+      "first": 26,
+      "last": 27
+    },
+    {
+      "tag": "merge",
+      "first": 28,
+      "last": 44
+    },
+    {
+      "tag": "settled",
+      "first": 45,
+      "last": 45
+    },
+    {
+      "tag": "settled",
+      "first": 46,
+      "last": 46
+    }
+  ]
+}

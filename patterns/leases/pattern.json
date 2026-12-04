@@ -1,0 +1,262 @@
+{
+ "id": "leases",
+ "title": "Leases",
+ "aliases": [
+  "time-bounded leases",
+  "cache leases",
+  "lease-based consistency"
+ ],
+ "canonical": "Leases",
+ "summary": "The server lends a cache a copy for a fixed term, and the cache serves it until the term ends on its own clock. Before a change, the server waits for the copy to come back or the lease to run out, plus a margin for clock drift. No cache then serves the old value.",
+ "problem": "A lobby display copies a visitor limit from an office server. An inspector lowers the limit and the server tells the display to drop its copy, but a network cut loses that message. The display has no reason to doubt its copy, so it keeps showing the old limit for as long as it runs, long after the cut ends.",
+ "use_when": "Many readers cache a value, and no reader may serve the old value once a change is acknowledged. You can accept that a change waits up to one term when a holder is unreachable, and you can bound how far apart the clocks of holder and server drift over a term.",
+ "not_for": "Values that change faster than a lease term, because each change may wait a whole term. Also not for holders whose clocks cannot be bounded: a clock that runs much slower than the server assumed keeps the copy alive after the server has moved on.",
+ "cost": "A change can wait a full term when a holder is cut off, so write latency grows with the term. Holders renew leases, which adds messages. A short term means more renewals, a long one means longer waits. The server keeps a record of each lease it has given.",
+ "breaks_when": "A holder's clock runs slower than the server allowed for, so its copy outlives the server's wait and serves the old value after the change was acknowledged. A holder that is paused for the whole term can also wake up and use a lease that has ended.",
+ "flow": [
+  {
+   "tag": "leased",
+   "label": "The server gives the display a copy of the limit for a fixed term"
+  },
+  {
+   "tag": "change_sent",
+   "label": "The inspector sends the new limit to the server"
+  },
+  {
+   "tag": "applied",
+   "label": "The server makes the change once the display gave its copy back or the lease ran out"
+  },
+  {
+   "tag": "read_after_ack",
+   "label": "A read that starts after the inspector's answer shows the new limit"
+  }
+ ],
+ "lanes": [
+  {
+   "name": "inspector",
+   "kind": "client"
+  },
+  {
+   "name": "server",
+   "kind": "node"
+  },
+  {
+   "name": "display",
+   "kind": "node"
+  }
+ ],
+ "confused_with": [
+  {
+   "id": "fencing_tokens",
+   "difference": "A lease lets a holder act until a time. A fencing token lets the resource refuse a holder whose time has run out, which covers a holder that was paused past its lease."
+  },
+  {
+   "id": "leader_election_consensus",
+   "difference": "Election picks a leader by votes and terms. A lease gives one holder time-bounded rights over a value and needs only the server's word and bounded clock drift."
+  }
+ ],
+ "requires": [],
+ "path": "transactions_and_consensus",
+ "level": 2,
+ "plain": "A server lends a copy of a value for a set time. The holder may use it until the time is up. Before changing the value, the server waits for holders to give their copies back or for their time to end. Then nobody shows the old value.",
+ "everyday": "A librarian lends a reference book for one week and writes the date down. She revises the book only after every borrower has returned it or the week has passed. No borrower quotes an outdated passage.",
+ "terms": [
+  "acknowledge",
+  "clock drift",
+  "lease"
+ ],
+ "deep_dive": [
+  {
+   "point": "The rate of the holder's clock is what matters",
+   "why": "A holder counts the term as elapsed time on its own clock, so an offset between clocks does not matter, but a clock that runs slow does. The server therefore waits the term plus an allowance for drift. Gray and Cheriton have the server account for clock error this way."
+  },
+  {
+   "point": "The lease is the fallback, not the usual path",
+   "why": "While holders are reachable, the server asks them to give their copies back, and each does at once, so changes are quick. Only when a holder cannot be reached does the server wait for the lease to run out. A lost message costs time, not correctness."
+  },
+  {
+   "point": "The term trades renewal traffic against waiting",
+   "why": "A short term sends more renewals and keeps a cut-off holder from delaying a change for long. A long term saves messages but makes a change wait longer when a holder is unreachable. The right term depends on how often values change."
+  },
+  {
+   "point": "While a change waits, the server grants nothing new",
+   "why": "A fresh lease on the old value would push the end of the wait back or let a reader see the old value after the answer. So the server refuses fetches until the change is applied, and readers see failures for that short gap."
+  }
+ ],
+ "origin": {
+  "title": "Leases: An Efficient Fault-Tolerant Mechanism for Distributed File Cache Consistency",
+  "authors": "Cary G. Gray and David R. Cheriton",
+  "year": 1989,
+  "url": "https://doi.org/10.1145/74850.74870"
+ },
+ "references": [
+  {
+   "title": "Leases: An Efficient Fault-Tolerant Mechanism for Distributed File Cache Consistency, Gray and Cheriton, SOSP 1989",
+   "url": "https://doi.org/10.1145/74850.74870",
+   "kind": "paper"
+  },
+  {
+   "title": "Designing Data-Intensive Applications, 1st ed., ch. 8: The Trouble with Distributed Systems",
+   "url": "https://martin.kleppmann.com/",
+   "kind": "book"
+  }
+ ],
+ "chapters": {
+  "1": [
+   8
+  ]
+ },
+ "chapter_checked": [
+  {
+   "by": "main session (owner-delegated 2026-12-03), against the 1st-edition contents pages",
+   "date": "2026-12-04",
+   "edition": "1",
+   "hash": "39b7e1ede3b86dd298fc65fafd8cbc33fe4899b8e7337bf504504f929a5fd81f"
+  }
+ ],
+ "checks": [
+  {
+   "question": "The server must change a value, and one holder's lease has 600 ms left. The holder cannot be reached. What does the server do?",
+   "options": [
+    {
+     "text": "Applies the change at once",
+     "correct": false,
+     "why": "The holder may still serve the old value for 600 ms, and a reader could see it after the change was acknowledged."
+    },
+    {
+     "text": "Waits for the lease to run out, plus the allowance, then applies it",
+     "correct": true,
+     "why": "After that time the holder's copy has expired even on a slow clock, so no one serves the old value."
+    },
+    {
+     "text": "Waits until the holder answers",
+     "correct": false,
+     "why": "A holder that never answers would block every change. The lease bounds the wait."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "A holder counts its lease from when it sent the request, not from when the reply arrived. Why?",
+   "options": [
+    {
+     "text": "The server's term started before the reply reached it, so counting from the reply could keep the copy longer than the server expects",
+     "correct": true,
+     "why": "The reply took time to arrive. Counting from the send ends the holder's copy no later than the server's view."
+    },
+    {
+     "text": "To save a message",
+     "correct": false,
+     "why": "Nothing is saved. It only moves the start of the count."
+    },
+    {
+     "text": "The reply may be lost",
+     "correct": false,
+     "why": "A lost reply gives no lease at all. This choice is about how long a delivered lease lasts."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "The server waits exactly the term. The holder's clock loses 100 ms in every 1000, and the term is 1000 ms. What can happen?",
+   "options": [
+    {
+     "text": "Nothing, the term is the same on both",
+     "correct": false,
+     "why": "The holder's clock is slow, so its 1000 ms take longer in true time."
+    },
+    {
+     "text": "The holder keeps its copy about 111 ms longer than the server waited",
+     "correct": true,
+     "why": "1000 ms on its slow clock last 1000 divided by 0.9, about 1111 ms, so it serves the old value after the answer."
+    },
+    {
+     "text": "The holder drops its copy early",
+     "correct": false,
+     "why": "A slow clock counts less time, so it holds on longer, not shorter."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "A change is waiting for a lease to end. A new fetch arrives. Why does the server refuse it?",
+   "options": [
+    {
+     "text": "To save work",
+     "correct": false,
+     "why": "Refusing has a cost: the reader gets no answer. The reason is safety."
+    },
+    {
+     "text": "A fresh lease on the old value would extend the wait or let a reader see the old value after the answer",
+     "correct": true,
+     "why": "The server must end all leases on the old value before it answers the inspector."
+    },
+    {
+     "text": "The new reader is not allowed to read",
+     "correct": false,
+     "why": "The reader may fetch again once the change is applied."
+    }
+   ],
+   "level": 3
+  }
+ ],
+ "pitch": {
+  "prompt": "In 60 seconds, explain to a colleague how a lease keeps a cache from serving an old value after a change, even when a message is lost.",
+  "rubric": [
+   "Says a lost invalidation leaves a cache serving the old value with no way to know",
+   "Describes the term: the holder serves only until it ends, and the server waits for it before changing",
+   "Names the margin: the server waits a little longer to cover a slow clock",
+   "Names the cost: a change waits up to a term when a holder is cut off"
+  ]
+ },
+ "predict": {
+  "question": "After the inspector's answer, how many reads show the old limit with leases?",
+  "options": [
+   {
+    "text": "All of them, as without leases",
+    "correct": false,
+    "why": "With leases the server withheld the answer until the display's copy had run out."
+   },
+   {
+    "text": "Some, until the display notices",
+    "correct": false,
+    "why": "The display cannot notice when it is cut off, which is why the server waits for the term instead."
+   },
+   {
+    "text": "None",
+    "correct": true,
+    "why": "The answer came only after the lease ended, so the display had already dropped its copy and fetched the new limit."
+   }
+  ],
+  "why_prompt": "With leases the inspector got her answer far later. What did that wait buy?",
+  "why_answer": "It gave the display's copy time to expire, even though the server could not tell it to drop the copy. The slow answer is the price of knowing no old limit is shown afterwards."
+ },
+ "example": {
+  "file": "example.go",
+  "run": "go run ./patterns/leases",
+  "glosses": {
+   "without leases (the display keeps its copy until told otherwise)": "The display's copy never expires. It changes only when the server tells it to.",
+   "with leases (1000 ms term, the server waits 150 ms more than the term)": "The display's copy lasts 1000 ms. The server waits that long, plus 150 ms for a slow display clock, before it changes the limit.",
+   "inspector's answer arrived at 234 ms": "The server changed the limit at once and answered.",
+   "inspector's answer arrived at 1159 ms": "The server held the change until the display's lease had run out, then answered.",
+   "reads that started after the answer: 56": "The display looks at its copy every 50 ms, so this counts every look after the answer.",
+   "showing the old limit: 56": "Every one of those looks showed 80, the limit the inspector had already replaced.",
+   "with no answer: 0": "No look failed to get an answer.",
+   "showing the old limit: 0": "No look after the answer showed the old limit."
+  },
+  "expect": "A museum's lobby display shows the visitor limit, 80, copied from the office server.\nAt 225 ms an inspector lowers the limit to 60 and the server answers her.\nThe display looks at its copy every 50 ms until 3000 ms.\nFrom 215 ms to 515 ms the display cannot reach the server,\nand its clock loses 100 ms in every 1000.\n\nwithout leases (the display keeps its copy until told otherwise)\n  inspector's answer arrived at 234 ms\n  reads that started after the answer: 56\n  showing the old limit: 56\n  with no answer: 0\n\nwith leases (1000 ms term, the server waits 150 ms more than the term)\n  inspector's answer arrived at 1159 ms\n  reads that started after the answer: 37\n  showing the old limit: 0\n  with no answer: 0\n\nThe server's message telling the display to drop its copy was lost.\nWithout a lease nothing ever told the display to stop showing the old limit.\nWith a lease the server held the change until the display's copy had run out,\nso the inspector's answer came much later, and no read after it showed the old limit.\n"
+ },
+ "compare_why": {
+  "prompt": "With no extra wait the lease arm sometimes showed the old limit, and with 100 ms more it never did in this sample. Why not choose 100 ms?",
+  "answer": "The sample drew clock losses up to 120 in every 1000, which needs about 136 ms of margin. A margin that fits these cases fails on a worse clock, so the allowance must be set from a bound you trust."
+ },
+ "reviewed": {
+  "by": "main session (owner-delegated): read prose, sources (DOIs checked on Crossref), comparison",
+  "date": "2026-12-04"
+ },
+ "overlap_checked": {
+  "date": "2026-12-04",
+  "hash": "2c69cf5552d5ef3e44e1024965853984ef045ce500f4f44cb0b4483385c27eb6",
+  "source": "owner-provided 1st-edition PDF, text extracted outside the repo, scanned by the main session 2026-12-04"
+ }
+}

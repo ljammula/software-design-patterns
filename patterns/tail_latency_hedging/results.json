@@ -1,0 +1,292 @@
+{
+  "kind": "cost",
+  "without": "ask each lookup once and wait for every answer",
+  "with": "send a second copy after the usual p95; the first reply wins",
+  "distribution": "No faults. Each case builds pages from 12000 lookups in all: 12000 pages of one lookup, 2400 of five or 600 of twenty, one page every 10 ms. Each copy of a lookup lands on a stalling server with probability 1, 10 or 50 per thousand, and a stalled server needs 300 to 400 ms where a healthy one needs 10 to 20 ms. The network adds 1 to 10 ms each way, and the two servers run any number of lookups at once. All nine pairs of fan-out and stall share run with four seeds. Both arms meet the same stalls: the work of a copy depends only on the seed and the lookup.  The network delay of each message comes from a hash of the seed, the lookup, the copy and the direction, so both arms see the same delays and the same stalls. The p99 claim is about the cases with 5 or more lookups per page; the rule that picks which of them it holds for was chosen from this sweep: at least 5 pages in 100 meet a stall and fewer than 1 in 100 meet a stall on both copies. The second copy goes to the other server after 35 ms, the 95th percentile of a healthy lookup.",
+  "metrics": [
+    {
+      "name": "p50_ms",
+      "unit": "ms",
+      "better": "lower"
+    },
+    {
+      "name": "p99_ms",
+      "unit": "ms",
+      "better": "lower"
+    },
+    {
+      "name": "backend_calls",
+      "unit": "calls",
+      "better": "lower"
+    }
+  ],
+  "arms": {
+    "without": {
+      "all": {
+        "cases": 36,
+        "correct": 36,
+        "errors": 0,
+        "acked": 180000,
+        "attempted": 180000,
+        "metrics": [
+          {
+            "name": "p50_ms",
+            "min": 26,
+            "n": 36,
+            "median": 32,
+            "max": 350
+          },
+          {
+            "name": "p99_ms",
+            "min": 37,
+            "n": 36,
+            "median": 389,
+            "max": 414
+          },
+          {
+            "name": "backend_calls",
+            "min": 12000,
+            "n": 36,
+            "median": 12000,
+            "max": 12000
+          }
+        ]
+      },
+      "fault": {
+        "cases": 0,
+        "correct": 0,
+        "errors": 0,
+        "acked": 0,
+        "attempted": 0,
+        "metrics": [
+          {
+            "name": "p50_ms",
+            "n": 0
+          },
+          {
+            "name": "p99_ms",
+            "n": 0
+          },
+          {
+            "name": "backend_calls",
+            "n": 0
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 36,
+        "correct": 36,
+        "errors": 0,
+        "acked": 180000,
+        "attempted": 180000,
+        "metrics": [
+          {
+            "name": "p50_ms",
+            "min": 26,
+            "n": 36,
+            "median": 32,
+            "max": 350
+          },
+          {
+            "name": "p99_ms",
+            "min": 37,
+            "n": 36,
+            "median": 389,
+            "max": 414
+          },
+          {
+            "name": "backend_calls",
+            "min": 12000,
+            "n": 36,
+            "median": 12000,
+            "max": 12000
+          }
+        ]
+      }
+    },
+    "with": {
+      "all": {
+        "cases": 36,
+        "correct": 36,
+        "errors": 0,
+        "acked": 180000,
+        "attempted": 180000,
+        "metrics": [
+          {
+            "name": "p50_ms",
+            "min": 26,
+            "n": 36,
+            "median": 32,
+            "max": 61
+          },
+          {
+            "name": "p99_ms",
+            "min": 37,
+            "n": 36,
+            "median": 66,
+            "max": 386
+          },
+          {
+            "name": "backend_calls",
+            "min": 12349,
+            "n": 36,
+            "median": 12487,
+            "max": 13012
+          }
+        ]
+      },
+      "fault": {
+        "cases": 0,
+        "correct": 0,
+        "errors": 0,
+        "acked": 0,
+        "attempted": 0,
+        "metrics": [
+          {
+            "name": "p50_ms",
+            "n": 0
+          },
+          {
+            "name": "p99_ms",
+            "n": 0
+          },
+          {
+            "name": "backend_calls",
+            "n": 0
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 36,
+        "correct": 36,
+        "errors": 0,
+        "acked": 180000,
+        "attempted": 180000,
+        "metrics": [
+          {
+            "name": "p50_ms",
+            "min": 26,
+            "n": 36,
+            "median": 32,
+            "max": 61
+          },
+          {
+            "name": "p99_ms",
+            "min": 37,
+            "n": 36,
+            "median": 66,
+            "max": 386
+          },
+          {
+            "name": "backend_calls",
+            "min": 12349,
+            "n": 36,
+            "median": 12487,
+            "max": 13012
+          }
+        ]
+      }
+    }
+  },
+  "claim": {
+    "ok": true,
+    "statement": "Over the 24 cases with 5 or more lookups per page, p99 with hedging was at most half of p99 without in 12. Where at least 5 pages in 100 meet a stall and fewer than 1 in 100 meet a stall on both copies (a rule chosen from this sweep), it was halved in 8 of 8 cases. The second copies stayed within 100 extra calls per thousand lookups in 36 of 36 cases (worst: 84 per thousand). In the other 28 cases p99 was halved in 10, and the with arm's p99 reached 1000 per thousand of the without arm's."
+  },
+  "params": [
+    {
+      "name": "lookups_per_page",
+      "rows": [
+        {
+          "value": 1,
+          "without": [
+            26,
+            40,
+            12000
+          ],
+          "with": [
+            26,
+            40,
+            12473
+          ],
+          "loses": true
+        },
+        {
+          "value": 5,
+          "without": [
+            32,
+            389,
+            12000
+          ],
+          "with": [
+            32,
+            66,
+            12479
+          ],
+          "loses": true
+        },
+        {
+          "value": 20,
+          "without": [
+            36,
+            403,
+            12000
+          ],
+          "with": [
+            36,
+            69,
+            12487
+          ],
+          "loses": true
+        }
+      ]
+    },
+    {
+      "name": "stalls_per_thousand",
+      "rows": [
+        {
+          "value": 1,
+          "without": [
+            32,
+            39,
+            12000
+          ],
+          "with": [
+            32,
+            39,
+            12387
+          ],
+          "loses": true
+        },
+        {
+          "value": 10,
+          "without": [
+            32,
+            389,
+            12000
+          ],
+          "with": [
+            32,
+            66,
+            12487
+          ],
+          "loses": true
+        },
+        {
+          "value": 50,
+          "without": [
+            33,
+            408,
+            12000
+          ],
+          "with": [
+            33,
+            317,
+            12962
+          ],
+          "loses": true
+        }
+      ],
+      "claim_metric": "backend_calls"
+    }
+  ]
+}

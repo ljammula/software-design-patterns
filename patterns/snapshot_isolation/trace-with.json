@@ -1,0 +1,182 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "snapshot_isolation",
+  "scenario": "with",
+  "seed": 7,
+  "example_sha256": "1f7bdef768d3a01d12f6f31043915fb1b4663cae922573e6877c02b6fc27239f",
+  "stdout": "\nwith snapshots (a count reads what was committed when it began)\n  auditor read north=60 south=40\n  total counted: 100 tins: the shops really held these two numbers together\n  most versions held at once: 4, cleared afterwards: 2\n",
+  "outcome": "total counted: 100 tins: the shops really held these two numbers together",
+  "steps": [
+    {
+      "n": 1,
+      "at": 0,
+      "lane": "db",
+      "name": "fault-start delay",
+      "to": "auditor"
+    },
+    {
+      "n": 2,
+      "at": 0,
+      "lane": "mover",
+      "name": "fault-start delay",
+      "to": "db"
+    },
+    {
+      "n": 3,
+      "at": 10,
+      "lane": "auditor",
+      "name": "mark first_read"
+    },
+    {
+      "n": 4,
+      "at": 10,
+      "lane": "auditor",
+      "name": "send main.readReq",
+      "to": "db",
+      "input": "{1 north 0}"
+    },
+    {
+      "n": 5,
+      "at": 11,
+      "lane": "auditor",
+      "name": "deliver main.readReq",
+      "to": "db",
+      "input": "{1 north 0}"
+    },
+    {
+      "n": 6,
+      "at": 11,
+      "lane": "db",
+      "name": "send main.readResp",
+      "to": "auditor",
+      "input": "{1 north 60 1}"
+    },
+    {
+      "n": 7,
+      "at": 15,
+      "lane": "mover",
+      "name": "send main.moveReq",
+      "to": "db",
+      "input": "{north south 20}"
+    },
+    {
+      "n": 8,
+      "at": 20,
+      "lane": "mover",
+      "name": "deliver main.moveReq",
+      "to": "db",
+      "input": "{north south 20}"
+    },
+    {
+      "n": 9,
+      "at": 20,
+      "lane": "db",
+      "name": "mark move_committed"
+    },
+    {
+      "n": 10,
+      "at": 36,
+      "lane": "db",
+      "name": "deliver main.readResp",
+      "to": "auditor",
+      "input": "{1 north 60 1}"
+    },
+    {
+      "n": 11,
+      "at": 36,
+      "lane": "auditor",
+      "name": "mark second_read"
+    },
+    {
+      "n": 12,
+      "at": 36,
+      "lane": "auditor",
+      "name": "send main.readReq",
+      "to": "db",
+      "input": "{1 south 1}"
+    },
+    {
+      "n": 13,
+      "at": 40,
+      "lane": "auditor",
+      "name": "deliver main.readReq",
+      "to": "db",
+      "input": "{1 south 1}"
+    },
+    {
+      "n": 14,
+      "at": 40,
+      "lane": "db",
+      "name": "send main.readResp",
+      "to": "auditor",
+      "input": "{1 south 40 1}"
+    },
+    {
+      "n": 15,
+      "at": 65,
+      "lane": "db",
+      "name": "deliver main.readResp",
+      "to": "auditor",
+      "input": "{1 south 40 1}"
+    },
+    {
+      "n": 16,
+      "at": 65,
+      "lane": "auditor",
+      "name": "mark counted"
+    },
+    {
+      "n": 17,
+      "at": 65,
+      "lane": "auditor",
+      "name": "send main.countDone",
+      "to": "db",
+      "input": "{1}"
+    },
+    {
+      "n": 18,
+      "at": 73,
+      "lane": "auditor",
+      "name": "deliver main.countDone",
+      "to": "db",
+      "input": "{1}"
+    },
+    {
+      "n": 19,
+      "at": 400,
+      "lane": "db",
+      "name": "fault-end delay",
+      "to": "auditor"
+    },
+    {
+      "n": 20,
+      "at": 400,
+      "lane": "mover",
+      "name": "fault-end delay",
+      "to": "db"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "first_read",
+      "first": 1,
+      "last": 8
+    },
+    {
+      "tag": "move_committed",
+      "first": 9,
+      "last": 10
+    },
+    {
+      "tag": "second_read",
+      "first": 11,
+      "last": 15
+    },
+    {
+      "tag": "counted",
+      "first": 16,
+      "last": 20
+    }
+  ]
+}

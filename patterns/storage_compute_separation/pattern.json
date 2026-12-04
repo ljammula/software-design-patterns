@@ -1,0 +1,273 @@
+{
+ "id": "storage_compute_separation",
+ "title": "Separating storage from compute",
+ "aliases": [
+  "disaggregated storage",
+  "shared-disk architecture",
+  "compute-storage split"
+ ],
+ "canonical": "Separating storage from compute",
+ "summary": "Keep the data in a shared storage service that every compute machine reads over the network, and keep only work on the machines. To scale out, start more machines: no data moves. The price is a network round trip on reads that a local disk would not need.",
+ "problem": "A sound archive keeps its collections on the disks of four analysis machines. To add machines it must rebalance: copy a share of the data to each new one first. The copies take time and load the machines that send them, and until they finish the new machines cannot answer for that data.",
+ "use_when": "Compute needs change faster than the data: bursts of queries, nightly jobs, or machines you want to shut down when idle. A fast network and a durable store for the data are available, and reads can bear one extra hop.",
+ "not_for": "Reads that must be as fast as a local disk, such as tight lookups in a hot loop, unless a cache on each machine hides the hop. Also small, steady workloads, where machines are rarely added and the shared store is only extra cost.",
+ "cost": "Every read that misses a local cache crosses the network, so latency is higher, and the shared store can become the bottleneck. In the comparison below, the mean read was slower in every case. The store needs its own capacity, copies and operations.",
+ "breaks_when": "The shared store is slow or down, so every machine stalls together. Reads that scan large amounts of data saturate the network. A machine with no cache pays the hop on every read, so a read-heavy workload can lose more than scaling saves.",
+ "flow": [
+  {
+   "tag": "scale_out",
+   "label": "Operators add machines to the archive's cluster"
+  },
+  {
+   "tag": "ready",
+   "label": "The added machines become ready to answer for their share of the data"
+  },
+  {
+   "tag": "reads_done",
+   "label": "Every read has an answer"
+  }
+ ],
+ "lanes": [
+  {
+   "name": "clients",
+   "kind": "client"
+  },
+  {
+   "name": "ops",
+   "kind": "person"
+  },
+  {
+   "name": "analysers",
+   "kind": "node"
+  },
+  {
+   "name": "store",
+   "kind": "storage"
+  }
+ ],
+ "confused_with": [
+  {
+   "id": "consistent_hashing",
+   "difference": "Consistent hashing keeps data on the machines but limits how many keys move when one is added. Shared storage moves none, and pays a hop on each read instead."
+  },
+  {
+   "id": "request_routing",
+   "difference": "Routing finds which machine owns a key. With shared storage any machine can answer, so routing can spread reads by load alone."
+  }
+ ],
+ "requires": [],
+ "path": "foundations",
+ "level": 2,
+ "plain": "Keep the data in one store that all the machines read over the network. The machines hold no data of their own. To add capacity, just start more machines. The price is that every read now crosses the network.",
+ "everyday": "Cooks share one pantry down the hall instead of stocking their own cupboards. A new cook walks in and starts, and nothing is moved. Each trip to the pantry takes longer than reaching into a cupboard.",
+ "terms": [
+  "shared storage",
+  "scale out",
+  "rebalance",
+  "round trip",
+  "latency"
+ ],
+ "deep_dive": [
+  {
+   "point": "A local cache brings back some speed, and some of the old problem",
+   "why": "Snowflake keeps recently read data on each machine's local disk. That hides the hop for hot data, but a new machine starts with an empty cache, so its first reads are slow and the store sees a burst."
+  },
+  {
+   "point": "Scans cost more than lookups",
+   "why": "A lookup fetches a small record, so the hop dominates. A scan pulls a whole collection over a network slower than a local disk, so the gap grows with the share of scans, as the sweep below shows."
+  },
+  {
+   "point": "The store sets the ceiling",
+   "why": "Machines scale freely, but all their reads meet the store. If its throughput is shared, adding machines past that point only moves the queue. The store has to scale on its own."
+  },
+  {
+   "point": "Pushing work to the data keeps more of the saving",
+   "why": "Instead of fetching a whole collection, a machine can ask the storage layer to filter it first, so fewer bytes cross the network. Aurora moves log processing into its storage layer for a similar reason."
+  }
+ ],
+ "origin": {
+  "title": "The Snowflake Elastic Data Warehouse",
+  "authors": "Benoit Dageville et al.",
+  "year": 2016,
+  "url": "https://doi.org/10.1145/2882903.2903741"
+ },
+ "references": [
+  {
+   "title": "The Snowflake Elastic Data Warehouse, Dageville et al., SIGMOD 2016",
+   "url": "https://doi.org/10.1145/2882903.2903741",
+   "kind": "paper"
+  },
+  {
+   "title": "Amazon Aurora: Design Considerations for High Throughput Cloud-Native Relational Databases, Verbitski et al., SIGMOD 2017",
+   "url": "https://doi.org/10.1145/3035918.3056101",
+   "kind": "paper"
+  },
+  {
+   "title": "Designing Data-Intensive Applications, 1st ed., ch. 1: Reliable, Scalable, and Maintainable Applications",
+   "url": "https://martin.kleppmann.com/",
+   "kind": "book"
+  }
+ ],
+ "chapters": {
+  "1": [
+   1
+  ]
+ },
+ "chapter_checked": [
+  {
+   "by": "main session (owner-delegated 2026-12-03), against the 1st-edition contents pages",
+   "date": "2026-12-04",
+   "edition": "1",
+   "hash": "d50e19e921444738bd1c18f00bc765ce576157e6eb081a1c97e57c3dd2229772"
+  }
+ ],
+ "checks": [
+  {
+   "question": "Each analysis machine holds part of the data on its own disk. A new machine is added. What must happen before it can answer for that data?",
+   "options": [
+    {
+     "text": "A share of the data must be copied to it",
+     "correct": true,
+     "why": "Only the machine that holds a collection can answer for it, so the new machine needs its share first."
+    },
+    {
+     "text": "Nothing: it can answer at once",
+     "correct": false,
+     "why": "With data on local disks, a machine with no data has nothing to answer from."
+    },
+    {
+     "text": "The other machines must stop serving",
+     "correct": false,
+     "why": "They keep serving while the copies run. That is part of why copying is slow."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "With shared storage, what does adding a machine cost?",
+   "options": [
+    {
+     "text": "Starting the machine: no data moves",
+     "correct": true,
+     "why": "Every machine reaches every collection in the store, so a new one is useful as soon as it runs."
+    },
+    {
+     "text": "Copying a share of the data to it",
+     "correct": false,
+     "why": "That is the cost with local disks. Shared storage avoids it."
+    },
+    {
+     "text": "Rewriting the data in the store",
+     "correct": false,
+     "why": "The store is not touched when machines come and go."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "Why is each read slower with shared storage?",
+   "options": [
+    {
+     "text": "It crosses the network to the store, where a local disk needed no trip",
+     "correct": true,
+     "why": "The extra hop and the slower transfer add to every read that is not already cached."
+    },
+    {
+     "text": "The shared store is always overloaded",
+     "correct": false,
+     "why": "The store can become a limit, but the extra hop costs time even when it is idle."
+    },
+    {
+     "text": "The data is stored twice",
+     "correct": false,
+     "why": "The data is stored once. The cost is the distance to it."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "Which workload makes shared storage look worst?",
+   "options": [
+    {
+     "text": "Many scans of whole collections that a local disk would serve quickly",
+     "correct": true,
+     "why": "Each scan pulls a large amount over a network slower than a local disk, and nothing is gained from scaling."
+    },
+    {
+     "text": "Rarely read data",
+     "correct": false,
+     "why": "Rare reads pay the hop rarely, so the cost is small."
+    },
+    {
+     "text": "Adding one machine a month",
+     "correct": false,
+     "why": "Rare scaling makes the saving small, but the loss on reads is also small if reads are few."
+    }
+   ],
+   "level": 3
+  }
+ ],
+ "pitch": {
+  "prompt": "In 60 seconds, explain to a colleague why a cluster with data on each machine is slow to scale out, what shared storage changes, and what you pay for it.",
+  "rubric": [
+   "States that a new machine must be sent its share of the data before it can answer",
+   "Says shared storage lets any machine reach any data, so adding one moves nothing",
+   "Names the price: a network trip on each read that a local disk avoids",
+   "Notes that scans widen the gap and a cache can narrow it"
+  ]
+ },
+ "predict": {
+  "question": "Which arm answers reads faster, and which has its new machines ready sooner?",
+  "options": [
+   {
+    "text": "Own disks answer reads faster; shared storage is ready sooner",
+    "correct": true,
+    "why": "Own-disk machines read locally, with no trip to a store. Their new machines wait for data to be copied, while shared-storage ones only need to start."
+   },
+   {
+    "text": "Shared storage wins on both, because it avoids copying",
+    "correct": false,
+    "why": "It avoids copying, but each read crosses the network to the store, which adds time."
+   },
+   {
+    "text": "Own disks win on both, because local reads need no network",
+    "correct": false,
+    "why": "Local reads are quicker, but the new machines hold no data until it has been copied to them."
+   }
+  ],
+  "why_prompt": "With shared storage the mean read took longer, yet the cluster is easier to scale. What did it give up, and what did it get?",
+  "why_answer": "It gave up the local disk: each read crosses the network to the store. It got machines that start at once and a cluster that never copies data, so adding capacity is quick and cheap."
+ },
+ "example": {
+  "file": "example.go",
+  "run": "go run ./patterns/storage_compute_separation",
+  "expect": "A sound archive holds 48 collections of 100 MB, spread over 4 analysis machines.\nAt 20 ms two more machines are added. Twelve reads follow, one every 20 ms.\nReads that scan a whole collection: 1 of 12. The rest look up one small record.\n\nwithout shared storage (each collection lives on one machine's own disk)\n  data copied between machines: 1600 MB\n  new machines ready to answer for their share: 210 ms after they were added\n  mean time to answer a read: 14 ms\n\nwith shared storage (every collection lives in one store that all machines read)\n  data copied between machines: 0 MB\n  new machines ready to answer for their share: 10 ms after they were added\n  mean time to answer a read: 29 ms\n\nA machine can answer only for collections on its own disk.\nSo the new machines had to be sent their share before they could answer.\nWith shared storage every machine reaches every collection.\nSo the new ones only need to start.\nThe price is that each read now crosses the network to the store.\n",
+  "glosses": {
+   "without shared storage (each collection lives on one machine's own disk)": "Each collection sits on one machine's disk. Only that machine can answer reads for it.",
+   "with shared storage (every collection lives in one store that all machines read)": "Every collection sits in one store that all machines read over the network.",
+   "data copied between machines: 1600 MB": "Collection data sent from one machine to another after the new machines were added.",
+   "data copied between machines: 0 MB": "Collection data sent from one machine to another after the new machines were added.",
+   "new machines ready to answer for their share: 210 ms after they were added": "How long after being added the new machines could answer for their whole share of the collections.",
+   "new machines ready to answer for their share: 10 ms after they were added": "How long after being added the new machines could answer for their whole share of the collections.",
+   "mean time to answer a read: 14 ms": "Average time from asking a question to getting the answer, over all the reads.",
+   "mean time to answer a read: 29 ms": "Average time from asking a question to getting the answer, over all the reads."
+  },
+  "trace_filter": [
+   "send",
+   "result"
+  ]
+ },
+ "compare_why": {
+  "prompt": "In the sweep below, shared storage loses on the mean read more as scans grow. Why does a scan widen the gap?",
+  "answer": "A lookup pays one extra hop. A scan also pulls a whole 100 MB collection over a network at half the speed of a local disk, so it pays the hop and a slower transfer."
+ },
+ "reviewed": {
+  "by": "main session (owner-delegated): read prose, sources (DOIs and links checked), comparison",
+  "date": "2026-12-04"
+ },
+ "overlap_checked": {
+  "date": "2026-12-04",
+  "hash": "ed5fd3629b07b6e79eb9d1a55dc735f71b965da9ac1251de20bc6c20511c6a04",
+  "source": "owner-provided 1st-edition PDF, text extracted outside the repo, scanned by the main session 2026-12-04"
+ }
+}

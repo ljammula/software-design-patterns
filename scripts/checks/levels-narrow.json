@@ -1,0 +1,44 @@
+[
+ {
+  "click": "#level-control input[value=\"1\"]"
+ },
+ {
+  "click": "#u-quorum_reads_writes .basics-layer dfn:nth-of-type(1) summary"
+ },
+ {
+  "expectWithinViewport": "#u-quorum_reads_writes .basics-layer dfn:nth-of-type(1) .gloss-def"
+ },
+ {
+  "click": "#u-quorum_reads_writes .basics-layer dfn:nth-of-type(2) summary"
+ },
+ {
+  "expectWithinViewport": "#u-quorum_reads_writes .basics-layer dfn:nth-of-type(2) .gloss-def"
+ },
+ {
+  "click": "#u-quorum_reads_writes .basics-layer dfn:nth-of-type(3) summary"
+ },
+ {
+  "expectWithinViewport": "#u-quorum_reads_writes .basics-layer dfn:nth-of-type(3) .gloss-def"
+ },
+ {
+  "click": "#u-quorum_reads_writes .basics-layer dfn:nth-of-type(4) summary"
+ },
+ {
+  "expectWithinViewport": "#u-quorum_reads_writes .basics-layer dfn:nth-of-type(4) .gloss-def"
+ },
+ {
+  "click": "#map-h"
+ },
+ {
+  "click": "#u-quorum_reads_writes .basics-layer dfn:nth-of-type(4) summary"
+ },
+ {
+  "resize": 330
+ },
+ {
+  "expectWithinViewport": "#u-quorum_reads_writes .basics-layer dfn:nth-of-type(4) .gloss-def"
+ },
+ {
+  "resize": 390
+ }
+]

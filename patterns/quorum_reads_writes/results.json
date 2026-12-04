@@ -1,0 +1,266 @@
+{
+  "kind": "safety",
+  "without": "N=3, W=1, R=1",
+  "with": "N=3, W=2, R=2",
+  "distribution": "Each fault case lets a write reach one random replica 400 to 500 ms late with probability 0.84, cuts the reader off from a different random replica with probability 0.6, and slows the reader's link to the third replica by 20 to 30 ms with probability 0.5; the 0.84 is 0.8 plus 0.2 x 0.4 x 0.5, because a fault case that draws none of the three gets the late write, so there is at least one fault per fault case; the ten no-fault cases have none of these.",
+  "metrics": [
+    {
+      "name": "messages",
+      "unit": "messages",
+      "better": "lower"
+    },
+    {
+      "name": "virtual_ms_to_read",
+      "unit": "ms",
+      "better": "lower"
+    }
+  ],
+  "arms": {
+    "without": {
+      "all": {
+        "cases": 40,
+        "correct": 25,
+        "errors": 0,
+        "acked": 80,
+        "attempted": 80,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 11,
+            "n": 40,
+            "median": 11,
+            "max": 12
+          },
+          {
+            "name": "virtual_ms_to_read",
+            "min": 2,
+            "n": 40,
+            "median": 8,
+            "max": 16
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 15,
+        "errors": 0,
+        "acked": 60,
+        "attempted": 60,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 11,
+            "n": 30,
+            "median": 11,
+            "max": 12
+          },
+          {
+            "name": "virtual_ms_to_read",
+            "min": 2,
+            "n": 30,
+            "median": 9,
+            "max": 16
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 20,
+        "attempted": 20,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 12,
+            "n": 10,
+            "median": 12,
+            "max": 12
+          },
+          {
+            "name": "virtual_ms_to_read",
+            "min": 5,
+            "n": 10,
+            "median": 7,
+            "max": 10
+          }
+        ]
+      }
+    },
+    "with": {
+      "all": {
+        "cases": 40,
+        "correct": 40,
+        "errors": 0,
+        "acked": 80,
+        "attempted": 80,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 11,
+            "n": 40,
+            "median": 11,
+            "max": 12
+          },
+          {
+            "name": "virtual_ms_to_read",
+            "min": 4,
+            "n": 40,
+            "median": 13,
+            "max": 60
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 30,
+        "errors": 0,
+        "acked": 60,
+        "attempted": 60,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 11,
+            "n": 30,
+            "median": 11,
+            "max": 12
+          },
+          {
+            "name": "virtual_ms_to_read",
+            "min": 4,
+            "n": 30,
+            "median": 14,
+            "max": 60
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 20,
+        "attempted": 20,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 12,
+            "n": 10,
+            "median": 12,
+            "max": 12
+          },
+          {
+            "name": "virtual_ms_to_read",
+            "min": 6,
+            "n": 10,
+            "median": 12,
+            "max": 15
+          }
+        ]
+      }
+    }
+  },
+  "sweep": {
+    "total": 3,
+    "params": [
+      {
+        "name": "W",
+        "values": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "name": "R",
+        "values": [
+          1,
+          2,
+          3
+        ]
+      }
+    ],
+    "rows": [
+      {
+        "values": [
+          1,
+          1
+        ],
+        "cases": 30,
+        "correct": 15,
+        "completed": 30
+      },
+      {
+        "values": [
+          1,
+          2
+        ],
+        "cases": 30,
+        "correct": 30,
+        "completed": 30
+      },
+      {
+        "values": [
+          1,
+          3
+        ],
+        "cases": 30,
+        "correct": 30,
+        "completed": 8
+      },
+      {
+        "values": [
+          2,
+          1
+        ],
+        "cases": 30,
+        "correct": 15,
+        "completed": 30
+      },
+      {
+        "values": [
+          2,
+          2
+        ],
+        "cases": 30,
+        "correct": 30,
+        "completed": 30
+      },
+      {
+        "values": [
+          2,
+          3
+        ],
+        "cases": 30,
+        "correct": 30,
+        "completed": 8
+      },
+      {
+        "values": [
+          3,
+          1
+        ],
+        "cases": 30,
+        "correct": 30,
+        "completed": 6
+      },
+      {
+        "values": [
+          3,
+          2
+        ],
+        "cases": 30,
+        "correct": 30,
+        "completed": 6
+      },
+      {
+        "values": [
+          3,
+          3
+        ],
+        "cases": 30,
+        "correct": 30,
+        "completed": 1
+      }
+    ]
+  }
+}

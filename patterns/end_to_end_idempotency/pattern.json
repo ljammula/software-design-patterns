@@ -1,0 +1,267 @@
+{
+ "id": "end_to_end_idempotency",
+ "title": "End-to-end idempotency",
+ "aliases": [
+  "idempotency keys",
+  "request deduplication",
+  "retry with a request id"
+ ],
+ "canonical": "Idempotent requests with stored request ids",
+ "summary": "The client attaches a request id to each request and reuses it on every resend. The server stores the id together with the effect in one atomic write. On a repeat it returns the stored reply and changes nothing. Only the two ends can make a retried request safe.",
+ "problem": "A hiking app asks a trail logbook to add 4 km. The logbook stores the change and crashes before it answers, so the app times out and sends the request again. A logbook that applies every request it receives adds the 4 km twice. A lost answer causes the same double add.",
+ "use_when": "Requests change state, the network can lose a request or its answer, and the client cannot tell which was lost, so it must retry and the request must be idempotent. The server can store a small record per request in the same atomic write as the change.",
+ "not_for": "Operations already safe to repeat, such as setting a value to a fixed number. Also designs where the record of the id lives apart from the change: a record kept elsewhere can be lost or kept without the effect, so one guard per layer is not enough.",
+ "cost": "The server stores an id and a reply for every request and needs a rule for deleting old ones. Each write is a little larger. A repeat that arrives after its record was deleted is applied again. Clients must make unique ids and reuse them on every resend.",
+ "breaks_when": "The id is stored apart from the effect, so a crash between the two writes keeps one without the other. Or the record is deleted while the client may still resend. Or each resend gets a fresh id, so the server sees a new request every time.",
+ "flow": [
+  {
+   "tag": "send",
+   "label": "The app sends a request carrying its id"
+  },
+  {
+   "tag": "apply",
+   "label": "The logbook adds the kilometres and stores the id with the total in one write"
+  },
+  {
+   "tag": "retry",
+   "label": "No answer arrives in time, so the app sends the same request again"
+  },
+  {
+   "tag": "repeat",
+   "label": "The logbook finds the id and returns the stored answer without adding again"
+  }
+ ],
+ "lanes": [
+  {
+   "name": "phone",
+   "kind": "client"
+  },
+  {
+   "name": "logbook",
+   "kind": "node"
+  }
+ ],
+ "confused_with": [
+  {
+   "id": "idempotent_retries",
+   "difference": "That pattern makes one call safe to repeat over one hop. End-to-end idempotency carries the id from the app to the final write, because a lower layer cannot know which resends came from the app."
+  },
+  {
+   "id": "atomic_wal_commit",
+   "difference": "An atomic commit makes several writes take effect together. Here it is used once, to make the id and the effect durable together."
+  }
+ ],
+ "requires": [],
+ "path": "derived_data",
+ "level": 2,
+ "plain": "A client may send the same request twice when an answer is lost. Give each request an id and keep it. The server writes the id and the change together. On a repeat it sends back the old answer and changes nothing.",
+ "everyday": "A library desk writes each request on a numbered slip. If you ask again because you missed the answer, the clerk finds your slip and repeats the answer instead of making a second booking.",
+ "terms": [
+  "acknowledge",
+  "idempotent",
+  "request id",
+  "retry"
+ ],
+ "deep_dive": [
+  {
+   "point": "The id and the effect must become durable in one write",
+   "why": "If the id is saved first and the server crashes, the effect is lost yet a resend is refused. If the effect is saved first, a resend applies it twice. One atomic write, here one page holding the total and the ids, closes both gaps."
+  },
+  {
+   "point": "A lower layer cannot do this for you",
+   "why": "Saltzer, Reed and Clark argue that a function like this can be done completely only with the knowledge of the application at the end points. A reliable transport may retransmit, but only the app knows whether a second request repeats the first or is a new one."
+  },
+  {
+   "point": "Stored ids need a retention rule",
+   "why": "The table grows with every request. A record is safe to delete only once the client can no longer resend, for example after it has seen the answer or after a bounded retry window. Deleting sooner reopens the double add."
+  },
+  {
+   "point": "The id must outlive every resend",
+   "why": "A client that makes a new id for each attempt defeats the table, because the server sees a new request each time. The id is chosen once per intent, before the first send, and kept until an answer arrives."
+  }
+ ],
+ "origin": {
+  "title": "End-to-End Arguments in System Design",
+  "authors": "Jerome Saltzer, David Reed, David Clark",
+  "year": 1984,
+  "url": "https://web.mit.edu/Saltzer/www/publications/endtoend/endtoend.pdf"
+ },
+ "references": [
+  {
+   "title": "End-to-End Arguments in System Design, Jerome Saltzer, David Reed and David Clark, ACM Transactions on Computer Systems 1984",
+   "url": "https://web.mit.edu/Saltzer/www/publications/endtoend/endtoend.pdf",
+   "kind": "paper"
+  },
+  {
+   "title": "Designing Data-Intensive Applications, 1st ed., ch. 12: The Future of Data Systems",
+   "url": "https://martin.kleppmann.com/",
+   "kind": "book"
+  }
+ ],
+ "chapters": {
+  "1": [
+   12
+  ]
+ },
+ "chapter_checked": [
+  {
+   "by": "main session (owner-delegated 2026-12-03), against the 1st-edition contents pages",
+   "date": "2026-12-04",
+   "edition": "1",
+   "hash": "7efc926145491899d586b4bb7693aa8a92ededad5be98a0abd604ba8eb83eec2"
+  }
+ ],
+ "checks": [
+  {
+   "question": "The app sends a request and hears nothing. What does it not know?",
+   "options": [
+    {
+     "text": "Whether the request or the answer was lost",
+     "correct": true,
+     "why": "Both look the same from the app: no answer arrives. The request may have been applied or not."
+    },
+    {
+     "text": "Whether it sent a request at all",
+     "correct": false,
+     "why": "The app knows it sent the request. It does not know what happened after that."
+    },
+    {
+     "text": "Which amount it asked for",
+     "correct": false,
+     "why": "The app still has the amount. What it lacks is what the logbook did with it."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "Where must the request id be stored for a repeat to be safe?",
+   "options": [
+    {
+     "text": "In the same atomic write as the change",
+     "correct": true,
+     "why": "Then the id and the effect survive a crash together, or are lost together."
+    },
+    {
+     "text": "In a second write just after the change",
+     "correct": false,
+     "why": "A crash between the two writes keeps the effect without the id, so a resend is applied again."
+    },
+    {
+     "text": "Only in the logbook's memory",
+     "correct": false,
+     "why": "A crash empties memory, so the resend after the restart looks new."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "The app makes a new id for each resend of request 5. What happens?",
+   "options": [
+    {
+     "text": "The logbook sees each resend as a new request and adds every one",
+     "correct": true,
+     "why": "The table matches ids. A fresh id never matches, so nothing is deduplicated."
+    },
+    {
+     "text": "The logbook still adds the amount only once",
+     "correct": false,
+     "why": "It would need to recognise the repeat, and a new id gives it nothing to recognise."
+    },
+    {
+     "text": "The logbook refuses all resends",
+     "correct": false,
+     "why": "It has no reason to refuse. Each looks like a new request."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "When may the logbook delete the stored record for request 5?",
+   "options": [
+    {
+     "text": "Once the app can no longer resend request 5",
+     "correct": true,
+     "why": "A resend after the delete would look new, so the record must outlast any possible resend."
+    },
+    {
+     "text": "As soon as it has answered once",
+     "correct": false,
+     "why": "That answer can be lost, and then the app resends. The record must still be there."
+    },
+    {
+     "text": "Never, because ids must be kept forever",
+     "correct": false,
+     "why": "Keeping them for ever is safe but the table never stops growing. A bounded retry window lets it be pruned."
+    }
+   ],
+   "level": 3
+  }
+ ],
+ "pitch": {
+  "prompt": "In 60 seconds, explain to a colleague why retrying after a timeout can apply a request twice, and how storing a request id with the change prevents it.",
+  "rubric": [
+   "States that a timeout cannot tell a lost request from a lost answer, using the logbook example",
+   "Says each request carries one id that is reused on every resend",
+   "Says the id is stored in the same atomic write as the change, and a repeat returns the stored answer",
+   "Names the costs: a table that grows and needs a retention rule, and ids that must be unique"
+  ]
+ },
+ "predict": {
+  "question": "Without request ids, the app logs 4 km then 3 km. What total results?",
+  "options": [
+   {
+    "text": "7 km, the sum of both requests",
+    "correct": false,
+    "why": "Each answer was lost once, so each request was sent again, and the logbook added every copy."
+   },
+   {
+    "text": "14 km: each request was added twice",
+    "correct": true,
+    "why": "Each request reached the logbook twice and the logbook added every request it received."
+   },
+   {
+    "text": "11 km: only the first request was added twice",
+    "correct": false,
+    "why": "Both requests had an answer lost, the first by the crash and the second by a drop, so both were repeated."
+   }
+  ],
+  "why_prompt": "With the id stored in the same write, the total was 7 km. What did the logbook do with each resend?",
+  "why_answer": "It looked the id up, found it already stored with the total, and sent back the stored answer. It wrote nothing, so the 4 km and 3 km were each added once even though each request arrived twice."
+ },
+ "example": {
+  "file": "example.go",
+  "run": "go run ./patterns/end_to_end_idempotency",
+  "expect": "A hiking app tells a trail office's logbook to add kilometres to a hiker's total.\nThe hiker logs 4 km, then 3 km, so the total should be 7 km.\nThe app resends a request when no answer arrives within 80 ms.\nThe logbook stores a request 20 ms before it answers it.\nPart way through, the logbook crashes and restarts, and one of its answers is lost.\n\nwithout a request id\n  logbook total: 14 km\n  additions made: 4 for 2 requests\n  repeats answered from a stored reply: 0\n  total is the sum of what the hiker logged: false\n\nwith the request id stored in the same write\n  logbook total: 7 km\n  additions made: 2 for 2 requests\n  repeats answered from a stored reply: 2\n  total is the sum of what the hiker logged: true\n\nThe app cannot tell a lost request from a lost answer, so it resends either.\nWithout an id, the logbook added each resend again.\nWith the id in the same write as the total, a repeat found its stored answer\nand added nothing.\n",
+  "glosses": {
+   "without a request id": "The logbook adds every request it receives, and cannot tell a resend from a new request.",
+   "with the request id stored in the same write": "The logbook saves the id and the new total in one write, and answers a repeat from what it saved.",
+   "logbook total: 14 km": "Every request was added twice: the 4 km and the 3 km each arrived two times.",
+   "additions made: 4 for 2 requests": "Four additions for two requests: each one was applied again after its answer was lost.",
+   "total is the sum of what the hiker logged: false": "The total is higher than the 7 km the hiker logged.",
+   "logbook total: 7 km": "Exactly 4 plus 3: each request changed the total once.",
+   "repeats answered from a stored reply: 2": "Two resends found their id and got the old answer back, with no new addition.",
+   "total is the sum of what the hiker logged: true": "The total equals the sum of the two requests."
+  },
+  "trace_filter": [
+   "send",
+   "deliver",
+   "drop",
+   "crash",
+   "restart",
+   "disk"
+  ]
+ },
+ "compare_why": {
+  "prompt": "The stored-id arm was right in every case, even after crashes. What would break it if the id were written in a second write after the total?",
+  "answer": "A crash between the two writes leaves the total changed but the id missing. The resend then finds no id and adds again, so the double add returns. Putting both in one write makes them survive or vanish together."
+ },
+ "reviewed": {
+  "by": "main session (owner-delegated): read prose, sources, comparison, outcomes",
+  "date": "2026-12-04"
+ },
+ "overlap_checked": {
+  "date": "2026-12-04",
+  "hash": "8b7bb668a764af1a7d65ee88248ee48f3079c8e027e3933570dce3905263d832",
+  "source": "owner-provided 1st-edition PDF, text extracted outside the repo, scanned by the main session 2026-12-04"
+ }
+}

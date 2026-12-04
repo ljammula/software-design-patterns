@@ -1,0 +1,162 @@
+{
+  "kind": "safety",
+  "without": "each read sees the latest commit",
+  "with": "each count reads from a snapshot",
+  "distribution": "Each fault case slows the database's replies to the auditor by a uniform 15 to 60 ms, plus up to 5 ms of jitter, starts one count at a uniform 10 to 40 ms and a second 50 to 70 ms later, and sends three moves of 10 tins, each at a uniform time from 5 to 130 ms. The ten no-fault cases keep the normal link and the same two counts, and send each move at a uniform time from 160 to 250 ms, after both counts have ended.",
+  "metrics": [
+    {
+      "name": "peak_versions_stored",
+      "unit": "versions",
+      "better": "lower"
+    },
+    {
+      "name": "versions_collected",
+      "unit": "versions",
+      "better": "lower"
+    }
+  ],
+  "arms": {
+    "without": {
+      "all": {
+        "cases": 40,
+        "correct": 21,
+        "errors": 0,
+        "acked": 80,
+        "attempted": 80,
+        "metrics": [
+          {
+            "name": "peak_versions_stored",
+            "min": 2,
+            "n": 40,
+            "median": 2,
+            "max": 2
+          },
+          {
+            "name": "versions_collected",
+            "min": 0,
+            "n": 40,
+            "median": 0,
+            "max": 0
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 11,
+        "errors": 0,
+        "acked": 60,
+        "attempted": 60,
+        "metrics": [
+          {
+            "name": "peak_versions_stored",
+            "min": 2,
+            "n": 30,
+            "median": 2,
+            "max": 2
+          },
+          {
+            "name": "versions_collected",
+            "min": 0,
+            "n": 30,
+            "median": 0,
+            "max": 0
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 20,
+        "attempted": 20,
+        "metrics": [
+          {
+            "name": "peak_versions_stored",
+            "min": 2,
+            "n": 10,
+            "median": 2,
+            "max": 2
+          },
+          {
+            "name": "versions_collected",
+            "min": 0,
+            "n": 10,
+            "median": 0,
+            "max": 0
+          }
+        ]
+      }
+    },
+    "with": {
+      "all": {
+        "cases": 40,
+        "correct": 40,
+        "errors": 0,
+        "acked": 80,
+        "attempted": 80,
+        "metrics": [
+          {
+            "name": "peak_versions_stored",
+            "min": 4,
+            "n": 40,
+            "median": 6,
+            "max": 8
+          },
+          {
+            "name": "versions_collected",
+            "min": 6,
+            "n": 40,
+            "median": 6,
+            "max": 6
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 30,
+        "errors": 0,
+        "acked": 60,
+        "attempted": 60,
+        "metrics": [
+          {
+            "name": "peak_versions_stored",
+            "min": 4,
+            "n": 30,
+            "median": 6,
+            "max": 8
+          },
+          {
+            "name": "versions_collected",
+            "min": 6,
+            "n": 30,
+            "median": 6,
+            "max": 6
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 20,
+        "attempted": 20,
+        "metrics": [
+          {
+            "name": "peak_versions_stored",
+            "min": 4,
+            "n": 10,
+            "median": 4,
+            "max": 4
+          },
+          {
+            "name": "versions_collected",
+            "min": 6,
+            "n": 10,
+            "median": 6,
+            "max": 6
+          }
+        ]
+      }
+    }
+  }
+}

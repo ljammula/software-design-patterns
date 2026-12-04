@@ -1,0 +1,297 @@
+{
+ "id": "lsm_tree",
+ "title": "Log-structured merge tree",
+ "aliases": [
+  "LSM tree",
+  "LSM",
+  "log-structured merge-tree"
+ ],
+ "canonical": "Log-structured merge tree",
+ "summary": "Hold recent writes in a sorted memtable in memory. When it fills, write it to disk as one sorted run that is never changed. Compaction merges runs into larger ones, keeping the newest value of each key. Writes become sequential; lookups may check several runs.",
+ "problem": "A birdwatching club logs thousands of small sightings under random numbers. A B-tree changed in place reads a whole page, rewrites it for each 40-byte sighting, and appends a log record as well. Almost every byte written is page that did not change, so the disk writes about a hundred bytes for each byte stored.",
+ "use_when": "Writes are small, frequent and land at random keys, and disk write volume or sequential speed matters more than the cost of a lookup. Reads can tolerate checking several runs, or can be helped by a filter that rules runs out.",
+ "not_for": "Read-heavy stores whose lookups must touch exactly one page, and stores that are mostly range-scanned in place. Also tiny datasets, where a page rewrite is cheap and runs only add merging work.",
+ "cost": "Lookups may read a page in each run until the key is found, so reads cost more than in a B-tree. Compaction rewrites each entry several times, uses disk and time in the background, and old runs take space until it finishes.",
+ "breaks_when": "Compaction cannot keep up with the write rate, so runs pile up and every lookup slows. Or a crash loses the memtable because its log was not synced first. Padding a run to whole pages wastes bytes when the memtable is small.",
+ "flow": [
+  {
+   "tag": "page_rewritten",
+   "label": "Without the LSM tree, a put logs itself and then rewrites its whole leaf page in place"
+  },
+  {
+   "tag": "leaf_split",
+   "label": "A full leaf splits in two, and the directory page is written too"
+  },
+  {
+   "tag": "run_flushed",
+   "label": "With the LSM tree, a full memtable is written out as one sorted run"
+  },
+  {
+   "tag": "runs_merged",
+   "label": "Four runs of similar size are merged into one larger run"
+  },
+  {
+   "tag": "key_found",
+   "label": "A lookup checks the memtable, then runs from the newest to the oldest"
+  }
+ ],
+ "lanes": [
+  {
+   "name": "client",
+   "kind": "client"
+  },
+  {
+   "name": "tree",
+   "kind": "node"
+  },
+  {
+   "name": "disk",
+   "kind": "storage"
+  }
+ ],
+ "confused_with": [
+  {
+   "id": "b_tree_wal",
+   "difference": "A B-tree changes pages in place and logs each change so a crash cannot leave a split half done. An LSM tree never changes a page it has written; its log only guards the memtable."
+  },
+  {
+   "id": "hash_index_log",
+   "difference": "A hash index over a log keeps every key in memory and points at the newest record. An LSM tree keeps keys sorted on disk, so it can scan ranges and hold more keys than fit in memory."
+  }
+ ],
+ "requires": [],
+ "path": "storage_and_encoding",
+ "level": 2,
+ "plain": "New writes go into a sorted memtable in memory. A full memtable is written to disk as one sorted run, and runs are merged now and then. No page is rewritten for one small change, but a lookup may check several runs.",
+ "everyday": "A librarian gets returned books all day. She does not shelve each one at once. She fills a trolley, sorts it, and shelves the whole load in one trip. Finding a book may mean checking several trolleys first.",
+ "terms": [
+  "compaction",
+  "memtable",
+  "page",
+  "sorted run",
+  "write amplification"
+ ],
+ "deep_dive": [
+  {
+   "point": "Write amplification trades against read cost",
+   "why": "Merging four runs into one rewrites every entry once per level, so write amplification grows with the number of levels. Merging less often saves writes and leaves more runs to check on each lookup. The knob that sets this is the merge fanout."
+  },
+  {
+   "point": "Filters make lookups cheaper without merging",
+   "why": "A Bloom filter per run says a key is certainly absent, so the lookup skips that run. The example keeps only each run's key range in memory, so it shows the plain cost: the page reads per lookup it prints are higher than the B-tree's."
+  },
+  {
+   "point": "Deletes and overwrites live in the older runs",
+   "why": "A newer run hides an older value, but the old bytes stay on disk until a merge drops them. A delete needs a marker that hides older values, and the marker itself stays until the oldest run is merged."
+  },
+  {
+   "point": "The log guards the memtable, not the runs",
+   "why": "A crash loses the memtable, so each put is appended to a log and synced first; recovery replays it. Runs are never changed once written, so a half-written run is simply ignored. The example counts log bytes for both structures."
+  }
+ ],
+ "origin": {
+  "title": "The Log-Structured Merge-Tree (LSM-Tree)",
+  "authors": "Patrick O'Neil, Edward Cheng, Dieter Gawlick, Elizabeth O'Neil",
+  "year": 1996,
+  "url": "https://doi.org/10.1007/s002360050048"
+ },
+ "references": [
+  {
+   "title": "The Log-Structured Merge-Tree (LSM-Tree), O'Neil, Cheng, Gawlick, O'Neil, Acta Informatica 1996",
+   "url": "https://doi.org/10.1007/s002360050048",
+   "kind": "paper"
+  },
+  {
+   "title": "Bigtable: A Distributed Storage System for Structured Data, Chang et al., OSDI 2006",
+   "url": "https://research.google.com/archive/bigtable-osdi06.pdf",
+   "kind": "paper"
+  },
+  {
+   "title": "Designing Data-Intensive Applications, 1st ed., ch. 3: Storage and Retrieval",
+   "url": "https://martin.kleppmann.com/",
+   "kind": "book"
+  }
+ ],
+ "chapters": {
+  "1": [
+   3
+  ]
+ },
+ "chapter_checked": [
+  {
+   "by": "main session (owner-delegated 2026-12-03), against the 1st-edition contents pages",
+   "date": "2026-12-04",
+   "edition": "1",
+   "hash": "24c9e2be14c88d04ec9bafdf0019d916054ee1d339aee6aba00c4300871a30e9"
+  }
+ ],
+ "checks": [
+  {
+   "question": "Why does a B-tree write far more bytes than the data it stores, for small random writes?",
+   "options": [
+    {
+     "text": "It rewrites a whole page to change one entry",
+     "correct": true,
+     "why": "The disk writes whole pages, so a 40-byte change costs a page."
+    },
+    {
+     "text": "It writes every entry twice",
+     "correct": false,
+     "why": "The log adds one small record; the page is the large cost."
+    },
+    {
+     "text": "It sorts the whole file on every write",
+     "correct": false,
+     "why": "A B-tree finds one leaf page and changes it."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "What happens when the memtable fills?",
+   "options": [
+    {
+     "text": "It is written to disk as one sorted run",
+     "correct": true,
+     "why": "Sorted entries go out in whole pages in one sequential write."
+    },
+    {
+     "text": "Each entry is written to its own page",
+     "correct": false,
+     "why": "That would repeat the B-tree's cost."
+    },
+    {
+     "text": "The oldest entries are deleted",
+     "correct": false,
+     "why": "Nothing is deleted; older values are dropped only when runs are merged."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "A key was put twice, into two different runs. What does a lookup return?",
+   "options": [
+    {
+     "text": "The value in the newer run",
+     "correct": true,
+     "why": "Runs are checked from the newest to the oldest, so the first hit is the latest put."
+    },
+    {
+     "text": "The value in the older run",
+     "correct": false,
+     "why": "The older run is only reached if the newer runs lack the key."
+    },
+    {
+     "text": "Both values",
+     "correct": false,
+     "why": "A lookup stops at the first hit."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "Why must each put reach the log before it is acknowledged?",
+   "options": [
+    {
+     "text": "The memtable is only in memory and a crash would lose it",
+     "correct": true,
+     "why": "Replaying the log rebuilds the memtable after a restart."
+    },
+    {
+     "text": "The log makes the runs sorted",
+     "correct": false,
+     "why": "Sorting happens when the memtable is written out."
+    },
+    {
+     "text": "The disk refuses writes without a log",
+     "correct": false,
+     "why": "Nothing forces a log; durability is what needs it."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "Compaction falls behind the writes. What do lookups see?",
+   "options": [
+    {
+     "text": "More runs to check, so more page reads for each lookup",
+     "correct": true,
+     "why": "Runs keep piling up and each may need a read."
+    },
+    {
+     "text": "The same cost, since runs are sorted",
+     "correct": false,
+     "why": "Sorting helps within a run, not across many runs."
+    },
+    {
+     "text": "Stale values, because newer runs are ignored",
+     "correct": false,
+     "why": "Newer runs are always checked first."
+    }
+   ],
+   "level": 3
+  }
+ ],
+ "pitch": {
+  "prompt": "In 60 seconds, explain to a colleague why an LSM tree writes fewer bytes than a B-tree for small random writes, and what it costs.",
+  "rubric": [
+   "Says a B-tree rewrites a whole page, and logs the change, for each small write",
+   "Describes the memtable, the sorted run written in one go, and the merging of runs",
+   "Says merging rewrites data several times but far less than a page per entry",
+   "Names the cost: a lookup may check several runs, so reads are not cheaper"
+  ]
+ },
+ "predict": {
+  "question": "A B-tree rewrites a 4 KB page per 40-byte entry. Bytes written per byte stored?",
+  "options": [
+   {
+    "text": "About 2: the entry and its log record",
+    "correct": false,
+    "why": "The log record is small, but the page that holds the entry is rewritten whole, not just the entry."
+   },
+   {
+    "text": "About 100: a whole page for each small entry",
+    "correct": true,
+    "why": "4096 plus a small log record, for 40 bytes stored, is roughly 100 bytes written for each byte stored."
+   },
+   {
+    "text": "About 4000: a page for each byte",
+    "correct": false,
+    "why": "A page is rewritten per sighting, not per byte, so the ratio is the page size over the entry size."
+   }
+  ],
+  "why_prompt": "The LSM tree wrote far fewer bytes yet read more pages per lookup. Why?",
+  "why_answer": "Sightings leave in batches of 64 as one sorted run, so no page is rewritten for one entry. A key may sit in any run, so a lookup reads a page in each run until it finds the key."
+ },
+ "compare_why": {
+  "prompt": "The LSM tree wrote fewer bytes at all 27 points but read more pages per lookup at all 27. What links the two?",
+  "answer": "Both come from the same choice: never change a page in place. Writes go out in batches as new runs, so few bytes are wasted. The key can be in any run, so a lookup may read one page in each run before it finds it."
+ },
+ "headline_metric": "disk_bytes_written_per_1000_stored",
+ "example": {
+  "file": "example.go",
+  "run": "go run ./patterns/lsm_tree",
+  "trace_filter": [
+   "mark"
+  ],
+  "expect": "A birdwatching club logs 4000 sightings, each 8 bytes of sighting number and 32 bytes of notes.\nSighting numbers arrive in random order, so each one lands in a different place.\nThe disk reads and writes whole pages of 4096 bytes.\nAfterwards the club looks up 500 sightings it logged.\n\nwithout an LSM tree (B-tree changed in place, with a log)\n  bytes written for every 1000 bytes stored: 104880\n  page reads for the 500 lookups: 500\n  lookups that returned a wrong or missing value: 0\n\nwith an LSM tree (memtable of 64 sightings, sorted runs, merging)\n  bytes written for every 1000 bytes stored: 6678\n  page reads for the 500 lookups: 2451\n  lookups that returned a wrong or missing value: 0\n\nThe B-tree rewrites a whole page to change one 40-byte sighting.\nThe LSM tree collects 64 sightings in memory and writes them as one sorted run.\nMerging rewrites each sighting a few more times, far fewer than a page each.\nA lookup may have to check several runs, so it reads more pages.\n",
+  "glosses": {
+   "without an LSM tree (B-tree changed in place, with a log)": "Each sighting is added to a log, then its leaf page is read, changed and written back whole.",
+   "with an LSM tree (memtable of 64 sightings, sorted runs, merging)": "Each sighting is added to a log and to a sorted table in memory. Every 64 sightings the table goes to disk as one run.",
+   "bytes written for every 1000 bytes stored: 104880": "To store 1000 bytes of sightings the disk wrote about 105,000, nearly all of it page contents that had not changed.",
+   "bytes written for every 1000 bytes stored: 6678": "To store 1000 bytes of sightings the disk wrote about 6,700: the log, the first write of each run, the merges and the manifest.",
+   "page reads for the 500 lookups: 500": "Each lookup read exactly one page: the leaf that holds the key.",
+   "page reads for the 500 lookups: 2451": "A lookup may read a page in each run that could hold the key, so 500 lookups took nearly five times as many page reads.",
+   "lookups that returned a wrong or missing value: 0": "Every lookup returned the last value put for its key."
+  }
+ },
+ "reviewed": {
+  "by": "main session (owner-delegated): read prose, sources, deep dive, comparison",
+  "date": "2026-12-04"
+ },
+ "overlap_checked": {
+  "date": "2026-12-04",
+  "hash": "594b29252772e0394da84b7b08bd86b6779bd5fd89ff2623b986329f542cc0f4",
+  "source": "owner-provided 1st-edition PDF, text extracted outside the repo, scanned by the main session 2026-12-04"
+ }
+}

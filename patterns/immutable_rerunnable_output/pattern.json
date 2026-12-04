@@ -1,0 +1,287 @@
+{
+ "id": "immutable_rerunnable_output",
+ "title": "Immutable, rerunnable batch output",
+ "aliases": [
+  "write then swap",
+  "atomic output publish",
+  "rerunnable batch job"
+ ],
+ "canonical": "Immutable, rerunnable batch output",
+ "summary": "A batch job reads input it never changes and writes its result to a new place, not over the old result. Readers keep using the old output until the job has finished and a pointer swap makes the new one current. A failed run leaves the old output whole, so the job can simply be run again.",
+ "problem": "A nightly job updates the five sheets of a trail guide by overwriting them one at a time. It crashes after four sheets. Until the job is run again, readers get four new sheets and one old one. The rerun overwrites in place too, so readers see a mix during it as well.",
+ "use_when": "A job can be rerun from input that does not change, readers use its output while it runs or after it fails, and a crash must not leave them a mix. Jobs that rebuild an index, a report or a set of files fit well.",
+ "not_for": "Output that must be updated a record at a time while readers use it, such as a live counter. Also outputs too large to keep two copies of, unless old copies are removed soon after a new one goes live.",
+ "cost": "Two copies exist for a while, so a run needs roughly double the storage. Old and abandoned outputs need cleaning up. Readers must go through the pointer, and the switch must be one atomic step. The job must give the same result each time, or a rerun may publish something no earlier run would have.",
+ "breaks_when": "The pointer switch is not atomic, or old output is deleted while a reader that already read the pointer is still using it. A job that changes its own input, or has effects outside its output, cannot safely be rerun.",
+ "path": "derived_data",
+ "level": 1,
+ "requires": [],
+ "terms": [
+  "idempotent",
+  "pointer swap"
+ ],
+ "plain": "A job that overwrites its results can crash halfway and leave a mix of old and new. Instead, write the new results somewhere else. Once all are ready, switch one pointer so readers use them. If the job fails, just run it again.",
+ "everyday": "A teacher rewrites the class handbook. She does not cross out sheets in the copy on the wall. She finishes a new handbook at her desk, then swaps it for the old one in one move.",
+ "deep_dive": [
+  {
+   "point": "The pointer switch must be one atomic step",
+   "why": "A directory rename or a single-record update is atomic in most stores, so a reader gets the old folder or the new one. Copying the new files over the old ones is not, and brings back the in-place mix. MapReduce renames a temporary output file when a task finishes."
+  },
+  {
+   "point": "A rerun must give the same output",
+   "why": "The job reads input that does not change and has no effects outside its output, so it is idempotent: another run yields the same sheets. If it used the clock or random draws, a rerun could publish something no single run would have made."
+  },
+  {
+   "point": "Old output must outlive its readers",
+   "why": "A reader that read the pointer just before a switch may still be fetching sheets from the old folder. Deleting it at the switch breaks that read. Keep it for a grace period, or until nothing points at it."
+  },
+  {
+   "point": "A crashed run leaves stray files",
+   "why": "A partly written folder that nothing points to wastes space and confuses the next run. Give each attempt its own folder name, or clear the folder at the start of a run, and sweep up old ones."
+  }
+ ],
+ "flow": [
+  {
+   "tag": "write",
+   "label": "The job builds the new sheets, one at a time"
+  },
+  {
+   "tag": "read",
+   "label": "A reader fetches every sheet of the guide"
+  },
+  {
+   "tag": "published",
+   "label": "The job finishes: the new edition is complete and readers can use it"
+  }
+ ],
+ "lanes": [
+  {
+   "name": "job",
+   "kind": "node"
+  },
+  {
+   "name": "store",
+   "kind": "storage"
+  },
+  {
+   "name": "reader",
+   "kind": "client"
+  }
+ ],
+ "confused_with": [
+  {
+   "id": "atomic_wal_commit",
+   "difference": "A write-ahead log lets one structure recover to a whole state after a crash by logging each change first. Here the new output is built elsewhere and published by one pointer switch, with no recovery step."
+  },
+  {
+   "id": "snapshot_isolation",
+   "difference": "Snapshots give a reader a frozen view while a database changes. Here readers also get a frozen view, but only because the old output is never touched until the pointer moves."
+  }
+ ],
+ "origin": {
+  "title": "MapReduce: Simplified Data Processing on Large Clusters",
+  "authors": "Jeffrey Dean, Sanjay Ghemawat",
+  "year": 2004,
+  "url": "https://www.usenix.org/legacy/publications/library/proceedings/osdi04/tech/full_papers/dean/dean.pdf"
+ },
+ "references": [
+  {
+   "title": "MapReduce: Simplified Data Processing on Large Clusters, Dean and Ghemawat, OSDI 2004",
+   "url": "https://www.usenix.org/legacy/publications/library/proceedings/osdi04/tech/full_papers/dean/dean.pdf",
+   "kind": "paper"
+  },
+  {
+   "title": "MapReduce: Simplified Data Processing on Large Clusters, Dean and Ghemawat, Communications of the ACM 2008",
+   "url": "https://doi.org/10.1145/1327452.1327492",
+   "kind": "paper"
+  },
+  {
+   "title": "Designing Data-Intensive Applications, 1st ed., ch. 10: Batch Processing",
+   "url": "https://martin.kleppmann.com/",
+   "kind": "book"
+  }
+ ],
+ "chapters": {
+  "1": [
+   10
+  ]
+ },
+ "chapter_checked": [
+  {
+   "by": "main session (owner-delegated 2026-12-03), against the 1st-edition contents pages",
+   "date": "2026-12-04",
+   "edition": "1",
+   "hash": "96947bfc95f51a50b9c86e3796cae6a472b67a8b501b4971ac1b6be5cc3da900"
+  }
+ ],
+ "example": {
+  "file": "example.go",
+  "run": "go run ./patterns/immutable_rerunnable_output",
+  "expect": "A trail guide has 5 sheets, all from edition 1. A nightly job builds edition 2.\nThe job crashes at 90 ms, after a few sheets, and is restarted at 350 ms.\nIt then starts again from the first sheet.\nA reader fetches all five sheets at 260 ms and again at 700 ms.\n\nwithout immutable output (the job overwrites the sheets in place)\n  read at 260 ms, editions of sheets 1 to 5: 2 2 2 2 1: mixed\n  read at 700 ms, editions of sheets 1 to 5: 2 2 2 2 2\n  reads that saw one whole edition: 1 of 2\n\nwith immutable output (the job writes a new folder, then moves a pointer to it)\n  read at 260 ms, editions of sheets 1 to 5: 1 1 1 1 1\n  read at 700 ms, editions of sheets 1 to 5: 2 2 2 2 2\n  reads that saw one whole edition: 2 of 2\n\nOverwriting in place changes the sheets the reader sees one at a time.\nA crash stops the job with some sheets new and the rest old, and readers see that mix.\nA new folder is invisible until the pointer moves, and the pointer moves only after the last sheet.\nSo a crashed run leaves the old edition in place, and the rerun can start over.\n",
+  "glosses": {
+   "without immutable output (the job overwrites the sheets in place)": "Each sheet of edition 2 replaces the same sheet of edition 1 as the job reaches it.",
+   "with immutable output (the job writes a new folder, then moves a pointer to it)": "The job fills a separate folder for edition 2. Readers look at the pointer, which still names edition 1 until the last sheet is in.",
+   "read at 260 ms, editions of sheets 1 to 5: 2 2 2 2 1: mixed": "Four sheets were already overwritten when the job crashed, and the fifth was not, so this reader got two editions in one guide.",
+   "read at 260 ms, editions of sheets 1 to 5: 1 1 1 1 1": "The pointer still names the old folder, so every sheet comes from edition 1.",
+   "read at 700 ms, editions of sheets 1 to 5: 2 2 2 2 2": "The restarted job finished, so the whole guide is edition 2.",
+   "reads that saw one whole edition: 1 of 2": "One of the two reads got a guide from a single edition.",
+   "reads that saw one whole edition: 2 of 2": "Both reads got a guide from a single edition: the old one, then the new one."
+  },
+  "trace_filter": [
+   "send",
+   "crash",
+   "restart"
+  ]
+ },
+ "predict": {
+  "question": "A reader fetches the guide while the crashed job is down. What does it see?",
+  "options": [
+   {
+    "text": "A mix: some sheets new, some old",
+    "correct": true,
+    "why": "The job overwrote sheets in place until it crashed, so some are edition 2 and the rest are still edition 1."
+   },
+   {
+    "text": "The whole old edition",
+    "correct": false,
+    "why": "That needs the new sheets kept apart. Here they replaced the old ones one by one."
+   },
+   {
+    "text": "An error, because the job is down",
+    "correct": false,
+    "why": "The store is still up, and the sheets are there to read."
+   }
+  ],
+  "why_prompt": "With a new folder the same read saw only the old edition. Why did it not see any new sheet?",
+  "why_answer": "Readers go through the pointer, and it still named the old folder. The job moves it only after the last sheet of the new folder is written, and the crash came before that."
+ },
+ "checks": [
+  {
+   "question": "A job overwrites five sheets in place and crashes after three. What do readers see until it is rerun and finishes?",
+   "options": [
+    {
+     "text": "Three new sheets and two old ones",
+     "correct": true,
+     "why": "Each sheet was replaced as the job reached it, so the crash leaves the guide half changed."
+    },
+    {
+     "text": "The whole old guide",
+     "correct": false,
+     "why": "The three sheets already overwritten no longer hold the old text."
+    },
+    {
+     "text": "Nothing: the guide is locked until the job ends",
+     "correct": false,
+     "why": "An in-place job takes no such lock; readers read whatever is there."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "When do readers start to see the new output in the new-folder design?",
+   "options": [
+    {
+     "text": "As soon as the first new sheet is written",
+     "correct": false,
+     "why": "Readers go through the pointer, which still names the old folder."
+    },
+    {
+     "text": "When the pointer moves, after the last sheet is in place",
+     "correct": true,
+     "why": "The switch is the only change readers can see, and the job makes it last."
+    },
+    {
+     "text": "When the job starts",
+     "correct": false,
+     "why": "At the start the new folder is empty."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "Why is it safe to rerun the job after a crash?",
+   "options": [
+    {
+     "text": "It reads input that does not change and writes only to its own new folder",
+     "correct": true,
+     "why": "The crashed run changed nothing readers use, and another run builds the same output again."
+    },
+    {
+     "text": "The store remembers how far the job got",
+     "correct": false,
+     "why": "The job starts again from the first sheet; nothing is resumed."
+    },
+    {
+     "text": "The old output is deleted first",
+     "correct": false,
+     "why": "The old output stays until the switch."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "What extra cost does the new-folder design carry?",
+   "options": [
+    {
+     "text": "Readers must wait for the job to finish before they can read at all",
+     "correct": false,
+     "why": "Readers keep reading the old output throughout."
+    },
+    {
+     "text": "Two copies of the output exist for a while, and old ones need cleaning up",
+     "correct": true,
+     "why": "The new folder is built beside the old one, so storage doubles until the old one is removed."
+    },
+    {
+     "text": "Every sheet is written twice",
+     "correct": false,
+     "why": "Each sheet is written once, to the new folder."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "A reader reads the pointer, then the job moves it and deletes the old folder. What can go wrong for that reader?",
+   "options": [
+    {
+     "text": "Its remaining sheet fetches fail because the folder is gone",
+     "correct": true,
+     "why": "It resolved the folder name before the switch and still uses it, so deleting the old folder too early breaks it."
+    },
+    {
+     "text": "It sees a mix of old and new sheets",
+     "correct": false,
+     "why": "Each folder holds one whole edition; the reader fails rather than mixes."
+    },
+    {
+     "text": "Nothing: the pointer is read for every sheet",
+     "correct": false,
+     "why": "The reader read the pointer once, then used the folder name it was given."
+    }
+   ],
+   "level": 3
+  }
+ ],
+ "pitch": {
+  "prompt": "In 60 seconds, explain to a colleague why a batch job should not overwrite its output in place, and what to do instead.",
+  "rubric": [
+   "Says a crash partway through an in-place overwrite leaves some sheets new and some old, and readers see that mix",
+   "Says the job writes to a new folder and switches a pointer only after the last sheet",
+   "Says a crashed run leaves the old output untouched, so the job is simply rerun",
+   "Names the costs: two copies for a while, an atomic switch, and cleaning up old output"
+  ]
+ },
+ "compare_why": {
+  "prompt": "Overwriting in place failed in about half the crash cases, not all. Why did some crash cases pass?",
+  "answer": "A read sees a mix only if it falls between the crash and the end of the rerun. Reads outside that stretch see a whole edition, and a crash before the first sheet changes nothing. The new-folder arm does not rely on that luck."
+ },
+ "reviewed": {
+  "by": "main session (owner-delegated): read prose, sources checked, comparison",
+  "date": "2026-12-04"
+ },
+ "overlap_checked": {
+  "date": "2026-12-04",
+  "hash": "05e5c793107de84da9fe521e3ec9d47377d4316ff3a633d94aa820af00beaa67",
+  "source": "owner-provided 1st-edition PDF, text extracted outside the repo, scanned by the main session 2026-12-04"
+ }
+}

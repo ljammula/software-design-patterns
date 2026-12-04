@@ -1,0 +1,162 @@
+{
+  "kind": "safety",
+  "without": "level updated in place",
+  "with": "event log, level rebuilt by replay",
+  "distribution": "Every case draws twelve moves of 20 to 200 litres, each a refill or a draw with equal probability, and the fixed release deploys after 4 to 10 of them, each count equally likely. A fault case ships a buggy first release, a rule that drops draws of 100 litres or more or one that counts refills of 100 litres or more at half, with equal probability; the bug changes the level only when a move meets it before the fix. The ten no-fault cases ship a correct first release.",
+  "metrics": [
+    {
+      "name": "messages",
+      "unit": "messages",
+      "better": "lower"
+    },
+    {
+      "name": "records_kept",
+      "unit": "records",
+      "better": "lower"
+    }
+  ],
+  "arms": {
+    "without": {
+      "all": {
+        "cases": 40,
+        "correct": 21,
+        "errors": 0,
+        "acked": 40,
+        "attempted": 40,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 15,
+            "n": 40,
+            "median": 15,
+            "max": 15
+          },
+          {
+            "name": "records_kept",
+            "min": 1,
+            "n": 40,
+            "median": 1,
+            "max": 1
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 11,
+        "errors": 0,
+        "acked": 30,
+        "attempted": 30,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 15,
+            "n": 30,
+            "median": 15,
+            "max": 15
+          },
+          {
+            "name": "records_kept",
+            "min": 1,
+            "n": 30,
+            "median": 1,
+            "max": 1
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 10,
+        "attempted": 10,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 15,
+            "n": 10,
+            "median": 15,
+            "max": 15
+          },
+          {
+            "name": "records_kept",
+            "min": 1,
+            "n": 10,
+            "median": 1,
+            "max": 1
+          }
+        ]
+      }
+    },
+    "with": {
+      "all": {
+        "cases": 40,
+        "correct": 40,
+        "errors": 0,
+        "acked": 40,
+        "attempted": 40,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 15,
+            "n": 40,
+            "median": 15,
+            "max": 15
+          },
+          {
+            "name": "records_kept",
+            "min": 12,
+            "n": 40,
+            "median": 12,
+            "max": 12
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 30,
+        "errors": 0,
+        "acked": 30,
+        "attempted": 30,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 15,
+            "n": 30,
+            "median": 15,
+            "max": 15
+          },
+          {
+            "name": "records_kept",
+            "min": 12,
+            "n": 30,
+            "median": 12,
+            "max": 12
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 10,
+        "attempted": 10,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 15,
+            "n": 10,
+            "median": 15,
+            "max": 15
+          },
+          {
+            "name": "records_kept",
+            "min": 12,
+            "n": 10,
+            "median": 12,
+            "max": 12
+          }
+        ]
+      }
+    }
+  }
+}

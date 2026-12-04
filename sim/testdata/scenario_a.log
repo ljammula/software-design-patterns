@@ -1,0 +1,23 @@
+0 mark a start
+0 fault-start b->c drop
+0 timer a
+0 send a->b map[string]int map[at:0 seq:0]
+4 timer b
+4 send b->c map[string]int map[at:4 seq:1]
+8 fault-start a->c partition
+9 timer a
+9 send a->c map[string]int map[at:9 seq:2]
+9 drop a->c partition map[at:9 seq:2]
+9 deliver b->c map[string]int map[at:4 seq:1]
+10 deliver a->b map[string]int map[at:0 seq:0]
+12 timer c
+12 send c->a map[string]int map[at:12 seq:3]
+12 drop c->a partition map[at:12 seq:3]
+16 timer b
+16 send b->c map[string]int map[at:16 seq:4]
+16 drop b->c drop map[at:16 seq:4]
+18 fault-end a->c partition
+22 timer a
+22 send a->c map[string]int map[at:22 seq:5]
+29 deliver a->c map[string]int map[at:22 seq:5]
+100 fault-end b->c drop

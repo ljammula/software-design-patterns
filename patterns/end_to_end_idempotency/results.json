@@ -1,0 +1,162 @@
+{
+  "kind": "safety",
+  "without": "the logbook adds every request it receives",
+  "with": "request id stored in the same write as the total",
+  "distribution": "Each case logs six amounts of 1 to 9 km, one every 500 ms; the app resends after 80 ms, up to ten times. A fault case crashes the logbook for 100 ms, 15 ms after a random intent's first send, after it has stored that request and before it answers, with probability 0.79; and drops each reply to a random intent's first 100 ms with probability 0.5 or 1.0 (equally likely), with probability 0.7; the 0.79 is 0.7 plus 0.3 x 0.3, because a fault case that draws neither gets the crash, so there is at least one fault per fault case. The ten no-fault cases have neither.",
+  "metrics": [
+    {
+      "name": "messages",
+      "unit": "messages",
+      "better": "lower"
+    },
+    {
+      "name": "request_ids_stored",
+      "unit": "ids",
+      "better": "lower"
+    }
+  ],
+  "arms": {
+    "without": {
+      "all": {
+        "cases": 40,
+        "correct": 10,
+        "errors": 0,
+        "acked": 240,
+        "attempted": 240,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 12,
+            "n": 40,
+            "median": 14,
+            "max": 16
+          },
+          {
+            "name": "request_ids_stored",
+            "min": 0,
+            "n": 40,
+            "median": 0,
+            "max": 0
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 0,
+        "errors": 0,
+        "acked": 180,
+        "attempted": 180,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 14,
+            "n": 30,
+            "median": 14,
+            "max": 16
+          },
+          {
+            "name": "request_ids_stored",
+            "min": 0,
+            "n": 30,
+            "median": 0,
+            "max": 0
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 60,
+        "attempted": 60,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 12,
+            "n": 10,
+            "median": 12,
+            "max": 12
+          },
+          {
+            "name": "request_ids_stored",
+            "min": 0,
+            "n": 10,
+            "median": 0,
+            "max": 0
+          }
+        ]
+      }
+    },
+    "with": {
+      "all": {
+        "cases": 40,
+        "correct": 40,
+        "errors": 0,
+        "acked": 240,
+        "attempted": 240,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 12,
+            "n": 40,
+            "median": 14,
+            "max": 18
+          },
+          {
+            "name": "request_ids_stored",
+            "min": 6,
+            "n": 40,
+            "median": 6,
+            "max": 6
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 30,
+        "errors": 0,
+        "acked": 180,
+        "attempted": 180,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 14,
+            "n": 30,
+            "median": 14,
+            "max": 18
+          },
+          {
+            "name": "request_ids_stored",
+            "min": 6,
+            "n": 30,
+            "median": 6,
+            "max": 6
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 60,
+        "attempted": 60,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 12,
+            "n": 10,
+            "median": 12,
+            "max": 12
+          },
+          {
+            "name": "request_ids_stored",
+            "min": 6,
+            "n": 10,
+            "median": 6,
+            "max": 6
+          }
+        ]
+      }
+    }
+  }
+}

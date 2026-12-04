@@ -1,0 +1,291 @@
+{
+ "id": "linearizable_register",
+ "title": "Linearizable register",
+ "aliases": [
+  "atomic register",
+  "ABD register",
+  "atomic read-write register"
+ ],
+ "canonical": "Linearizable register",
+ "summary": "Keep a value on several replicas and wait for a majority on each operation. A write stamps its value with a version. A read asks a majority, takes the newest reply, and does a write back of it to a majority before returning. Then no later read, by any client, can return an older value.",
+ "problem": "An avalanche warning level sits on three radio posts. The warden raises it to red, but only one post has the news so far. A hiker's read hears that post and returns red. A second hiker, starting after the first has her answer, asks two other posts and is told green.",
+ "use_when": "You need one register to behave as if there were a single copy, without a leader: every read returns the latest completed write and no read goes back in time. Majorities of replicas stay reachable and versions order the writes.",
+ "not_for": "Operations over several registers, or read-modify-write steps such as compare and set, which a plain register cannot make atomic. Also not for cases that tolerate an older read, where plain quorum reads are cheaper.",
+ "cost": "Every read becomes two round trips and stores a value on a majority, so a read costs about twice the messages and time of a plain quorum read, even when nothing is stale. A majority must be reachable or the operation waits.",
+ "breaks_when": "Fewer than a majority of replicas can be reached, so reads and writes wait. With several writers, versions need a writer id and a first round that learns the highest version, or two writes can share one.",
+ "path": "transactions_and_consensus",
+ "level": 3,
+ "requires": [
+  "quorum_reads_writes"
+ ],
+ "terms": [
+  "linearizability",
+  "quorum",
+  "read repair",
+  "register",
+  "replica",
+  "version",
+  "write back"
+ ],
+ "plain": "Several replicas hold one value. A read asks two of three and keeps the newest reply. That is not enough, because a later read can return an older value. So a read first stores what it found on two replicas, then returns.",
+ "everyday": "Three corridor boards show the lunch menu. A teacher changes one. A child reads it and announces the change. A later child checks two other boards and reports the old menu. Pin the news on a second board before announcing.",
+ "deep_dive": [
+  {
+   "point": "The write back is read repair done before the read returns",
+   "why": "Dynamo-style read repair pushes the newest value to stale replicas after the read has answered, so another read can still meet an old copy. The register in this pattern does the push first, which is what orders reads."
+  },
+  {
+   "point": "Several writers need a first round",
+   "why": "With one writer, a counter gives each write a higher version. With several writers each write first asks a majority for the highest version, then stores one more, tagged with its own id to break ties."
+  },
+  {
+   "point": "A read can skip the write back when the quorum agrees",
+   "why": "If every reply in the majority carries the same version, a majority already holds that value, so a later read must meet it. The second round is then not needed, and the common case costs one round trip."
+  },
+  {
+   "point": "Linearizability is a property of the history",
+   "why": "It is checked by finding one order of the operations that respects real time and the register's rules. The search grows quickly with the number of operations, so tools run it on short recorded histories."
+  }
+ ],
+ "flow": [
+  {
+   "tag": "write",
+   "label": "The warden sends the red level to all three posts"
+  },
+  {
+   "tag": "read_first",
+   "label": "Hiker-a asks the posts for their copy"
+  },
+  {
+   "tag": "read_first_done",
+   "label": "Hiker-a's read returns after two replies, and with write-back after storing the value on two posts"
+  },
+  {
+   "tag": "read_second",
+   "label": "Hiker-b starts to read after hiker-a has her answer"
+  },
+  {
+   "tag": "read_second_done",
+   "label": "Hiker-b's read returns red, or green if no reply held the write"
+  }
+ ],
+ "lanes": [
+  {
+   "name": "warden",
+   "kind": "client"
+  },
+  {
+   "name": "hiker-a",
+   "kind": "client"
+  },
+  {
+   "name": "hiker-b",
+   "kind": "client"
+  },
+  {
+   "name": "radio-1",
+   "kind": "node"
+  },
+  {
+   "name": "radio-2",
+   "kind": "node"
+  },
+  {
+   "name": "radio-3",
+   "kind": "node"
+  }
+ ],
+ "confused_with": [
+  {
+   "id": "quorum_reads_writes",
+   "difference": "Quorum overlap lets a read see any write that was acknowledged. It does not stop a later read from returning an older value than an earlier one. The write back adds that."
+  },
+  {
+   "id": "monotonic_reads",
+   "difference": "Monotonic reads promise that one client never sees values go back in time. A linearizable register promises it across all clients, in real time."
+  }
+ ],
+ "origin": {
+  "title": "Sharing Memory Robustly in Message-Passing Systems",
+  "authors": "Hagit Attiya, Amotz Bar-Noy, Danny Dolev",
+  "year": 1995,
+  "url": "https://doi.org/10.1145/200836.200869"
+ },
+ "references": [
+  {
+   "title": "Sharing Memory Robustly in Message-Passing Systems, Attiya, Bar-Noy and Dolev, Journal of the ACM, 1995",
+   "url": "https://doi.org/10.1145/200836.200869",
+   "kind": "paper"
+  },
+  {
+   "title": "Linearizability: A Correctness Condition for Concurrent Objects, Herlihy and Wing, ACM TOPLAS, 1990",
+   "url": "https://doi.org/10.1145/78969.78972",
+   "kind": "paper"
+  },
+  {
+   "title": "Designing Data-Intensive Applications, 1st ed., ch. 9: Consistency and Consensus",
+   "url": "https://martin.kleppmann.com/",
+   "kind": "book"
+  }
+ ],
+ "chapters": {
+  "1": [
+   9
+  ]
+ },
+ "chapter_checked": [
+  {
+   "by": "main session (owner-delegated 2026-12-03), against the 1st-edition contents pages",
+   "date": "2026-12-04",
+   "edition": "1",
+   "hash": "27f10c054d79e79d4e861f28e1fa8c11513476b9cb6077ffebd851723976546e"
+  }
+ ],
+ "example": {
+  "file": "example.go",
+  "run": "go run ./patterns/linearizable_register",
+  "expect": "An avalanche warning level, green (version 0), is kept on three radio posts, radio-1 to radio-3.\nThe warden raises it to red (version 1); a write or a read waits for two posts.\nHiker-a reads the level. Hiker-b starts to read 20 ms after hiker-a has its answer.\nThe warden's message reaches radio-1 at once and the other two posts 400 ms later;\nhiker-a's links to radio-3 are slow, and so are hiker-b's links to radio-1.\n\nwithout write-back (a read returns the newest of two replies)\n  hiker-a read: red (version 1)\n  hiker-b read, started after hiker-a had its answer: green (version 0)\n  history can be put in one order: no\n\nwith write-back (a read stores what it found on two posts first)\n  hiker-a read: red (version 1)\n  hiker-b read, started after hiker-a had its answer: red (version 1)\n  history can be put in one order: yes\n\nHiker-a's two replies included radio-1, the only post that had the write.\nWithout write-back that red reached no other post, so hiker-b's replies were both old.\nStoring red on two posts before returning means any later read meets a post that holds it.\n",
+  "glosses": {
+   "without write-back (a read returns the newest of two replies)": "Each read asks every post, waits for two replies and returns the newest of them. It never stores what it found.",
+   "with write-back (a read stores what it found on two posts first)": "Each read does the same, then stores the value it chose on two posts, and only then returns.",
+   "hiker-a read: red (version 1)": "Hiker-a heard the one post that had the new level, so she read red.",
+   "hiker-b read, started after hiker-a had its answer: green (version 0)": "Hiker-b started after hiker-a had finished, yet her two replies were both old, so she read green. Time went backwards.",
+   "hiker-b read, started after hiker-a had its answer: red (version 1)": "Hiker-a's write back put red on a second post, so one of hiker-b's two replies held it.",
+   "history can be put in one order: no": "No single order of the three operations fits what each one saw, so no single copy could have produced these reads.",
+   "history can be put in one order: yes": "The write, then hiker-a's read, then hiker-b's read fits what every operation saw."
+  },
+  "trace_filter": [
+   "deliver"
+  ]
+ },
+ "predict": {
+  "question": "Without write-back, what does hiker-b read after hiker-a was told red?",
+  "options": [
+   {
+    "text": "Red, because hiker-a's answer reached the posts",
+    "correct": false,
+    "why": "Hiker-a only read. Without a write back her answer was stored nowhere, so nothing carries red to hiker-b."
+   },
+   {
+    "text": "Green, because both of hiker-b's replies were old",
+    "correct": true,
+    "why": "Only radio-1 held red. Hiker-b's slow links to radio-1 let radio-2 and radio-3 answer first, and both said green."
+   },
+   {
+    "text": "No answer, because the posts disagree",
+    "correct": false,
+    "why": "Two replies are enough. The reader takes the newest of them and does not need the posts to agree."
+   }
+  ],
+  "why_prompt": "With write-back both hikers read red. What did hiker-a do before returning that protected hiker-b?",
+  "why_answer": "Hiker-a stored red on two posts before returning. Hiker-b then asked two posts, and any two of three include one that holds red, so the newest of her replies was red."
+ },
+ "checks": [
+  {
+   "question": "One read returns the new value. A second read that starts after the first has returned gets the old value. Can a linearizable register do that?",
+   "options": [
+    {
+     "text": "Yes, because replicas lag behind each other",
+     "correct": false,
+     "why": "Lag is the cause, not an excuse: the register must hide it from any read that starts later."
+    },
+    {
+     "text": "No, once a read returns the new value later reads must too",
+     "correct": true,
+     "why": "Every operation takes effect at one point in time, and the later read starts after the earlier one finished."
+    },
+    {
+     "text": "Yes, if the write has not finished yet",
+     "correct": false,
+     "why": "An unfinished write may be seen or not, but once one read has seen it, a later read must see it too."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "A read has chosen the newest value among two replies. What does the read do next?",
+   "options": [
+    {
+     "text": "Returns it at once",
+     "correct": false,
+     "why": "Only one replica may hold it, and a later read could then meet two replicas that do not."
+    },
+    {
+     "text": "Stores it on a majority, then returns it",
+     "correct": true,
+     "why": "After the store, every later majority includes a replica that holds the value."
+    },
+    {
+     "text": "Asks again until every replica agrees",
+     "correct": false,
+     "why": "Waiting for all replicas would stop reads when one is down; a majority is enough."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "How does the cost of a read compare with a plain quorum read?",
+   "options": [
+    {
+     "text": "About double: it adds a second round to a majority",
+     "correct": true,
+     "why": "The first round asks for copies and the second stores the newest one."
+    },
+    {
+     "text": "The same, since both ask two replicas",
+     "correct": false,
+     "why": "The plain read stops after the first round; this read does a second."
+    },
+    {
+     "text": "Cheaper, because stale reads are avoided",
+     "correct": false,
+     "why": "Avoiding stale reads takes the extra round, so it costs more."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "A write is still running. Two reads overlap each other in time: one returns the new value and the other the old. Can the history be linearizable?",
+   "options": [
+    {
+     "text": "Yes, overlapping reads may be ordered either way",
+     "correct": true,
+     "why": "The old read can be placed before the write and the new read after it, and neither read finished before the other started."
+    },
+    {
+     "text": "No, any read of the old value is an error",
+     "correct": false,
+     "why": "While a write is running, an old value is legal for a read that can be placed before it."
+    },
+    {
+     "text": "No, the reads must agree with each other",
+     "correct": false,
+     "why": "Reads that overlap need not agree; only reads that do not overlap are ordered."
+    }
+   ],
+   "level": 3
+  }
+ ],
+ "pitch": {
+  "prompt": "In 60 seconds, explain to a colleague why a quorum read can go back in time and how a write back stops it.",
+  "rubric": [
+   "Gives the failing case: one read sees the new value from a replica, a later read asks other replicas and sees the old one",
+   "Says the read stores the value it found on a majority before returning, so any later majority meets it",
+   "Says what linearizable means here: one order of operations that respects real time",
+   "Names the cost: a second round to a majority on every read"
+  ]
+ },
+ "compare_why": {
+  "prompt": "The write back kept every history in order. What did it cost, and when is that cost paid?",
+  "answer": "Every read makes a second round to a majority, so reads cost more messages and about twice the time, whether or not anything was stale. The no-fault cases pay the same price, which the table shows."
+ },
+ "reviewed": {
+  "by": "main session (owner-delegated): read prose, sources (DOIs and PDFs checked), comparison",
+  "date": "2026-12-04"
+ },
+ "overlap_checked": {
+  "date": "2026-12-04",
+  "hash": "9672f2ece34b2d932896d6841d070d43757272c6290ac40984555a9c23e0a8ab",
+  "source": "owner-provided 1st-edition PDF, text extracted outside the repo, scanned by the main session 2026-12-04"
+ }
+}

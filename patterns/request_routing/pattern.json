@@ -1,0 +1,282 @@
+{
+ "id": "request_routing",
+ "title": "Request routing to shards",
+ "aliases": [
+  "shard routing",
+  "request redirect",
+  "partition-aware routing"
+ ],
+ "canonical": "Request routing to shards",
+ "summary": "Clients keep a cached shard map and send each request to the machine it names. After a rebalance the map can be out of date. Each owner checks that it still holds the shard and, if it does not, refuses with a redirect carrying a newer map, so the client learns the new owner from the refusal.",
+ "problem": "A campsite's booking app caches which hut looks after each row of pitches. Row 2 moves to another hut, but the app's map is old, so it keeps asking the old hut. That hut still holds a copy of the row and answers, so the app is told a booked pitch is free.",
+ "use_when": "Data is split across machines that can change owner, and clients cache the map so they need not ask a directory on every request. Each shard has a map version, so an owner can tell whether it still holds it.",
+ "not_for": "A fixed layout that never moves, where a static map is enough. Redirects also do not stop an owner that was cut off and wrongly believes it still holds the shard; that needs leases or fencing as well.",
+ "cost": "A request that meets a stale map pays at least one extra round trip. Owners must track which shards they hold and the map version, and clients need retries with a limit. During a handoff no machine holds the shard, so requests wait or fail.",
+ "breaks_when": "An owner cannot learn that it lost a shard, for example after a partition, and keeps answering. A handoff outlasts the client's retries, so the request fails. A client that never refreshes pays a redirect on every new key.",
+ "path": "replication_and_sharding",
+ "level": 2,
+ "requires": [
+  "hash_vs_range_sharding"
+ ],
+ "terms": [
+  "rebalance",
+  "redirect",
+  "shard",
+  "shard map"
+ ],
+ "plain": "Data is split into shards on several machines. A client keeps a copy of the map of who holds what. When a shard moves, that copy is out of date. The old holder should refuse and name the new holder.",
+ "everyday": "You ring a colleague at her old desk number. She has moved offices, but the phone still rings and a neighbour guesses an answer. A better neighbour says she has moved, and gives the new number.",
+ "deep_dive": [
+  {
+   "point": "A redirect cannot reach a cut-off owner",
+   "why": "An owner that was partitioned away never saw the release, so it still believes it holds the shard and answers. An owner can confirm with the assignment service that it still holds a key before it answers; leases or fencing tokens give a similar bound by time."
+  },
+  {
+   "point": "The map version must be comparable",
+   "why": "A redirect helps only if the client can tell a newer map from an older one. Without a version, a client could swap in an older map from a slow node and bounce between two owners."
+  },
+  {
+   "point": "The handoff window needs a retry limit",
+   "why": "Between the old owner letting go and the new owner receiving the data, nobody can answer. Clients retry with a limit; a limit shorter than the handoff turns a safe refusal into a failed request."
+  },
+  {
+   "point": "Refreshing still matters",
+   "why": "A redirect repairs only the keys a client touches. A background refresh of the map lowers how many requests pay a redirect and bounds how long a rarely used entry stays wrong."
+  }
+ ],
+ "flow": [
+  {
+   "tag": "move",
+   "label": "Placement hands row 2 from hut-2 to hut-3"
+  },
+  {
+   "tag": "moved",
+   "label": "Hut-3 holds the row and placement publishes map version 2"
+  },
+  {
+   "tag": "old_owner_asked",
+   "label": "A request built from the old map reaches hut-2, which gave the row up"
+  },
+  {
+   "tag": "read_resolved",
+   "label": "The first read after that completes, from the old copy or, with the check, from hut-3"
+  }
+ ],
+ "lanes": [
+  {
+   "name": "app",
+   "kind": "client"
+  },
+  {
+   "name": "warden",
+   "kind": "client"
+  },
+  {
+   "name": "placement",
+   "kind": "node"
+  },
+  {
+   "name": "hut-1",
+   "kind": "node"
+  },
+  {
+   "name": "hut-2",
+   "kind": "node"
+  },
+  {
+   "name": "hut-3",
+   "kind": "node"
+  }
+ ],
+ "confused_with": [
+  {
+   "id": "leases",
+   "difference": "A lease lets an owner know by its own clock when it must stop serving, even if no message arrives. A redirect works only when a request reaches the owner, and a cut-off owner never learns it lost the shard."
+  },
+  {
+   "id": "hash_vs_range_sharding",
+   "difference": "That pattern decides how keys are placed on shards. This one delivers each request to the right owner once placement changes."
+  }
+ ],
+ "origin": {
+  "title": "Slicer: Auto-Sharding for Datacenter Applications",
+  "authors": "Atul Adya, Daniel Myers, Jon Howell, Jeremy Elson, Colin Meek, Vishesh Khemani, Stefan Fulger, Pan Gu, Lakshminath Bhuvanagiri, Jason Hunter, Roberto Peon, Larry Kai, Alexander Shraer, Arif Merchant, Kfir Lev-Ari",
+  "year": 2016,
+  "url": "https://www.usenix.org/system/files/conference/osdi16/osdi16-adya.pdf"
+ },
+ "references": [
+  {
+   "title": "Slicer: Auto-Sharding for Datacenter Applications, Adya et al., OSDI 2016",
+   "url": "https://www.usenix.org/system/files/conference/osdi16/osdi16-adya.pdf",
+   "kind": "paper"
+  },
+  {
+   "title": "ZooKeeper: Wait-free Coordination for Internet-scale Systems, Hunt et al., USENIX ATC 2010",
+   "url": "https://www.usenix.org/legacy/event/atc10/tech/full_papers/Hunt.pdf",
+   "kind": "paper"
+  },
+  {
+   "title": "Designing Data-Intensive Applications, 1st ed., ch. 6: Partitioning",
+   "url": "https://martin.kleppmann.com/",
+   "kind": "book"
+  }
+ ],
+ "chapters": {
+  "1": [
+   6
+  ]
+ },
+ "chapter_checked": [
+  {
+   "by": "main session (owner-delegated 2026-12-03), against the 1st-edition contents pages",
+   "date": "2026-12-04",
+   "edition": "1",
+   "hash": "57b027620d4c2f17f9eb4818cbf8d4aac1eb478f364214f5e34e9e9c29d6f84d"
+  }
+ ],
+ "example": {
+  "file": "example.go",
+  "run": "go run ./patterns/request_routing",
+  "expect": "A campsite has nine pitches in three rows. Hut-1, hut-2 and hut-3 each look after one row.\nThe booking app caches a map of which hut holds which row and asks hut-2 about pitch 5, every 60 ms.\nAt 100 ms the placement service hands row 2 (pitches 4 to 6) to hut-3.\nAt 150 ms the warden books pitch 5. The app refreshes its map once, at 280 ms.\n\nwithout an ownership check\n  reads answered by a hut that no longer held the row: 3 of 6\n  reads of pitch 5 that still said free after the booking: 2\n  redirects followed by the app: 0\n\nwith an ownership check and redirect\n  reads answered by a hut that no longer held the row: 0 of 6\n  reads of pitch 5 that still said free after the booking: 0\n  redirects followed by the app: 1\n\nA hut that keeps its old copy answers whatever it is asked.\nA hut that checks the map version refuses, and its reply carries the newer map.\nThe app learns the new owner from that reply, not from its next refresh.\n",
+  "glosses": {
+   "without an ownership check": "Huts answer any request for a pitch they hold a copy of, without asking whether the row is still theirs.",
+   "with an ownership check and redirect": "A hut answers only for rows it holds now, and otherwise sends back the newest map it knows.",
+   "reads answered by a hut that no longer held the row: 3 of 6": "Hut-2 gave row 2 to hut-3 at 100 ms but answered three reads for it afterwards, because the app still used its old map.",
+   "reads of pitch 5 that still said free after the booking: 2": "The warden had booked pitch 5, yet two reads sent after the booking was confirmed still said free: the old copy was never updated.",
+   "redirects followed by the app: 0": "Nobody told the app it was asking the wrong hut.",
+   "reads answered by a hut that no longer held the row: 0 of 6": "Every answer came from the hut that held the row at that moment.",
+   "reads of pitch 5 that still said free after the booking: 0": "Every read sent after the booking was confirmed saw it, because only the new owner answered.",
+   "redirects followed by the app: 1": "Hut-2 refused one read and named hut-3, and from then on the app used the newer map."
+  }
+ },
+ "predict": {
+  "question": "How many of six reads does a hut that lost the row still answer?",
+  "options": [
+   {
+    "text": "None: a hut stops serving a row it gave up",
+    "correct": false,
+    "why": "Nothing in this hut makes it stop. It still holds a copy and answers whatever it is asked."
+   },
+   {
+    "text": "Three: the reads sent before the app's map is refreshed",
+    "correct": true,
+    "why": "The app's map stays old until 280 ms, so reads at 140, 200 and 260 ms follow it to hut-2, which answers from its copy."
+   },
+   {
+    "text": "All six",
+    "correct": false,
+    "why": "The reads at 20 and 80 ms come before the move, and the last, at 320 ms, follows the refreshed map to hut-3."
+   }
+  ],
+  "why_prompt": "With the check, no read got an old answer. How did the app find hut-3 without waiting for its refresh?",
+  "why_answer": "Hut-2 refused the read and sent back map version 2, which names hut-3. The app kept that newer map and repeated the read there, so one extra round trip replaced the wait until 280 ms."
+ },
+ "checks": [
+  {
+   "question": "A request built from an old map reaches a hut that has given the row away. What should a checking hut do?",
+   "options": [
+    {
+     "text": "Answer from its old copy",
+     "correct": false,
+     "why": "The copy stopped being updated when the row moved, so the answer may be wrong."
+    },
+    {
+     "text": "Refuse and send back the newer map",
+     "correct": true,
+     "why": "The client learns the new owner from the refusal and repeats the request there."
+    },
+    {
+     "text": "Drop the request without a reply",
+     "correct": false,
+     "why": "The client would wait until a timeout and learn nothing about the move."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "Why does a map carry a version number?",
+   "options": [
+    {
+     "text": "So the client can tell a newer map from an older one",
+     "correct": true,
+     "why": "A client keeps the higher version, so a late or slow reply never rolls it back."
+    },
+    {
+     "text": "So the hut can sort its bookings",
+     "correct": false,
+     "why": "Bookings have their own versions; the map version says which map is newer."
+    },
+    {
+     "text": "So requests are answered faster",
+     "correct": false,
+     "why": "The version adds a few bytes and a comparison; it does not speed anything up."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "The app refreshes its map in the background. Do redirects make that refresh pointless?",
+   "options": [
+    {
+     "text": "Yes, a redirect always updates the map",
+     "correct": false,
+     "why": "A redirect updates only after a request has already gone to the wrong hut."
+    },
+    {
+     "text": "No, refreshing means fewer requests pay the extra round trip",
+     "correct": true,
+     "why": "Redirects repair a stale entry on use; a refresh repairs entries before they are used."
+    },
+    {
+     "text": "Yes, the hut sends the map without being asked",
+     "correct": false,
+     "why": "A hut replies only to requests, so a client that sends none learns nothing."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "A hut is cut off by a network partition and never hears that it lost a row. Does the redirect check protect clients that reach it?",
+   "options": [
+    {
+     "text": "Yes, the check runs on every request",
+     "correct": false,
+     "why": "The check consults the hut's own belief, and that belief is still that it holds the row."
+    },
+    {
+     "text": "No, it still believes it holds the row and answers",
+     "correct": true,
+     "why": "A lease or fencing token is needed so the hut stops by itself or its answers are rejected."
+    },
+    {
+     "text": "Yes, placement blocks the hut's replies",
+     "correct": false,
+     "why": "Placement cannot reach the hut, and nothing in the protocol blocks replies from it."
+    }
+   ],
+   "level": 3
+  }
+ ],
+ "pitch": {
+  "prompt": "In 60 seconds, explain to a colleague why a stale shard map returns wrong data and how a redirect with a map version fixes it.",
+  "rubric": [
+   "Says the client caches the map and keeps using it after the shard moves",
+   "Says the old owner keeps a copy and answers unless it checks that it still holds the shard",
+   "Describes the redirect carrying the newer map, and why the version lets the client keep the newer one",
+   "Names the cost or limit: an extra round trip, a handoff gap, and owners that do not know they lost the shard"
+  ]
+ },
+ "compare_why": {
+  "prompt": "The checking arm never answered from a hut that lost the row, but its slowest read grew. Which case setting lengthens that wait the most?",
+  "answer": "A slow handoff link. While the row is in transit no hut holds it, so the app's retries meet refusals until the records arrive. A link slowed to 40 to 80 ms pushes the slowest read toward 90 ms."
+ },
+ "reviewed": {
+  "by": "main session (owner-delegated): read prose, sources (DOIs and PDFs checked), comparison",
+  "date": "2026-12-04"
+ },
+ "overlap_checked": {
+  "date": "2026-12-04",
+  "hash": "cd1ef61d2073f76f2492702e4afb50714214d5939effeed059eeacff013a1542",
+  "source": "owner-provided 1st-edition PDF, text extracted outside the repo, scanned by the main session 2026-12-04"
+ }
+}

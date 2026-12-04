@@ -1,0 +1,274 @@
+{
+ "id": "lost_update_guard",
+ "title": "Guarding against lost updates",
+ "aliases": [
+  "optimistic concurrency control",
+  "compare and set",
+  "version check"
+ ],
+ "canonical": "Guarding against lost updates",
+ "summary": "Every read returns a value and its version. A write names the version it read, and the store applies it only if that is still current: a compare and set. A refused writer reads again and retries. Overlapping read-modify-write updates then cannot cause a lost update.",
+ "problem": "A nursery's board shows 12 pots. Two helpers read it at nearly the same moment, one adds 3 and the other adds 4, and each writes back a total built from 12. The board acknowledges both writes, but the second total replaces the first, so one addition vanishes with no error. Nothing tells the second writer the value had changed.",
+ "use_when": "Several clients read a value, work out a new one and write it back, and clashes are rare enough that a retry is cheaper than a lock. The store can keep a version beside each value and refuse a write that names an old one.",
+ "not_for": "Items that many writers hit all the time: each refusal wastes a read and a write, so a busy item can starve some writers. Also not for a rule that spans several items, since a version guards only its own item.",
+ "cost": "Each refusal costs one repeated read and write, and under heavy contention a writer may retry many times. The store keeps a version per item. Every writer needs a retry loop and must be able to redo its whole computation, including anything it did before the write.",
+ "breaks_when": "A writer applies a change without naming a version, or the version is checked in the client instead of inside the store, so two writers can pass the check together. A version number that is reused for a different value also fools the check.",
+ "flow": [
+  {
+   "tag": "read",
+   "label": "A helper reads the tally and its version"
+  },
+  {
+   "tag": "write",
+   "label": "The helper adds its pots and writes the new total, naming the version it read"
+  },
+  {
+   "tag": "conflict",
+   "label": "The board refuses a write whose version is no longer current"
+  },
+  {
+   "tag": "acknowledged",
+   "label": "The board applies the write and confirms it"
+  }
+ ],
+ "lanes": [
+  {
+   "name": "ana",
+   "kind": "client"
+  },
+  {
+   "name": "ben",
+   "kind": "client"
+  },
+  {
+   "name": "board",
+   "kind": "storage"
+  }
+ ],
+ "confused_with": [
+  {
+   "id": "snapshot_isolation",
+   "difference": "Snapshot isolation gives a transaction a consistent view and lets only the first of two writers to one item commit. A version check gives one item the same protection without any transaction around it."
+  },
+  {
+   "id": "write_skew_serializable",
+   "difference": "A version check guards one item. Two writers who read two items and each change a different one never touch the same version, so the check stays silent while a rule across the items breaks."
+  }
+ ],
+ "requires": [],
+ "path": "transactions_and_consensus",
+ "level": 1,
+ "plain": "Two people read the same number, add their own and write the total back. The second write wipes out the first. Fix it by giving every value a version. A write must name the version it read. If it has changed, the store says no and the writer tries again.",
+ "everyday": "Two helpers copy a number from a chalk board, add their pots and chalk the total back. The second rubs out the first's work. Number the board at every change. A helper holding an old number reads again first.",
+ "terms": [
+  "acknowledge",
+  "compare and set",
+  "lost update",
+  "retry",
+  "transaction",
+  "version"
+ ],
+ "deep_dive": [
+  {
+   "point": "A version check guards one item, not a rule across items",
+   "why": "Two writers who change different items never meet on a version, so both pass their checks. A rule that spans items needs the reads checked too, which is what serializable snapshot isolation adds."
+  },
+  {
+   "point": "A retry must redo the whole computation",
+   "why": "The refused total was built from the old read. Resending it would erase the newer update again, so the writer must read afresh and recompute. Anything it did before the write, such as sending a message, would repeat."
+  },
+  {
+   "point": "Heavy contention turns retries into wasted work",
+   "why": "With many writers on one hot item, each round lets one succeed and refuses the rest, so total attempts grow roughly with the square of the writers. Random back-off, a lock, or an atomic increment in the store avoids the waste."
+  },
+  {
+   "point": "An atomic increment removes the loop for plain counters",
+   "why": "If the change is only add 3, the store can apply it in one step, so there is nothing to read first and nothing to refuse. It does not help when the new value depends on other reads."
+  },
+  {
+   "point": "Kung and Robinson check at the end, not at the start",
+   "why": "Their method lets a transaction work on private copies, then validates at commit that nothing it read has changed, and restarts it if something has. A per-item version is the same idea applied to a single value."
+  }
+ ],
+ "origin": {
+  "title": "On Optimistic Methods for Concurrency Control",
+  "authors": "H. T. Kung and John T. Robinson",
+  "year": 1981,
+  "url": "https://doi.org/10.1145/319566.319567"
+ },
+ "references": [
+  {
+   "title": "On Optimistic Methods for Concurrency Control, H. T. Kung and John T. Robinson, ACM TODS 1981",
+   "url": "https://doi.org/10.1145/319566.319567",
+   "kind": "paper"
+  },
+  {
+   "title": "A Critique of ANSI SQL Isolation Levels, Berenson et al., SIGMOD 1995",
+   "url": "https://doi.org/10.1145/223784.223785",
+   "kind": "paper"
+  },
+  {
+   "title": "Designing Data-Intensive Applications, 1st ed., ch. 7: Transactions",
+   "url": "https://martin.kleppmann.com/",
+   "kind": "book"
+  }
+ ],
+ "chapters": {
+  "1": [
+   7
+  ]
+ },
+ "chapter_checked": [
+  {
+   "by": "main session (owner-delegated 2026-12-03), against the 1st-edition contents pages",
+   "date": "2026-12-04",
+   "edition": "1",
+   "hash": "c79653a5f5b70d7a08141e16d1eec120e57f64364e04a47f46903560ab670f4c"
+  }
+ ],
+ "checks": [
+  {
+   "question": "Two helpers read a tally of 12, add 3 and 4, and write 15 and 16 with no check. What does the board end with?",
+   "options": [
+    {
+     "text": "19, because both additions are kept",
+     "correct": false,
+     "why": "Each write carries a finished total. Nothing adds the two totals together."
+    },
+    {
+     "text": "15 or 16, whichever write arrives last",
+     "correct": true,
+     "why": "The board stores each total as given, so the later arrival replaces the earlier one and one addition vanishes."
+    },
+    {
+     "text": "An error from the board",
+     "correct": false,
+     "why": "The board cannot see a clash. It takes each write and says yes."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "A write is refused because its version is old. What should the helper do?",
+   "options": [
+    {
+     "text": "Send the same total again",
+     "correct": false,
+     "why": "That total was built from the old value, so it would erase the newer update."
+    },
+    {
+     "text": "Read again, recompute and write with the new version",
+     "correct": true,
+     "why": "The fresh read includes the other update, so the new total keeps both."
+    },
+    {
+     "text": "Report success and stop",
+     "correct": false,
+     "why": "The update was not applied, so the helper would be reporting something false."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "When does a version check work poorly?",
+   "options": [
+    {
+     "text": "Many writers update the same item all the time",
+     "correct": true,
+     "why": "Each round lets one writer in and refuses the others, so most of the work is repeated."
+    },
+    {
+     "text": "Writers rarely touch the same item",
+     "correct": false,
+     "why": "This is the good case: refusals are rare and the retry loop hardly ever runs."
+    },
+    {
+     "text": "The stored value is a small number",
+     "correct": false,
+     "why": "The size of the value does not matter; only how often writers overlap does."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "Two writers read items A and B, then one changes A and the other changes B. Does a version on each item stop a rule across both from breaking?",
+   "options": [
+    {
+     "text": "Yes, each write is checked",
+     "correct": false,
+     "why": "Each check sees its own item unchanged, so both writes pass."
+    },
+    {
+     "text": "No, each version is unchanged so both writes pass",
+     "correct": true,
+     "why": "The writers touched different items, so nothing is refused. Guarding the reads as well is the job of serializable snapshot isolation."
+    },
+    {
+     "text": "Only if both writers retry",
+     "correct": false,
+     "why": "A retry only happens after a refusal, and none occurs here."
+    }
+   ],
+   "level": 3
+  }
+ ],
+ "pitch": {
+  "prompt": "In 60 seconds, explain to a colleague how two correct read-modify-write updates can lose one, and how a version check prevents it.",
+  "rubric": [
+   "Uses the board example: both helpers read the same total before either writes",
+   "Says the store acknowledges both writes, so no error warns anyone",
+   "Explains that a write names the version it read and is refused if that is old",
+   "Says the refused writer must read again and recompute, then names the cost of retries"
+  ]
+ },
+ "predict": {
+  "question": "Both helpers are acknowledged. What does the board show at the end?",
+  "options": [
+   {
+    "text": "19 pots: both additions are kept",
+    "correct": false,
+    "why": "Each write carries a finished total built from 12. Nothing adds the two totals, so one replaces the other."
+   },
+   {
+    "text": "15 or 16 pots: one addition is gone",
+    "correct": true,
+    "why": "Both read 12, so they write 15 and 16. The board keeps whichever arrives last and acknowledges both, so the other addition vanishes."
+   },
+   {
+    "text": "An error, because two writes collided",
+    "correct": false,
+    "why": "The board cannot see a collision. It takes each write as given and says yes."
+   }
+  ],
+  "why_prompt": "With a version check the board showed 19. Why did the second total include the first helper's pots?",
+  "why_answer": "The board refused the stale write because the version had moved on. That helper read again, got the new total at the new version, added its pots and wrote 19."
+ },
+ "example": {
+  "file": "example.go",
+  "run": "go run ./patterns/lost_update_guard",
+  "expect": "A plant nursery's board shows 12 seedling pots ready (version 1).\nTwo helpers each read the board, add their own pots\nand write the new total back.\nAna adds 3 and Ben adds 4. They start 2 ms apart.\n\nwithout a check (the board stores every write it gets)\n  updates acknowledged: 2\n  board shows 16 pots; the acknowledged updates add up to 19\n  pots lost: 3\n\nwith a version check (a write from an old version is refused)\n  updates acknowledged: 2\n  refused writes read again: 1\n  board shows 19 pots; the acknowledged updates add up to 19\n  pots lost: 0\n\nBoth helpers read version 1 before either write reached the board.\nWithout a check, the second write to arrive replaced the first one's total.\nWith the check, the board refused it because the version had moved on.\nThat helper read again and added its pots to the new total.\nThe cost is one more read and one more write.\n",
+  "glosses": {
+   "without a check (the board stores every write it gets)": "The board keeps one value and replaces it with each write, whatever version the writer read.",
+   "with a version check (a write from an old version is refused)": "Each write names the version it read. The board applies it only if that version is still current.",
+   "updates acknowledged: 2": "The board said yes to both writes, so each helper believes its pots are counted.",
+   "refused writes read again: 1": "One write named an old version and was refused. That helper read the board again and rebuilt its total.",
+   "board shows 16 pots; the acknowledged updates add up to 19": "The board holds the later write's total, built from 12, so the earlier helper's pots are missing.",
+   "board shows 19 pots; the acknowledged updates add up to 19": "12 plus 3 plus 4. The second total was built on top of the first.",
+   "pots lost: 3": "Pots the board acknowledged but does not show: an update that vanished.",
+   "pots lost: 0": "Every acknowledged update is in the total."
+  }
+ },
+ "compare_why": {
+  "prompt": "The unchecked board lost updates in some fault cases but in none of the calm ones. What decides whether an update is lost?",
+  "answer": "An update is lost when another helper's write lands between this helper's read and its own write, so both build on the same old total. Slow links and long waits widen that gap. Helpers whose work never overlaps lose nothing."
+ },
+ "reviewed": {
+  "by": "main session (owner-delegated): read prose, sources (DOIs checked on Crossref), comparison",
+  "date": "2026-12-04"
+ },
+ "overlap_checked": {
+  "date": "2026-12-04",
+  "hash": "eb93c8b33a531a75624c01d049645929efdacbd345d127142e4a70d45fac57c0",
+  "source": "owner-provided 1st-edition PDF, text extracted outside the repo, scanned by the main session 2026-12-04"
+ }
+}

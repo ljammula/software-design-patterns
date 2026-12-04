@@ -1,0 +1,238 @@
+{
+  "kind": "cost",
+  "without": "a fixed timeout after each message",
+  "with": "mean gap plus 4 mean deviations of the last 20 gaps",
+  "distribution": "No crashes except the monitored radio's. Each case is one taxi that sends a message every 100 ms for 20000 ms and then goes silent for 4000 ms. Every message takes 20 ms plus a uniform extra of 0 to 20, 100 or 300 ms, so two arrivals can be spread by up to 100 plus twice that extra. The fixed arm waits 150, 250 or 400 ms after each message; the adaptive arm ignores that value, starts at 400 ms and learns after 8 gaps. All nine pairs of spread and fixed timeout run with four seeds, and both arms of a case see the same seed. The claim's rule was written after looking at this sweep.",
+  "metrics": [
+    {
+      "name": "false_suspicions",
+      "unit": "suspicions",
+      "better": "lower"
+    },
+    {
+      "name": "detection_ms",
+      "unit": "ms",
+      "better": "lower"
+    }
+  ],
+  "arms": {
+    "without": {
+      "all": {
+        "cases": 36,
+        "correct": 36,
+        "errors": 0,
+        "acked": 7200,
+        "attempted": 7200,
+        "metrics": [
+          {
+            "name": "false_suspicions",
+            "min": 0,
+            "n": 36,
+            "median": 0,
+            "max": 50
+          },
+          {
+            "name": "detection_ms",
+            "min": 80,
+            "n": 36,
+            "median": 233,
+            "max": 613
+          }
+        ]
+      },
+      "fault": {
+        "cases": 0,
+        "correct": 0,
+        "errors": 0,
+        "acked": 0,
+        "attempted": 0,
+        "metrics": [
+          {
+            "name": "false_suspicions",
+            "n": 0
+          },
+          {
+            "name": "detection_ms",
+            "n": 0
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 36,
+        "correct": 36,
+        "errors": 0,
+        "acked": 7200,
+        "attempted": 7200,
+        "metrics": [
+          {
+            "name": "false_suspicions",
+            "min": 0,
+            "n": 36,
+            "median": 0,
+            "max": 50
+          },
+          {
+            "name": "detection_ms",
+            "min": 80,
+            "n": 36,
+            "median": 233,
+            "max": 613
+          }
+        ]
+      }
+    },
+    "with": {
+      "all": {
+        "cases": 36,
+        "correct": 36,
+        "errors": 0,
+        "acked": 7200,
+        "attempted": 7200,
+        "metrics": [
+          {
+            "name": "false_suspicions",
+            "min": 0,
+            "n": 36,
+            "median": 0,
+            "max": 3
+          },
+          {
+            "name": "detection_ms",
+            "min": 46,
+            "n": 36,
+            "median": 211,
+            "max": 618
+          }
+        ]
+      },
+      "fault": {
+        "cases": 0,
+        "correct": 0,
+        "errors": 0,
+        "acked": 0,
+        "attempted": 0,
+        "metrics": [
+          {
+            "name": "false_suspicions",
+            "n": 0
+          },
+          {
+            "name": "detection_ms",
+            "n": 0
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 36,
+        "correct": 36,
+        "errors": 0,
+        "acked": 7200,
+        "attempted": 7200,
+        "metrics": [
+          {
+            "name": "false_suspicions",
+            "min": 0,
+            "n": 36,
+            "median": 0,
+            "max": 3
+          },
+          {
+            "name": "detection_ms",
+            "min": 46,
+            "n": 36,
+            "median": 211,
+            "max": 618
+          }
+        ]
+      }
+    }
+  },
+  "claim": {
+    "ok": true,
+    "statement": "Where the fixed timeout was below the longest possible gap (12 of 36 cases), the adaptive arm had fewer false suspicions in 12 of them: at most 3 against at least 7 for the fixed arm. In every case the adaptive arm had at most 3 (fixed arm: at most 50). The adaptive arm had more false suspicions than the fixed arm in 9 cases, and noticed the dead radio later in 12 cases, by up to 269 ms."
+  },
+  "params": [
+    {
+      "name": "delay_spread_ms",
+      "rows": [
+        {
+          "value": 20,
+          "without": [
+            0,
+            177
+          ],
+          "with": [
+            0,
+            51
+          ],
+          "loses": false
+        },
+        {
+          "value": 100,
+          "without": [
+            0,
+            219
+          ],
+          "with": [
+            0,
+            211
+          ],
+          "loses": false
+        },
+        {
+          "value": 300,
+          "without": [
+            8,
+            349
+          ],
+          "with": [
+            1,
+            414
+          ],
+          "loses": true
+        }
+      ]
+    },
+    {
+      "name": "fixed_timeout_ms",
+      "rows": [
+        {
+          "value": 150,
+          "without": [
+            28,
+            118
+          ],
+          "with": [
+            0,
+            203
+          ],
+          "loses": true
+        },
+        {
+          "value": 250,
+          "without": [
+            0,
+            203
+          ],
+          "with": [
+            0,
+            184
+          ],
+          "loses": false
+        },
+        {
+          "value": 400,
+          "without": [
+            0,
+            381
+          ],
+          "with": [
+            0,
+            215
+          ],
+          "loses": false
+        }
+      ]
+    }
+  ]
+}

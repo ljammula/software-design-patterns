@@ -1,0 +1,305 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "write_skew_serializable",
+  "scenario": "with",
+  "seed": 7,
+  "example_sha256": "48726f6516921b1891054be56518c21ec37ebc31a5f4a2ace41e2bee0bd7aaee",
+  "stdout": "\nwith read tracking (serializable snapshot isolation)\n  orchard: granted +15 (read a total of 80)\n  paddock: declined (read a total of 95), aborted 1 time\n  total allotted: 95 of 100: the limit held after every commit\n",
+  "outcome": "total allotted: 95 of 100: the limit held after every commit",
+  "steps": [
+    {
+      "n": 1,
+      "at": 0,
+      "lane": "orchard",
+      "name": "mark read"
+    },
+    {
+      "n": 2,
+      "at": 0,
+      "lane": "orchard",
+      "name": "send main.beginReq",
+      "to": "register",
+      "input": "{[0 1]}"
+    },
+    {
+      "n": 3,
+      "at": 1,
+      "lane": "orchard",
+      "name": "deliver main.beginReq",
+      "to": "register",
+      "input": "{[0 1]}"
+    },
+    {
+      "n": 4,
+      "at": 1,
+      "lane": "register",
+      "name": "send main.beginResp",
+      "to": "orchard",
+      "input": "{1 [45 35]}"
+    },
+    {
+      "n": 5,
+      "at": 2,
+      "lane": "paddock",
+      "name": "mark read"
+    },
+    {
+      "n": 6,
+      "at": 2,
+      "lane": "paddock",
+      "name": "send main.beginReq",
+      "to": "register",
+      "input": "{[0 1]}"
+    },
+    {
+      "n": 7,
+      "at": 4,
+      "lane": "register",
+      "name": "deliver main.beginResp",
+      "to": "orchard",
+      "input": "{1 [45 35]}"
+    },
+    {
+      "n": 8,
+      "at": 7,
+      "lane": "paddock",
+      "name": "deliver main.beginReq",
+      "to": "register",
+      "input": "{[0 1]}"
+    },
+    {
+      "n": 9,
+      "at": 7,
+      "lane": "register",
+      "name": "send main.beginResp",
+      "to": "paddock",
+      "input": "{2 [45 35]}"
+    },
+    {
+      "n": 10,
+      "at": 11,
+      "lane": "register",
+      "name": "deliver main.beginResp",
+      "to": "paddock",
+      "input": "{2 [45 35]}"
+    },
+    {
+      "n": 11,
+      "at": 14,
+      "lane": "orchard",
+      "name": "mark commit"
+    },
+    {
+      "n": 12,
+      "at": 14,
+      "lane": "orchard",
+      "name": "send main.commitReq",
+      "to": "register",
+      "input": "{1 true 0 60}"
+    },
+    {
+      "n": 13,
+      "at": 20,
+      "lane": "orchard",
+      "name": "deliver main.commitReq",
+      "to": "register",
+      "input": "{1 true 0 60}"
+    },
+    {
+      "n": 14,
+      "at": 20,
+      "lane": "register",
+      "name": "send main.commitResp",
+      "to": "orchard",
+      "input": "{true}"
+    },
+    {
+      "n": 15,
+      "at": 21,
+      "lane": "paddock",
+      "name": "mark commit"
+    },
+    {
+      "n": 16,
+      "at": 21,
+      "lane": "paddock",
+      "name": "send main.commitReq",
+      "to": "register",
+      "input": "{2 true 1 50}"
+    },
+    {
+      "n": 17,
+      "at": 28,
+      "lane": "register",
+      "name": "deliver main.commitResp",
+      "to": "orchard",
+      "input": "{true}"
+    },
+    {
+      "n": 18,
+      "at": 28,
+      "lane": "orchard",
+      "name": "mark finished"
+    },
+    {
+      "n": 19,
+      "at": 28,
+      "lane": "paddock",
+      "name": "deliver main.commitReq",
+      "to": "register",
+      "input": "{2 true 1 50}"
+    },
+    {
+      "n": 20,
+      "at": 28,
+      "lane": "register",
+      "name": "mark abort"
+    },
+    {
+      "n": 21,
+      "at": 28,
+      "lane": "register",
+      "name": "send main.commitResp",
+      "to": "paddock",
+      "input": "{false}"
+    },
+    {
+      "n": 22,
+      "at": 30,
+      "lane": "register",
+      "name": "deliver main.commitResp",
+      "to": "paddock",
+      "input": "{false}"
+    },
+    {
+      "n": 23,
+      "at": 30,
+      "lane": "paddock",
+      "name": "mark read"
+    },
+    {
+      "n": 24,
+      "at": 30,
+      "lane": "paddock",
+      "name": "send main.beginReq",
+      "to": "register",
+      "input": "{[0 1]}"
+    },
+    {
+      "n": 25,
+      "at": 33,
+      "lane": "paddock",
+      "name": "deliver main.beginReq",
+      "to": "register",
+      "input": "{[0 1]}"
+    },
+    {
+      "n": 26,
+      "at": 33,
+      "lane": "register",
+      "name": "send main.beginResp",
+      "to": "paddock",
+      "input": "{3 [60 35]}"
+    },
+    {
+      "n": 27,
+      "at": 42,
+      "lane": "register",
+      "name": "deliver main.beginResp",
+      "to": "paddock",
+      "input": "{3 [60 35]}"
+    },
+    {
+      "n": 28,
+      "at": 52,
+      "lane": "paddock",
+      "name": "mark commit"
+    },
+    {
+      "n": 29,
+      "at": 52,
+      "lane": "paddock",
+      "name": "send main.commitReq",
+      "to": "register",
+      "input": "{3 false 1 50}"
+    },
+    {
+      "n": 30,
+      "at": 53,
+      "lane": "paddock",
+      "name": "deliver main.commitReq",
+      "to": "register",
+      "input": "{3 false 1 50}"
+    },
+    {
+      "n": 31,
+      "at": 53,
+      "lane": "register",
+      "name": "send main.commitResp",
+      "to": "paddock",
+      "input": "{true}"
+    },
+    {
+      "n": 32,
+      "at": 59,
+      "lane": "register",
+      "name": "deliver main.commitResp",
+      "to": "paddock",
+      "input": "{true}"
+    },
+    {
+      "n": 33,
+      "at": 59,
+      "lane": "paddock",
+      "name": "mark finished"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "read",
+      "first": 1,
+      "last": 4
+    },
+    {
+      "tag": "read",
+      "first": 5,
+      "last": 10
+    },
+    {
+      "tag": "commit",
+      "first": 11,
+      "last": 14
+    },
+    {
+      "tag": "commit",
+      "first": 15,
+      "last": 17
+    },
+    {
+      "tag": "finished",
+      "first": 18,
+      "last": 19
+    },
+    {
+      "tag": "abort",
+      "first": 20,
+      "last": 22
+    },
+    {
+      "tag": "read",
+      "first": 23,
+      "last": 27
+    },
+    {
+      "tag": "commit",
+      "first": 28,
+      "last": 32
+    },
+    {
+      "tag": "finished",
+      "first": 33,
+      "last": 33
+    }
+  ]
+}

@@ -1,0 +1,263 @@
+[
+ {
+  "expectText": {
+   "selector": "#u-quorum_reads_writes .trace .player-position",
+   "includes": "Step 1 of 34"
+  }
+ },
+ {
+  "expectText": {
+   "selector": "#u-quorum_reads_writes .trace .st.cur",
+   "includes": "Delay starts between writer and r3"
+  }
+ },
+ {
+  "expectText": {
+   "selector": "#u-quorum_reads_writes .trace .player-sentence",
+   "includes": "Delay starts between writer and r3"
+  }
+ },
+ {
+  "expectHidden": "#u-quorum_reads_writes .trace .player-reveal"
+ },
+ {
+  "expectHidden": "#u-quorum_reads_writes .trace .trace-list"
+ },
+ {
+  "expectHidden": "#u-quorum_reads_writes .trace .trace-scn[data-scenario=\"with\"]"
+ },
+ {
+  "expectText": {
+   "selector": "#u-quorum_reads_writes .trace .player-scenario.without",
+   "includes": "Without"
+  }
+ },
+ {
+  "click": "#u-quorum_reads_writes .trace .player-next"
+ },
+ {
+  "expectText": {
+   "selector": "#u-quorum_reads_writes .trace .player-position",
+   "includes": "Step 2 of 34"
+  }
+ },
+ {
+  "expectText": {
+   "selector": "#quorum_reads_writes-without-s2.cur",
+   "includes": ""
+  }
+ },
+ {
+  "click": "#u-quorum_reads_writes .trace .player-prev"
+ },
+ {
+  "click": "#u-quorum_reads_writes .trace .player-prev"
+ },
+ {
+  "expectText": {
+   "selector": "#u-quorum_reads_writes .trace .player-position",
+   "includes": "Step 1 of 34"
+  }
+ },
+ {
+  "click": "#u-quorum_reads_writes .trace .player-last"
+ },
+ {
+  "expectText": {
+   "selector": "#u-quorum_reads_writes .trace .player-position",
+   "includes": "Step 34 of 34"
+  }
+ },
+ {
+  "expectText": {
+   "selector": "#u-quorum_reads_writes .trace .player-stage",
+   "includes": "R replies arrive and the highest version is returned"
+  }
+ },
+ {
+  "click": "#u-quorum_reads_writes .trace .player-scenario.with"
+ },
+ {
+  "expectText": {
+   "selector": "#u-quorum_reads_writes .trace .player-stage",
+   "includes": "R replies arrive and the highest version is returned"
+  }
+ },
+ {
+  "expectText": {
+   "selector": "#u-quorum_reads_writes .trace .player-position",
+   "includes": "Step 27 of 34"
+  }
+ },
+ {
+  "expectText": {
+   "selector": "#quorum_reads_writes-with-s27.cur",
+   "includes": ""
+  }
+ },
+ {
+  "expectHidden": "#u-quorum_reads_writes .trace .trace-scn[data-scenario=\"without\"]"
+ },
+ {
+  "click": "#u-quorum_reads_writes .trace .player-scenario.without"
+ },
+ {
+  "expectText": {
+   "selector": "#u-quorum_reads_writes .trace .player-position",
+   "includes": "Step 24 of 34"
+  }
+ },
+ {
+  "click": "#u-quorum_reads_writes .trace .player-first"
+ },
+ {
+  "focus": "#u-quorum_reads_writes .trace .player-next"
+ },
+ {
+  "key": "ArrowRight"
+ },
+ {
+  "key": "ArrowRight"
+ },
+ {
+  "expectText": {
+   "selector": "#u-quorum_reads_writes .trace .player-position",
+   "includes": "Step 3 of 34"
+  }
+ },
+ {
+  "key": "ArrowLeft"
+ },
+ {
+  "expectText": {
+   "selector": "#u-quorum_reads_writes .trace .player-position",
+   "includes": "Step 2 of 34"
+  }
+ },
+ {
+  "key": "End"
+ },
+ {
+  "expectText": {
+   "selector": "#u-quorum_reads_writes .trace .player-position",
+   "includes": "Step 34 of 34"
+  }
+ },
+ {
+  "key": "Home"
+ },
+ {
+  "expectText": {
+   "selector": "#u-quorum_reads_writes .trace .player-position",
+   "includes": "Step 1 of 34"
+  }
+ },
+ {
+  "expectFocusWithin": "#u-quorum_reads_writes .trace"
+ },
+ {
+  "focus": "#search-q"
+ },
+ {
+  "key": "ArrowRight"
+ },
+ {
+  "expectText": {
+   "selector": "#u-quorum_reads_writes .trace .player-position",
+   "includes": "Step 1 of 34"
+  }
+ },
+ {
+  "expectHidden": "#u-quorum_reads_writes .trace .trace-raw"
+ },
+ {
+  "click": "#level-control input[value=\"3\"]"
+ },
+ {
+  "expectText": {
+   "selector": "#u-quorum_reads_writes .trace .trace-raw",
+   "includes": "Recorded fields of this step"
+  }
+ },
+ {
+  "expectText": {
+   "selector": "#u-quorum_reads_writes .trace .player-raw-list",
+   "includes": "name"
+  }
+ },
+ {
+  "click": "#level-control input[value=\"2\"]"
+ },
+ {
+  "expectHidden": "#u-quorum_reads_writes .trace .trace-raw"
+ },
+ {
+  "expectHidden": "#u-quorum_reads_writes .trace .player-reveal"
+ },
+ {
+  "click": "#u-quorum_reads_writes .trace .player-next"
+ },
+ {
+  "expectText": {
+   "selector": "#u-quorum_reads_writes .trace .player-sentence",
+   "includes": "starts between reader and r1"
+  }
+ },
+ {
+  "reload": true
+ },
+ {
+  "expectText": {
+   "selector": "#u-quorum_reads_writes .trace .player-position",
+   "includes": "Step 1 of 34"
+  }
+ },
+ {
+  "expectText": {
+   "selector": "#u-quorum_reads_writes .trace .player-sentence",
+   "includes": "Delay starts between writer and r3"
+  }
+ },
+ {
+  "click": "#u-quorum_reads_writes .trace .player-next"
+ },
+ {
+  "expectHidden": "#u-quorum_reads_writes .trace .player-sentence"
+ },
+ {
+  "expectText": {
+   "selector": "#u-quorum_reads_writes .trace .player-reveal",
+   "includes": "What happens next?"
+  }
+ },
+ {
+  "click": "#u-quorum_reads_writes .trace .player-reveal"
+ },
+ {
+  "expectHidden": "#u-quorum_reads_writes .trace .player-reveal"
+ },
+ {
+  "expectText": {
+   "selector": "#u-quorum_reads_writes .trace .player-sentence",
+   "includes": "starts between reader and r1"
+  }
+ },
+ {
+  "click": "#u-quorum_reads_writes .trace .player-next"
+ },
+ {
+  "expectHidden": "#u-quorum_reads_writes .trace .player-sentence"
+ },
+ {
+  "click": "#u-quorum_reads_writes .trace .player-scenario.with"
+ },
+ {
+  "expectText": {
+   "selector": "#u-quorum_reads_writes .trace .player-position",
+   "includes": "Step 1 of 34"
+  }
+ },
+ {
+  "expectWithinViewport": "#u-quorum_reads_writes .trace .seq-box"
+ }
+]

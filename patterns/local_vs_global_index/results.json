@@ -1,0 +1,292 @@
+{
+  "kind": "cost",
+  "without": "local index on each shard",
+  "with": "global index split by species",
+  "distribution": "No faults. Each case stores 48 packets of 12 species, then runs 100 operations one after another. Each operation is a lookup by species with probability 10, 50 or 90 in a hundred, and otherwise a new packet of a species drawn evenly. The shard count is 2, 4 or 8. All nine pairs run with two seeds. Both arms get the same packets and the same operations. A packet goes to the shard its number hashes to; the global index puts each species on the shard its name hashes to. Messages are counted per kind: a lookup sends one request and one reply to each shard it asks; a new packet sends one request and one acknowledgement, and with a global index a second request and acknowledgement when the species' index shard is not the packet's own shard. The global arm is not cheaper everywhere: at a low lookup share its writes cost more than it saves on lookups.",
+  "metrics": [
+    {
+      "name": "lookup_messages",
+      "unit": "messages",
+      "better": "lower"
+    },
+    {
+      "name": "write_messages",
+      "unit": "messages",
+      "better": "lower"
+    },
+    {
+      "name": "total_messages",
+      "unit": "messages",
+      "better": "lower"
+    }
+  ],
+  "arms": {
+    "without": {
+      "all": {
+        "cases": 18,
+        "correct": 18,
+        "errors": 0,
+        "acked": 1800,
+        "attempted": 1800,
+        "metrics": [
+          {
+            "name": "lookup_messages",
+            "min": 28,
+            "n": 18,
+            "median": 360,
+            "max": 1424
+          },
+          {
+            "name": "write_messages",
+            "min": 10,
+            "n": 18,
+            "median": 102,
+            "max": 186
+          },
+          {
+            "name": "total_messages",
+            "min": 214,
+            "n": 18,
+            "median": 382,
+            "max": 1446
+          }
+        ]
+      },
+      "fault": {
+        "cases": 0,
+        "correct": 0,
+        "errors": 0,
+        "acked": 0,
+        "attempted": 0,
+        "metrics": [
+          {
+            "name": "lookup_messages",
+            "n": 0
+          },
+          {
+            "name": "write_messages",
+            "n": 0
+          },
+          {
+            "name": "total_messages",
+            "n": 0
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 18,
+        "correct": 18,
+        "errors": 0,
+        "acked": 1800,
+        "attempted": 1800,
+        "metrics": [
+          {
+            "name": "lookup_messages",
+            "min": 28,
+            "n": 18,
+            "median": 360,
+            "max": 1424
+          },
+          {
+            "name": "write_messages",
+            "min": 10,
+            "n": 18,
+            "median": 102,
+            "max": 186
+          },
+          {
+            "name": "total_messages",
+            "min": 214,
+            "n": 18,
+            "median": 382,
+            "max": 1446
+          }
+        ]
+      }
+    },
+    "with": {
+      "all": {
+        "cases": 18,
+        "correct": 18,
+        "errors": 0,
+        "acked": 1800,
+        "attempted": 1800,
+        "metrics": [
+          {
+            "name": "lookup_messages",
+            "min": 14,
+            "n": 18,
+            "median": 98,
+            "max": 190
+          },
+          {
+            "name": "write_messages",
+            "min": 16,
+            "n": 18,
+            "median": 182,
+            "max": 340
+          },
+          {
+            "name": "total_messages",
+            "min": 206,
+            "n": 18,
+            "median": 280,
+            "max": 364
+          }
+        ]
+      },
+      "fault": {
+        "cases": 0,
+        "correct": 0,
+        "errors": 0,
+        "acked": 0,
+        "attempted": 0,
+        "metrics": [
+          {
+            "name": "lookup_messages",
+            "n": 0
+          },
+          {
+            "name": "write_messages",
+            "n": 0
+          },
+          {
+            "name": "total_messages",
+            "n": 0
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 18,
+        "correct": 18,
+        "errors": 0,
+        "acked": 1800,
+        "attempted": 1800,
+        "metrics": [
+          {
+            "name": "lookup_messages",
+            "min": 14,
+            "n": 18,
+            "median": 98,
+            "max": 190
+          },
+          {
+            "name": "write_messages",
+            "min": 16,
+            "n": 18,
+            "median": 182,
+            "max": 340
+          },
+          {
+            "name": "total_messages",
+            "min": 206,
+            "n": 18,
+            "median": 280,
+            "max": 364
+          }
+        ]
+      }
+    }
+  },
+  "claim": {
+    "ok": true,
+    "statement": "Both arms returned every packet in 18 of 18 cases. The global index sent fewer lookup messages in 18 of 18 cases, and the local index fewer messages for new packets in 18 of 18. Over a whole case the global index sent fewer messages in 14 cases and the local index in 4."
+  },
+  "params": [
+    {
+      "name": "shards",
+      "rows": [
+        {
+          "value": 2,
+          "without": [
+            176,
+            102,
+            288
+          ],
+          "with": [
+            88,
+            160,
+            254
+          ],
+          "loses": true
+        },
+        {
+          "value": 4,
+          "without": [
+            360,
+            102,
+            470
+          ],
+          "with": [
+            90,
+            182,
+            280
+          ],
+          "loses": true
+        },
+        {
+          "value": 8,
+          "without": [
+            800,
+            94,
+            900
+          ],
+          "with": [
+            100,
+            182,
+            282
+          ],
+          "loses": true
+        }
+      ]
+    },
+    {
+      "name": "lookups_per_hundred",
+      "rows": [
+        {
+          "value": 10,
+          "without": [
+            104,
+            174,
+            278
+          ],
+          "with": [
+            24,
+            296,
+            324
+          ],
+          "loses": true
+        },
+        {
+          "value": 50,
+          "without": [
+            360,
+            102,
+            470
+          ],
+          "with": [
+            98,
+            182,
+            280
+          ],
+          "loses": false
+        },
+        {
+          "value": 90,
+          "without": [
+            712,
+            18,
+            734
+          ],
+          "with": [
+            178,
+            30,
+            212
+          ],
+          "loses": false
+        }
+      ],
+      "claim_metric": "total_messages"
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "hash_index_log",
+  "scenario": "with",
+  "seed": 3,
+  "example_sha256": "59626a6bb3cb16b5ef5408cf6a477b8bc915d3b98d905b798b2844a5cc6fe0b6",
+  "stdout": "\nwith a hash index and compaction (hive number to position)\n  page reads for the 200 lookups: 200\n  page reads made by compaction: 78\n  memory held by the index: 48000 bytes\n  pages written to disk, compaction included: 98\n  lookups that returned a wrong or missing record: 0\n",
+  "outcome": "lookups that returned a wrong or missing record: 0",
+  "steps": [
+    {
+      "n": 1,
+      "at": 0,
+      "lane": "store",
+      "name": "mark record_appended"
+    },
+    {
+      "n": 2,
+      "at": 0,
+      "lane": "store",
+      "name": "mark index_updated"
+    },
+    {
+      "n": 3,
+      "at": 0,
+      "lane": "store",
+      "name": "mark log_compacted"
+    },
+    {
+      "n": 4,
+      "at": 0,
+      "lane": "client",
+      "name": "mark index_hit"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "record_appended",
+      "first": 1,
+      "last": 1
+    },
+    {
+      "tag": "index_updated",
+      "first": 2,
+      "last": 2
+    },
+    {
+      "tag": "log_compacted",
+      "first": 3,
+      "last": 3
+    },
+    {
+      "tag": "index_hit",
+      "first": 4,
+      "last": 4
+    }
+  ]
+}

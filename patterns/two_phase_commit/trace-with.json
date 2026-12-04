@@ -1,0 +1,307 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "two_phase_commit",
+  "scenario": "with",
+  "seed": 7,
+  "example_sha256": "79ce7037e8e001da17c6b97677495fe7d8dcbc3b3903fb6ca98c1f346a835b86",
+  "stdout": "\nwith two-phase commit (collect votes, log the decision, then tell)\n  roads office: no permit\n  parks office: no permit\n  both offices reached the same outcome: yes\n  longest wait prepared and undecided: 89 ms\n",
+  "outcome": "both offices reached the same outcome: yes",
+  "steps": [
+    {
+      "n": 1,
+      "at": 0,
+      "lane": "roads",
+      "name": "fault-start delay",
+      "to": "desk"
+    },
+    {
+      "n": 2,
+      "at": 1,
+      "lane": "desk",
+      "name": "mark prepare"
+    },
+    {
+      "n": 3,
+      "at": 1,
+      "lane": "desk",
+      "name": "send main.prepareMsg",
+      "to": "roads",
+      "input": "{}"
+    },
+    {
+      "n": 4,
+      "at": 1,
+      "lane": "desk",
+      "name": "send main.prepareMsg",
+      "to": "parks",
+      "input": "{}"
+    },
+    {
+      "n": 5,
+      "at": 2,
+      "lane": "desk",
+      "name": "deliver main.prepareMsg",
+      "to": "roads",
+      "input": "{}"
+    },
+    {
+      "n": 6,
+      "at": 2,
+      "lane": "roads",
+      "name": "disk write",
+      "input": "page=1 bytes=8"
+    },
+    {
+      "n": 7,
+      "at": 2,
+      "lane": "roads",
+      "name": "disk sync"
+    },
+    {
+      "n": 8,
+      "at": 2,
+      "lane": "roads",
+      "name": "send main.voteMsg",
+      "to": "desk",
+      "input": "{true}"
+    },
+    {
+      "n": 9,
+      "at": 4,
+      "lane": "desk",
+      "name": "deliver main.prepareMsg",
+      "to": "parks",
+      "input": "{}"
+    },
+    {
+      "n": 10,
+      "at": 4,
+      "lane": "parks",
+      "name": "disk write",
+      "input": "page=1 bytes=8"
+    },
+    {
+      "n": 11,
+      "at": 4,
+      "lane": "parks",
+      "name": "disk sync"
+    },
+    {
+      "n": 12,
+      "at": 4,
+      "lane": "parks",
+      "name": "send main.voteMsg",
+      "to": "desk",
+      "input": "{true}"
+    },
+    {
+      "n": 13,
+      "at": 8,
+      "lane": "parks",
+      "name": "deliver main.voteMsg",
+      "to": "desk",
+      "input": "{true}"
+    },
+    {
+      "n": 14,
+      "at": 25,
+      "lane": "desk",
+      "name": "fault-start crash"
+    },
+    {
+      "n": 15,
+      "at": 25,
+      "lane": "desk",
+      "name": "crash"
+    },
+    {
+      "n": 16,
+      "at": 41,
+      "lane": "roads",
+      "name": "drop crashed",
+      "to": "desk",
+      "input": "{true}"
+    },
+    {
+      "n": 17,
+      "at": 85,
+      "lane": "desk",
+      "name": "fault-end crash"
+    },
+    {
+      "n": 18,
+      "at": 85,
+      "lane": "desk",
+      "name": "restart"
+    },
+    {
+      "n": 19,
+      "at": 85,
+      "lane": "desk",
+      "name": "disk read",
+      "input": "page=1 bytes=0"
+    },
+    {
+      "n": 20,
+      "at": 85,
+      "lane": "desk",
+      "name": "mark recovered"
+    },
+    {
+      "n": 21,
+      "at": 85,
+      "lane": "desk",
+      "name": "disk write",
+      "input": "page=1 bytes=5"
+    },
+    {
+      "n": 22,
+      "at": 85,
+      "lane": "desk",
+      "name": "disk sync"
+    },
+    {
+      "n": 23,
+      "at": 85,
+      "lane": "desk",
+      "name": "mark decided"
+    },
+    {
+      "n": 24,
+      "at": 85,
+      "lane": "desk",
+      "name": "send main.decisionMsg",
+      "to": "roads",
+      "input": "{false}"
+    },
+    {
+      "n": 25,
+      "at": 85,
+      "lane": "desk",
+      "name": "send main.decisionMsg",
+      "to": "parks",
+      "input": "{false}"
+    },
+    {
+      "n": 26,
+      "at": 91,
+      "lane": "desk",
+      "name": "deliver main.decisionMsg",
+      "to": "roads",
+      "input": "{false}"
+    },
+    {
+      "n": 27,
+      "at": 91,
+      "lane": "roads",
+      "name": "disk write",
+      "input": "page=1 bytes=7"
+    },
+    {
+      "n": 28,
+      "at": 91,
+      "lane": "roads",
+      "name": "disk sync"
+    },
+    {
+      "n": 29,
+      "at": 91,
+      "lane": "roads",
+      "name": "mark applied"
+    },
+    {
+      "n": 30,
+      "at": 91,
+      "lane": "roads",
+      "name": "send main.ackMsg",
+      "to": "desk",
+      "input": "{}"
+    },
+    {
+      "n": 31,
+      "at": 93,
+      "lane": "desk",
+      "name": "deliver main.decisionMsg",
+      "to": "parks",
+      "input": "{false}"
+    },
+    {
+      "n": 32,
+      "at": 93,
+      "lane": "parks",
+      "name": "disk write",
+      "input": "page=1 bytes=7"
+    },
+    {
+      "n": 33,
+      "at": 93,
+      "lane": "parks",
+      "name": "disk sync"
+    },
+    {
+      "n": 34,
+      "at": 93,
+      "lane": "parks",
+      "name": "mark applied"
+    },
+    {
+      "n": 35,
+      "at": 93,
+      "lane": "parks",
+      "name": "send main.ackMsg",
+      "to": "desk",
+      "input": "{}"
+    },
+    {
+      "n": 36,
+      "at": 95,
+      "lane": "parks",
+      "name": "deliver main.ackMsg",
+      "to": "desk",
+      "input": "{}"
+    },
+    {
+      "n": 37,
+      "at": 124,
+      "lane": "roads",
+      "name": "deliver main.ackMsg",
+      "to": "desk",
+      "input": "{}"
+    },
+    {
+      "n": 38,
+      "at": 3000,
+      "lane": "roads",
+      "name": "fault-end delay",
+      "to": "desk"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "prepare",
+      "first": 1,
+      "last": 19
+    },
+    {
+      "tag": "recovered",
+      "first": 20,
+      "last": 22
+    },
+    {
+      "tag": "decided",
+      "first": 23,
+      "last": 28
+    },
+    {
+      "tag": "applied",
+      "first": 29,
+      "last": 33
+    },
+    {
+      "tag": "applied",
+      "first": 34,
+      "last": 38
+    }
+  ]
+}

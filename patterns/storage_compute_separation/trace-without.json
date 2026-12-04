@@ -1,0 +1,351 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "storage_compute_separation",
+  "scenario": "without",
+  "seed": 7,
+  "example_sha256": "187dbffc05e9ff8a4db135d35f9eb4f0e9bd7bf9f1f830df9e366272781857ed",
+  "stdout": "\nwithout shared storage (each collection lives on one machine's own disk)\n  data copied between machines: 1600 MB\n  new machines ready to answer for their share: 210 ms after they were added\n  mean time to answer a read: 14 ms\n",
+  "outcome": "mean time to answer a read: 14 ms",
+  "steps": [
+    {
+      "n": 1,
+      "at": 20,
+      "lane": "ops",
+      "name": "mark scale_out"
+    },
+    {
+      "n": 2,
+      "at": 40,
+      "lane": "clients",
+      "name": "send main.readReq",
+      "to": "analysers",
+      "input": "{0 4 true}"
+    },
+    {
+      "n": 3,
+      "at": 60,
+      "lane": "clients",
+      "name": "send main.readReq",
+      "to": "analysers",
+      "input": "{1 3 false}"
+    },
+    {
+      "n": 4,
+      "at": 65,
+      "lane": "analysers",
+      "name": "send main.readResp",
+      "to": "clients",
+      "input": "{1 3}"
+    },
+    {
+      "n": 5,
+      "at": 68,
+      "lane": "analysers",
+      "name": "send main.readResp",
+      "to": "clients",
+      "input": "{0 4}"
+    },
+    {
+      "n": 6,
+      "at": 80,
+      "lane": "clients",
+      "name": "send main.readReq",
+      "to": "analysers",
+      "input": "{2 4 false}"
+    },
+    {
+      "n": 7,
+      "at": 80,
+      "lane": "analysers",
+      "name": "result copy done",
+      "input": "collection 45 from machine 1 to machine 5"
+    },
+    {
+      "n": 8,
+      "at": 80,
+      "lane": "analysers",
+      "name": "result copy done",
+      "input": "collection 46 from machine 2 to machine 5"
+    },
+    {
+      "n": 9,
+      "at": 80,
+      "lane": "analysers",
+      "name": "result copy done",
+      "input": "collection 47 from machine 3 to machine 5"
+    },
+    {
+      "n": 10,
+      "at": 80,
+      "lane": "analysers",
+      "name": "result copy done",
+      "input": "collection 48 from machine 4 to machine 5"
+    },
+    {
+      "n": 11,
+      "at": 88,
+      "lane": "analysers",
+      "name": "send main.readResp",
+      "to": "clients",
+      "input": "{2 4}"
+    },
+    {
+      "n": 12,
+      "at": 100,
+      "lane": "clients",
+      "name": "send main.readReq",
+      "to": "analysers",
+      "input": "{3 3 false}"
+    },
+    {
+      "n": 13,
+      "at": 109,
+      "lane": "analysers",
+      "name": "send main.readResp",
+      "to": "clients",
+      "input": "{3 3}"
+    },
+    {
+      "n": 14,
+      "at": 120,
+      "lane": "clients",
+      "name": "send main.readReq",
+      "to": "analysers",
+      "input": "{4 5 false}"
+    },
+    {
+      "n": 15,
+      "at": 125,
+      "lane": "analysers",
+      "name": "send main.readResp",
+      "to": "clients",
+      "input": "{4 5}"
+    },
+    {
+      "n": 16,
+      "at": 130,
+      "lane": "analysers",
+      "name": "result copy done",
+      "input": "collection 41 from machine 1 to machine 5"
+    },
+    {
+      "n": 17,
+      "at": 130,
+      "lane": "analysers",
+      "name": "result copy done",
+      "input": "collection 42 from machine 2 to machine 5"
+    },
+    {
+      "n": 18,
+      "at": 130,
+      "lane": "analysers",
+      "name": "result copy done",
+      "input": "collection 43 from machine 3 to machine 5"
+    },
+    {
+      "n": 19,
+      "at": 130,
+      "lane": "analysers",
+      "name": "result copy done",
+      "input": "collection 44 from machine 4 to machine 5"
+    },
+    {
+      "n": 20,
+      "at": 140,
+      "lane": "clients",
+      "name": "send main.readReq",
+      "to": "analysers",
+      "input": "{5 4 false}"
+    },
+    {
+      "n": 21,
+      "at": 143,
+      "lane": "analysers",
+      "name": "send main.readResp",
+      "to": "clients",
+      "input": "{5 4}"
+    },
+    {
+      "n": 22,
+      "at": 160,
+      "lane": "clients",
+      "name": "send main.readReq",
+      "to": "analysers",
+      "input": "{6 1 false}"
+    },
+    {
+      "n": 23,
+      "at": 171,
+      "lane": "analysers",
+      "name": "send main.readResp",
+      "to": "clients",
+      "input": "{6 1}"
+    },
+    {
+      "n": 24,
+      "at": 180,
+      "lane": "clients",
+      "name": "send main.readReq",
+      "to": "analysers",
+      "input": "{7 1 false}"
+    },
+    {
+      "n": 25,
+      "at": 180,
+      "lane": "analysers",
+      "name": "result copy done",
+      "input": "collection 37 from machine 1 to machine 6"
+    },
+    {
+      "n": 26,
+      "at": 180,
+      "lane": "analysers",
+      "name": "result copy done",
+      "input": "collection 38 from machine 2 to machine 6"
+    },
+    {
+      "n": 27,
+      "at": 180,
+      "lane": "analysers",
+      "name": "result copy done",
+      "input": "collection 39 from machine 3 to machine 6"
+    },
+    {
+      "n": 28,
+      "at": 180,
+      "lane": "analysers",
+      "name": "result copy done",
+      "input": "collection 40 from machine 4 to machine 6"
+    },
+    {
+      "n": 29,
+      "at": 191,
+      "lane": "analysers",
+      "name": "send main.readResp",
+      "to": "clients",
+      "input": "{7 1}"
+    },
+    {
+      "n": 30,
+      "at": 200,
+      "lane": "clients",
+      "name": "send main.readReq",
+      "to": "analysers",
+      "input": "{8 3 false}"
+    },
+    {
+      "n": 31,
+      "at": 204,
+      "lane": "analysers",
+      "name": "send main.readResp",
+      "to": "clients",
+      "input": "{8 3}"
+    },
+    {
+      "n": 32,
+      "at": 220,
+      "lane": "clients",
+      "name": "send main.readReq",
+      "to": "analysers",
+      "input": "{9 1 false}"
+    },
+    {
+      "n": 33,
+      "at": 230,
+      "lane": "analysers",
+      "name": "result copy done",
+      "input": "collection 33 from machine 1 to machine 6"
+    },
+    {
+      "n": 34,
+      "at": 230,
+      "lane": "analysers",
+      "name": "result copy done",
+      "input": "collection 34 from machine 2 to machine 6"
+    },
+    {
+      "n": 35,
+      "at": 230,
+      "lane": "analysers",
+      "name": "result copy done",
+      "input": "collection 35 from machine 3 to machine 6"
+    },
+    {
+      "n": 36,
+      "at": 230,
+      "lane": "analysers",
+      "name": "result copy done",
+      "input": "collection 36 from machine 4 to machine 6"
+    },
+    {
+      "n": 37,
+      "at": 230,
+      "lane": "analysers",
+      "name": "mark ready"
+    },
+    {
+      "n": 38,
+      "at": 232,
+      "lane": "analysers",
+      "name": "send main.readResp",
+      "to": "clients",
+      "input": "{9 1}"
+    },
+    {
+      "n": 39,
+      "at": 240,
+      "lane": "clients",
+      "name": "send main.readReq",
+      "to": "analysers",
+      "input": "{10 2 false}"
+    },
+    {
+      "n": 40,
+      "at": 246,
+      "lane": "analysers",
+      "name": "send main.readResp",
+      "to": "clients",
+      "input": "{10 2}"
+    },
+    {
+      "n": 41,
+      "at": 260,
+      "lane": "clients",
+      "name": "send main.readReq",
+      "to": "analysers",
+      "input": "{11 1 false}"
+    },
+    {
+      "n": 42,
+      "at": 266,
+      "lane": "analysers",
+      "name": "send main.readResp",
+      "to": "clients",
+      "input": "{11 1}"
+    },
+    {
+      "n": 43,
+      "at": 274,
+      "lane": "clients",
+      "name": "mark reads_done"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "scale_out",
+      "first": 1,
+      "last": 36
+    },
+    {
+      "tag": "ready",
+      "first": 37,
+      "last": 42
+    },
+    {
+      "tag": "reads_done",
+      "first": 43,
+      "last": 43
+    }
+  ]
+}

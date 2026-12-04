@@ -1,0 +1,73 @@
+package main
+
+import "github.com/ljammula/software-design-patterns/sim"
+
+// TODO: replace this ping and pong with the pattern's own mechanism. Keep the structure: the example declares the
+// interfaces it needs, and Run wires nodes to them, so tests can pass fakes and never start a world.
+
+// Net is the network the example needs.
+type Net interface {
+	Send(from, to string, msg any)
+	AddNode(name string, h sim.Handler)
+}
+
+// Clock is the timer source the example needs.
+type Clock interface {
+	After(node string, ms int64, fn func())
+}
+
+// Marker records a stage boundary for diagrams; each tag must be a flow tag in pattern.json.
+type Marker interface {
+	Mark(node, tag string)
+}
+
+// Config selects the arm: With is false for the run without the pattern, true for the run with it.
+type Config struct{ With bool }
+
+// Outcome is what the run came to. It fills in as the simulation runs.
+type Outcome struct{ Answered bool }
+
+type ping struct{}
+type pong struct{}
+
+type server struct {
+	name string
+	net  Net
+}
+
+func (s *server) Receive(from string, msg any) {
+	if _, ok := msg.(ping); ok {
+		s.net.Send(s.name, from, pong{})
+	}
+}
+
+type client struct {
+	name string
+	net  Net
+	mark Marker
+	out  *Outcome
+}
+
+func (c *client) Receive(_ string, msg any) {
+	if _, ok := msg.(pong); ok {
+		c.out.Answered = true
+		c.mark.Mark(c.name, "finished")
+	}
+}
+
+func (c *client) start() {
+	c.mark.Mark(c.name, "start")
+	c.net.Send(c.name, "server", ping{})
+}
+
+// Run registers the nodes and schedules the first step at time 0. The result fills in while the caller runs the clock.
+func Run(net Net, clock Clock, mark Marker, cfg Config) *Outcome {
+	out := &Outcome{}
+	net.AddNode("server", &server{name: "server", net: net})
+	c := &client{name: "client", net: net, mark: mark, out: out}
+	net.AddNode("client", c)
+	if cfg.With {
+		clock.After("client", 0, c.start)
+	}
+	return out
+}

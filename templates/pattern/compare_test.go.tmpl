@@ -1,0 +1,26 @@
+package main
+
+import (
+	"testing"
+
+	"github.com/ljammula/software-design-patterns/sim/compare"
+)
+
+func TestComparisonIsAValidSpec(t *testing.T) {
+	if err := compare.Validate(pattern{}.Comparison()); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestCorrectNeedsAnAnswer(t *testing.T) {
+	if Correct(Outcome{}) || !Correct(Outcome{Answered: true}) {
+		t.Fatal("Correct does not follow Answered")
+	}
+}
+
+func TestCasesAreStable(t *testing.T) {
+	cs := pattern{}.Comparison().Cases
+	if len(cs) != caseCount || cs[0].Seed != firstSeed {
+		t.Fatalf("cases: %d, first %+v", len(cs), cs[0])
+	}
+}

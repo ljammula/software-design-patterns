@@ -1,0 +1,274 @@
+{
+ "id": "consistent_hashing",
+ "title": "Consistent hashing",
+ "aliases": [
+  "hash ring",
+  "ring partitioning",
+  "virtual nodes"
+ ],
+ "canonical": "Consistent hashing",
+ "summary": "On a hash ring, every server and every key gets a spot on one circle of numbers. A key belongs to the first server point found going clockwise. When a server joins or leaves, only the keys on the stretches next to its points change owner, about one key in N plus 1, not nearly every key.",
+ "problem": "A tile cache spreads map tiles over four servers by taking each tile's hash modulo the server count. A fifth server joins, the divisor becomes five, and most tiles now hash to a different server. Each one is fetched and stored again, so the cache restarts almost cold, though only a fifth of the tiles needed a new home.",
+ "use_when": "Data is spread over servers that join and leave, and moving most of it on every change would cost too much. Keys can be hashed to evenly spread numbers, and a bigger server can take a larger share by owning more points.",
+ "not_for": "Ordered range scans, because hashing scatters neighbouring keys. Also loads where a few keys are far hotter than the rest: a ring balances how many keys each server holds, not how many requests, so one hot key still overloads its server.",
+ "cost": "Routing needs a sorted ring and a search, and every client that routes must hold the same ring. With one point per server the shares are very uneven, so each server needs tens to hundreds of points. Balance is statistical, never exact.",
+ "breaks_when": "The ring has too few points per server, so one server owns a long stretch and holds several times its share. Or clients hold different copies of the ring during a change and send the same key to different servers.",
+ "flow": [
+  {
+   "tag": "place",
+   "label": "Every key is hashed and placed on the first server point clockwise"
+  },
+  {
+   "tag": "add_node",
+   "label": "A new server adds its points to the ring"
+  },
+  {
+   "tag": "moved",
+   "label": "Only keys on the new server's stretches change owner"
+  }
+ ],
+ "lanes": [
+  {
+   "name": "client",
+   "kind": "client"
+  },
+  {
+   "name": "cache-1",
+   "kind": "node"
+  },
+  {
+   "name": "cache-2",
+   "kind": "node"
+  },
+  {
+   "name": "cache-3",
+   "kind": "node"
+  },
+  {
+   "name": "cache-4",
+   "kind": "node"
+  },
+  {
+   "name": "cache-5",
+   "kind": "node"
+  }
+ ],
+ "confused_with": [
+  {
+   "id": "hash_vs_range_sharding",
+   "difference": "Range sharding keeps neighbouring keys together, so scans are cheap, but busy ranges must be split by hand. Hashing spreads keys evenly and gives up their order."
+  },
+  {
+   "id": "request_routing",
+   "difference": "Routing is how a client finds the server that owns a key. The ring is one rule for deciding ownership; the routing layer still has to carry the ring to every client."
+  }
+ ],
+ "requires": [],
+ "path": "replication_and_sharding",
+ "level": 2,
+ "plain": "A hash turns a key into a number. Put each server on a circle at spots set by hashes, and put each key on the same circle. A key belongs to the first server it meets going round. A new server takes keys only from its neighbours.",
+ "everyday": "A town gives each delivery van a few spots on a ring road. A parcel goes to the next van clockwise from its address. A new van takes over only the parcels that sat just before its spots.",
+ "terms": [
+  "hash",
+  "hash ring",
+  "virtual node"
+ ],
+ "deep_dive": [
+  {
+   "point": "Points per server set the balance",
+   "why": "With one point, a server's share is the gap behind it, and gaps vary widely: the sweep shows the busiest server holding several times its share. The original analysis gives each cache more than one point; Dynamo calls them virtual nodes. Tens to hundreds of points keep shares close to even."
+  },
+  {
+   "point": "Weights and failures are handled with points",
+   "why": "A server twice as large can own twice the points. When a server fails, its points vanish and its stretches pass to the next points clockwise. With few points one neighbour inherits everything; with many, the load spreads over many servers."
+  },
+  {
+   "point": "A ring balances keys, not traffic",
+   "why": "A single hot key lands on one server whatever the ring looks like. Spreading it needs another step, such as splitting the key's name across several keys or keeping extra copies of it."
+  },
+  {
+   "point": "Replication walks the ring",
+   "why": "Dynamo stores each key on the next several servers clockwise, skipping points that belong to a server already chosen, so that the copies sit on distinct machines. The same structure gives the owner and the backups."
+  }
+ ],
+ "origin": {
+  "title": "Consistent Hashing and Random Trees: Distributed Caching Protocols for Relieving Hot Spots on the World Wide Web",
+  "authors": "David Karger, Eric Lehman, Tom Leighton, Rina Panigrahy, Matthew Levine, Daniel Lewin",
+  "year": 1997,
+  "url": "https://doi.org/10.1145/258533.258660"
+ },
+ "references": [
+  {
+   "title": "Consistent Hashing and Random Trees, Karger et al., STOC 1997",
+   "url": "https://doi.org/10.1145/258533.258660",
+   "kind": "paper"
+  },
+  {
+   "title": "Dynamo: Amazon's Highly Available Key-value Store, DeCandia et al., SOSP 2007",
+   "url": "https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf",
+   "kind": "paper"
+  },
+  {
+   "title": "Designing Data-Intensive Applications, 1st ed., ch. 6: Partitioning",
+   "url": "https://martin.kleppmann.com/",
+   "kind": "book"
+  }
+ ],
+ "chapters": {
+  "1": [
+   6
+  ]
+ },
+ "chapter_checked": [
+  {
+   "by": "main session (owner-delegated 2026-12-03), against the 1st-edition contents pages",
+   "date": "2026-12-04",
+   "edition": "1",
+   "hash": "57b027620d4c2f17f9eb4818cbf8d4aac1eb478f364214f5e34e9e9c29d6f84d"
+  }
+ ],
+ "checks": [
+  {
+   "question": "A four-server cache uses hash mod N. A fifth server joins. About how many keys change server?",
+   "options": [
+    {
+     "text": "About one in five",
+     "correct": false,
+     "why": "A fifth is what the new server should hold, but mod N does not move only that: a key stays only when its remainders by 4 and by 5 agree."
+    },
+    {
+     "text": "Most of them, about four in five",
+     "correct": true,
+     "why": "A key stays put only when its hash leaves the same remainder when divided by 4 and by 5, which happens about one time in five."
+    },
+    {
+     "text": "None, because each key keeps its server",
+     "correct": false,
+     "why": "The server is chosen by the remainder, and the remainder changes when the divisor does."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "On a hash ring a new server joins. Which keys can change owner?",
+   "options": [
+    {
+     "text": "Only keys that now belong to the new server",
+     "correct": true,
+     "why": "The new points sit between old points, so a key moves only when one of them is now the first point it meets."
+    },
+    {
+     "text": "Any key, since the ring is rebuilt",
+     "correct": false,
+     "why": "The old points keep their places, so a key whose first point is old and unchanged stays where it was."
+    },
+    {
+     "text": "Only keys on the busiest server",
+     "correct": false,
+     "why": "Which keys move depends on where the new points fall, not on how loaded a server is."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "Why give each server many points on the ring?",
+   "options": [
+    {
+     "text": "Each server's share of the keys evens out",
+     "correct": true,
+     "why": "Many small stretches add up to a share close to the average, while one stretch can be far too long or short."
+    },
+    {
+     "text": "Lookups get faster",
+     "correct": false,
+     "why": "More points make the ring larger, so the search is slightly longer."
+    },
+    {
+     "text": "Every key is stored on more servers",
+     "correct": false,
+     "why": "Copies are a separate choice; extra points only change who owns a key."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "A ring has one point per server and 64 servers. What can go wrong?",
+   "options": [
+    {
+     "text": "One server owns a long stretch and holds several times its share",
+     "correct": true,
+     "why": "With one random point each, the gaps between points vary a lot, and a server owns the gap behind its point."
+    },
+    {
+     "text": "Some keys map to no server",
+     "correct": false,
+     "why": "Past the last point the search wraps to the first, so every key has an owner."
+    },
+    {
+     "text": "A new server moves every key",
+     "correct": false,
+     "why": "Only the keys on the new point's stretch move, even with one point."
+    }
+   ],
+   "level": 3
+  }
+ ],
+ "pitch": {
+  "prompt": "In 60 seconds, explain to a colleague why adding a server under hash mod N moves most keys, and how a hash ring avoids that.",
+  "rubric": [
+   "Says that mod N picks a server from a remainder, which changes for most keys when the divisor changes",
+   "Describes the ring: servers and keys hashed to one circle, a key owned by the first server point clockwise",
+   "States that a joining server takes keys only from the stretches next to its points",
+   "Names the cost: several points per server are needed for an even spread, and every client needs the same ring"
+  ]
+ },
+ "predict": {
+  "question": "A fifth server joins four. Under hash mod N, how many of 10000 tiles move?",
+  "options": [
+   {
+    "text": "About 2000, one fifth: the new server's share",
+    "correct": false,
+    "why": "A fifth is what the new server should hold, but mod N reassigns by remainder, so far more tiles move."
+   },
+   {
+    "text": "About 8000, four fifths",
+    "correct": true,
+    "why": "A tile stays put only when its remainders by 4 and by 5 agree, which happens about one time in five."
+   },
+   {
+    "text": "None: tiles keep their server until it fails",
+    "correct": false,
+    "why": "The server comes from the remainder, which changes with the divisor."
+   }
+  ],
+  "why_prompt": "The ring moved 1955 tiles, close to a fifth. Why only those?",
+  "why_answer": "The new server's points sit between existing points. A tile changes owner only when one of those points is now the first it meets, so the tiles that move are the ones the new server now owns. Nothing moves between old servers."
+ },
+ "compare_why": {
+  "prompt": "With one point per server the ring broke its move bound in a few cases. Why do more points repair that?",
+  "answer": "With one point, the new server's share is the one gap its point lands in, which can be much longer than average. With many points its share is the sum of many small gaps, so it stays near one key in N plus 1."
+ },
+ "headline_metric": "keys_moved",
+ "example": {
+  "file": "example.go",
+  "run": "go run ./patterns/consistent_hashing",
+  "expect": "A map-tile cache has 4 servers, cache-1 to cache-4, holding 10000 tiles.\nA fifth server, cache-5, joins. Each tile is found by hashing its name.\nWe count the tiles whose server changes,\nand how evenly the five servers share the tiles.\n\nwithout a ring (hash mod N)\n  tiles that changed server: 8026 of 10000\n  busiest server holds 1018 per thousand of an even share\n\nwith a hash ring (16 points per server)\n  tiles that changed server: 1955 of 10000\n  busiest server holds 1403 per thousand of an even share\n\nOn the ring, the new server takes tiles\nonly from the stretches of the circle it sits on.\nWith mod N, the remainder of most tiles changes\nwhen the divisor goes from 4 to 5.\nA fifth of the tiles is the fair share for the new server.\nThe ring is less even here: more points per server would narrow it.\n",
+  "glosses": {
+   "without a ring (hash mod N)": "Each tile goes to the server whose number equals the tile's hash divided by the server count, remainder only.",
+   "with a hash ring (16 points per server)": "Servers and tiles share one circle. Each server has 16 spots on it, and a tile goes to the first spot clockwise.",
+   "tiles that changed server: 8026 of 10000": "Most tiles got a new owner: the divisor changed from 4 to 5, so most remainders changed.",
+   "tiles that changed server: 1955 of 10000": "About a fifth of the tiles moved, all to the new server. Old servers kept every tile they still owned.",
+   "busiest server holds 1018 per thousand of an even share": "The fullest server holds 1.8 percent more than an exactly even split would give it.",
+   "busiest server holds 1403 per thousand of an even share": "The fullest server holds 40 percent more than an even split. The ring is less even here; more points per server would narrow it."
+  }
+ },
+ "reviewed": {
+  "by": "main session (owner-delegated): read prose, quiz, deep dive, code and comparison",
+  "date": "2026-12-04"
+ },
+ "overlap_checked": {
+  "date": "2026-12-04",
+  "hash": "ce134cad8c284691e60ee44bd5b47cfe27045e08f23b5dd1f459f49dc9fe4781",
+  "source": "owner-provided 1st-edition PDF, text extracted outside the repo, scanned by the main session 2026-12-04"
+ }
+}

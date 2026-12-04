@@ -1,0 +1,279 @@
+{
+ "id": "monotonic_reads",
+ "title": "Monotonic reads",
+ "aliases": [
+  "monotonic read consistency",
+  "no backwards reads",
+  "session guarantee"
+ ],
+ "canonical": "Monotonic reads",
+ "summary": "Keep one client's reads from going backwards in time. The client remembers the highest version it has shown. When a replica answers with a lower version, the client drops that answer and asks another copy, ending at the leader, which holds the latest.",
+ "problem": "A weather station posts a new snow total to the leader, which copies it to the replicas with some delay. A skier refreshes a page three times and a balancer sends each refresh to a different replica. One copy has the new total and the next does not, so the total drops and then rises again.",
+ "use_when": "A client reads the same data repeatedly from replicas that lag by different amounts, and a value that moves backwards would confuse people or break logic, such as a total, a status or a counter. Every answer can carry a version.",
+ "not_for": "Making a value current. A reader may see old data for a long time, provided it never sees older data than before. The promise does not cover a client's own writes, does not order reads across two clients, and is lost when the session's memory is lost.",
+ "cost": "The reader keeps the highest version it has shown, and every answer carries a version. A skipped answer costs a wasted round trip and another request, so reads slow down while copies lag. If every copy is behind, the read has nothing it may show.",
+ "breaks_when": "The reader loses its memory, for example on a new session or after a restart, so the next refresh can go back. If every copy the reader can reach is behind the version it has shown, the read must wait or fail.",
+ "flow": [
+  {
+   "tag": "write",
+   "label": "The station posts a new total to the leader"
+  },
+  {
+   "tag": "read",
+   "label": "A refresh goes to whichever copy the balancer picks"
+  },
+  {
+   "tag": "read_skipped",
+   "label": "The copy's version is below the highest one shown, so its answer is dropped and another copy is asked"
+  },
+  {
+   "tag": "read_resolved",
+   "label": "An answer at least as high as the highest shown is displayed and raises the bar"
+  }
+ ],
+ "lanes": [
+  {
+   "name": "station",
+   "kind": "client"
+  },
+  {
+   "name": "skier",
+   "kind": "client"
+  },
+  {
+   "name": "leader",
+   "kind": "node"
+  },
+  {
+   "name": "r2",
+   "kind": "node"
+  },
+  {
+   "name": "r3",
+   "kind": "node"
+  }
+ ],
+ "confused_with": [
+  {
+   "id": "read_your_writes",
+   "difference": "Read-your-writes compares each answer with the version of the client's own last write. Monotonic reads compares it with the highest version the client has already shown, and needs no write."
+  },
+  {
+   "id": "quorum_reads_writes",
+   "difference": "Quorum overlap guarantees that a read set meets the acknowledged writes. A client that reads one replica at a time can still go backwards, which monotonic reads prevents."
+  }
+ ],
+ "requires": [
+  "read_your_writes"
+ ],
+ "path": "replication_and_sharding",
+ "level": 2,
+ "plain": "You refresh a screen twice. The first refresh shows the new value. The second reaches a replica that is behind and shows the old one. Time seems to run backwards. Keep the highest version you have shown, and skip any answer lower than it.",
+ "everyday": "You read the snow depth on the lobby screen, then walk to the screen by the lifts. It shows yesterday's number. You would not trust it. You look for a screen at least as new as the first.",
+ "terms": [
+  "replica",
+  "version"
+ ],
+ "deep_dive": [
+  {
+   "point": "Sticking to one replica is the cheapest form",
+   "why": "A replica applies changes in order, so a client that always reads from the same one only ever sees versions rise. The promise breaks when that replica fails and the client moves to another that is further behind. Carrying a version survives the move."
+  },
+  {
+   "point": "No backwards is not the same as fresh",
+   "why": "The promise forbids going back and nothing more. A client pinned to a very slow replica can show a day-old value for hours and still keep it. Pair it with a bound on lag, or with read-your-writes, when people must see recent changes."
+  },
+  {
+   "point": "The token must compare across replicas",
+   "why": "A counter that each replica keeps for itself cannot be compared between replicas. Numbers assigned by the leader, or a vector of per-writer counters, give an order that holds on every copy. A replica-local counter would reject good answers or accept bad ones."
+  },
+  {
+   "point": "The original form tracks sets of writes",
+   "why": "Terry and colleagues kept, per session, the set of writes whose effects had been read, and asked a server to show it held them all. A single number is a compact form of that set, valid when the leader puts all writes in one order."
+  }
+ ],
+ "origin": {
+  "title": "Session Guarantees for Weakly Consistent Replicated Data",
+  "authors": "Douglas B. Terry et al.",
+  "year": 1994,
+  "url": "https://doi.org/10.1109/PDIS.1994.331722"
+ },
+ "references": [
+  {
+   "title": "Session Guarantees for Weakly Consistent Replicated Data, Douglas B. Terry et al., PDIS 1994",
+   "url": "https://doi.org/10.1109/PDIS.1994.331722",
+   "kind": "paper"
+  },
+  {
+   "title": "Managing Update Conflicts in Bayou, a Weakly Connected Replicated Storage System, Douglas B. Terry et al., SOSP 1995",
+   "url": "https://doi.org/10.1145/224056.224070",
+   "kind": "paper"
+  },
+  {
+   "title": "Designing Data-Intensive Applications, 1st ed., ch. 5: Replication",
+   "url": "https://martin.kleppmann.com/",
+   "kind": "book"
+  }
+ ],
+ "chapters": {
+  "1": [
+   5
+  ]
+ },
+ "chapter_checked": [
+  {
+   "by": "main session (owner-delegated 2026-12-03), against the 1st-edition contents pages",
+   "date": "2026-12-04",
+   "edition": "1",
+   "hash": "f2bc03c3eead9a168950974c7e44d832c24bd3764dccebdd112af6c40aa185be"
+  }
+ ],
+ "checks": [
+  {
+   "question": "A reader has shown version 6. The next copy it asks answers with version 5. What does the reader do?",
+   "options": [
+    {
+     "text": "Drops the answer and asks another copy",
+     "correct": true,
+     "why": "Version 5 is below the highest version shown, so showing it would take the reader backwards."
+    },
+    {
+     "text": "Shows version 5, because the copy answered",
+     "correct": false,
+     "why": "That is the failure the pattern prevents: the value would drop from version 6 to 5."
+    },
+    {
+     "text": "Shows version 5 and corrects it later",
+     "correct": false,
+     "why": "A value already shown cannot be taken back, so the reader must not show the lower one."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "A client always reads from one replica, which applies changes in order. Can the versions it sees go down?",
+   "options": [
+    {
+     "text": "No, while it keeps using that replica",
+     "correct": true,
+     "why": "One replica only moves forward, so each read is at least as new as the one before."
+    },
+    {
+     "text": "Yes, because other replicas are newer",
+     "correct": false,
+     "why": "Other replicas do not affect what this one holds, and the client does not read them."
+    },
+    {
+     "text": "Yes, because versions are random",
+     "correct": false,
+     "why": "Versions only rise at a replica, so repeated reads there cannot fall."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "A reader keeps the promise and still shows data three hours old. Is that a violation?",
+   "options": [
+    {
+     "text": "No, the promise is about order, not freshness",
+     "correct": true,
+     "why": "Old data is allowed as long as later reads are never older than earlier ones."
+    },
+    {
+     "text": "Yes, any old data breaks it",
+     "correct": false,
+     "why": "The promise names no age limit. Another guarantee bounds staleness."
+    },
+    {
+     "text": "Yes, unless the leader is down",
+     "correct": false,
+     "why": "The leader's state does not change what the promise requires."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "Every copy a reader can reach answers below the version it has shown. What should the refresh do?",
+   "options": [
+    {
+     "text": "Wait or fail rather than show a lower version",
+     "correct": true,
+     "why": "Showing any answer would break the promise, so the refresh has nothing it may display."
+    },
+    {
+     "text": "Show the lowest answer, which is the safest",
+     "correct": false,
+     "why": "The lowest answer is the oldest, and the reader would go back the furthest."
+    },
+    {
+     "text": "Reset its memory and show the first answer",
+     "correct": false,
+     "why": "A reset throws the promise away at exactly the moment it is needed."
+    }
+   ],
+   "level": 3
+  }
+ ],
+ "pitch": {
+  "prompt": "In 60 seconds, explain to a colleague why refreshing a page can show a value going backwards, and how remembering a version stops it.",
+  "rubric": [
+   "Tells the snow-total story: refreshes reach copies that lag by different amounts",
+   "Says the client keeps the highest version it has shown and drops any lower answer",
+   "Says it then asks another copy, and the leader always holds the latest",
+   "Notes it prevents going back, not old data, and costs extra requests"
+  ]
+ },
+ "predict": {
+  "question": "Without a memory, what does the skier's second refresh show?",
+  "options": [
+   {
+    "text": "31 cm, the same as the first refresh",
+    "correct": false,
+    "why": "r2 receives the new total about 200 ms after it is posted, and the second refresh arrives at 80 ms."
+   },
+   {
+    "text": "24 cm, lower than the first refresh",
+    "correct": true,
+    "why": "The first refresh reached the leader and showed 31 cm. r2 still holds 24 cm, and nothing tells the skier it is behind."
+   },
+   {
+    "text": "An error, because the totals differ",
+    "correct": false,
+    "why": "Each copy answers with what it holds, and the page has no way to notice that copies differ."
+   }
+  ],
+  "why_prompt": "With a memory, the second refresh showed 31 cm. What did the skier do with r2's answer?",
+  "why_answer": "The skier had shown version 2 already, and r2 answered with version 1. Version 1 is lower, so the skier dropped it and asked the leader, which answered with version 2."
+ },
+ "example": {
+  "file": "example.go",
+  "run": "go run ./patterns/monotonic_reads",
+  "expect": "A ski hill's snow total is on three copies: the leader, r2 and r3.\nA weather station posts a new total, 31 cm (version 2), replacing 24 cm (version 1).\nThe leader copies each total to r2 about 200 ms later.\nA skier refreshes the page at 40, 80 and 120 ms.\nThe balancer sends the refreshes to the leader, r2 and r3 in turn.\n\nwithout remembering the highest version\n  first refresh showed 31 cm (version 2) from leader\n  second refresh showed 24 cm (version 1) from r2\n  third refresh showed 31 cm (version 2) from r3\n  versions shown never went down: false\n  messages sent: 9\n\nwith the highest version remembered\n  first refresh showed 31 cm (version 2) from leader\n  r2 answered below the version already shown, so it was skipped\n  second refresh showed 31 cm (version 2) from leader\n  third refresh showed 31 cm (version 2) from r3\n  versions shown never went down: true\n  messages sent: 11\n\nEvery refresh happened after the station posted the total.\nWithout a memory, each refresh depends only on the copy that answers it.\nWith one, the skier shows a version only if it is not lower than one already shown.\n",
+  "glosses": {
+   "without remembering the highest version": "The skier shows each answer as it comes, whatever version it carries.",
+   "with the highest version remembered": "The skier keeps the highest version shown and refuses any answer below it.",
+   "first refresh showed 31 cm (version 2) from leader": "The leader already held the new total, so the first refresh showed it.",
+   "second refresh showed 24 cm (version 1) from r2": "r2 had not received the new total, so the total on the page went down.",
+   "third refresh showed 31 cm (version 2) from r3": "r3 held the new total, so the page went up again.",
+   "versions shown never went down: false": "Version 2 was followed by version 1, so the readings went backwards.",
+   "r2 answered below the version already shown, so it was skipped": "r2's version 1 is lower than the version 2 already shown, so the skier threw the answer away.",
+   "second refresh showed 31 cm (version 2) from leader": "After skipping r2 the skier asked the leader, which holds the latest total.",
+   "versions shown never went down: true": "Every refresh showed a version at least as high as the one before.",
+   "messages sent: 9": "One post, one copy to each follower and three refreshes with their answers.",
+   "messages sent: 11": "Two more messages: the extra request to the leader and its answer."
+  }
+ },
+ "compare_why": {
+  "prompt": "The remembering arm sent extra messages in some cases and none in others. Which cases cost it nothing?",
+  "answer": "Cases where no refresh reached a copy that was behind the version already shown. Each first answer was accepted at once. A skipped answer, and the request that follows it, is the only extra cost."
+ },
+ "reviewed": {
+  "by": "main session (owner-delegated): read prose, sources (DOIs checked on Crossref), comparison",
+  "date": "2026-12-04"
+ },
+ "overlap_checked": {
+  "date": "2026-12-04",
+  "hash": "7a6b79bd8fdae64cd1c9d90a1f35579a386ada71597448ea46fe2f908cdc768d",
+  "source": "owner-provided 1st-edition PDF, text extracted outside the repo, scanned by the main session 2026-12-04"
+ }
+}

@@ -1,0 +1,271 @@
+{
+ "id": "idempotent_retries",
+ "title": "Idempotent retries",
+ "aliases": [
+  "idempotent operations",
+  "safe to retry",
+  "absolute updates"
+ ],
+ "canonical": "Idempotent retries",
+ "summary": "Make a request safe to send twice. Have it say the state to end in (set the watering time to 25 minutes), not the change to make (add 5), or have it carry a key the receiver remembers. A retry after a lost answer then leaves the same result as a single send.",
+ "problem": "A phone app tells three greenhouse controllers to add 5 minutes to their watering times and sends a request again when no answer comes. A controller whose answer was lost has already made the change, so the resend adds a second 5 minutes. The app cannot tell a lost request from a lost answer, so it cannot know which resends are safe.",
+ "use_when": "A client must retry after timeouts, and the operation can be phrased as a target state: set a value, mark a record done, put an object under a name. The server then keeps no memory of past requests, and a duplicate or a late copy does no harm.",
+ "not_for": "Operations that are relative by nature, such as adding to a counter or appending to a list, unless the request also carries a key the server remembers. A late copy of an old set can also undo a newer one, so writers that overlap need a version check.",
+ "cost": "The client must know the target state, so it needs the current value or a plan, not just the change it wants. A set can overwrite a newer value that someone else wrote in the meantime. A dedup key costs storage on the server.",
+ "breaks_when": "A delayed copy of an old set arrives after a newer one and the old value wins. It also breaks when the effect cannot be stated as a state to reach, such as sending an email, so a repeat is a second email.",
+ "flow": [
+  {
+   "tag": "request",
+   "label": "The phone sends its request to a zone"
+  },
+  {
+   "tag": "retry",
+   "label": "No answer comes in 60 ms, so the phone sends the same request again"
+  },
+  {
+   "tag": "applied",
+   "label": "A zone makes the change the request asks for"
+  },
+  {
+   "tag": "answered",
+   "label": "An answer reaches the phone, which stops resending"
+  }
+ ],
+ "lanes": [
+  {
+   "name": "phone",
+   "kind": "client"
+  },
+  {
+   "name": "zone-1",
+   "kind": "node"
+  },
+  {
+   "name": "zone-2",
+   "kind": "node"
+  },
+  {
+   "name": "zone-3",
+   "kind": "node"
+  }
+ ],
+ "confused_with": [
+  {
+   "id": "end_to_end_idempotency",
+   "difference": "That pattern keeps a request id in the same atomic write as the effect so the server can spot a repeat. Idempotent requests need no memory: the request itself is safe to repeat."
+  },
+  {
+   "id": "lost_update_guard",
+   "difference": "A guard refuses a write made from a stale read. An absolute set never reads first, so it does not stop two writers from overwriting each other."
+  }
+ ],
+ "requires": [],
+ "path": "transactions_and_consensus",
+ "level": 1,
+ "plain": "A request that timed out may already have been done. Sending it again is safe only if doing it twice gives the same result as once. So say where to end up, set it to 25, not how far to move, add 5.",
+ "everyday": "Tell a friend to pour water until the jug is full, not to pour two cups. If you say it twice, the jug is still full. Say two cups twice and it overflows.",
+ "terms": [
+  "acknowledge",
+  "idempotent",
+  "retry"
+ ],
+ "deep_dive": [
+  {
+   "point": "At least once plus idempotent behaves like exactly once",
+   "why": "Birrell and Nelson's remote calls retransmit until an answer arrives, so a callee may see one call more than once. Their call identifiers let a callee spot a repeat. Phrasing the operation as a target state makes the repeat harmless without any record."
+  },
+  {
+   "point": "A late copy of an old set can undo a newer one",
+   "why": "If set 25 is delayed past a later set 35, the zone ends at 25. Absolute requests are safe against their own repeats, not against reordering with other requests. A version number or a compare-and-set closes that gap."
+  },
+  {
+   "point": "A dedup key is the general fallback",
+   "why": "When the effect cannot be stated as a state, the request carries a key and the server stores the key with the effect, so a repeat finds the stored answer. The record must be written in the same step as the effect, and it needs a rule for when to forget keys."
+  },
+  {
+   "point": "The retry limit still leaves an unknown outcome",
+   "why": "After the last send the phone has heard nothing. With an add request it cannot know whether to correct the value. With a set request it can check later or simply send once more, since another repeat is safe."
+  }
+ ],
+ "origin": {
+  "title": "Implementing Remote Procedure Calls",
+  "authors": "Andrew D. Birrell and Bruce Jay Nelson",
+  "year": 1984,
+  "url": "https://doi.org/10.1145/2080.357392"
+ },
+ "references": [
+  {
+   "title": "Implementing Remote Procedure Calls, Birrell and Nelson, ACM Transactions on Computer Systems 1984",
+   "url": "https://doi.org/10.1145/2080.357392",
+   "kind": "paper"
+  },
+  {
+   "title": "Designing Data-Intensive Applications, 1st ed., ch. 8: The Trouble with Distributed Systems",
+   "url": "https://martin.kleppmann.com/",
+   "kind": "book"
+  }
+ ],
+ "chapters": {
+  "1": [
+   8
+  ]
+ },
+ "chapter_checked": [
+  {
+   "by": "main session (owner-delegated 2026-12-03), against the 1st-edition contents pages",
+   "date": "2026-12-04",
+   "edition": "1",
+   "hash": "39b7e1ede3b86dd298fc65fafd8cbc33fe4899b8e7337bf504504f929a5fd81f"
+  }
+ ],
+ "checks": [
+  {
+   "question": "A request to add 5 minutes timed out. The app sends it again. What can go wrong?",
+   "options": [
+    {
+     "text": "The zone may add 5 minutes twice",
+     "correct": true,
+     "why": "If only the answer was lost, the zone already made the change, and the resend makes it a second time."
+    },
+    {
+     "text": "Nothing, a resend is always safe",
+     "correct": false,
+     "why": "Adding is not safe to repeat. Only requests that give the same result when repeated are."
+    },
+    {
+     "text": "The zone refuses the second request",
+     "correct": false,
+     "why": "Nothing tells the zone it has seen this request, so it makes the change again."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "Which request is safe to send twice?",
+   "options": [
+    {
+     "text": "Add 5 minutes to the watering time",
+     "correct": false,
+     "why": "Each copy moves the value another 5 minutes."
+    },
+    {
+     "text": "Set the watering time to 25 minutes",
+     "correct": true,
+     "why": "After the first copy the value is 25, and every later copy leaves it at 25."
+    },
+    {
+     "text": "Double the watering time",
+     "correct": false,
+     "why": "Each copy doubles the value again."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "Set 25 is sent, delayed, and a later set 35 is applied first. Then the old copy arrives. What is the value?",
+   "options": [
+    {
+     "text": "35, the latest request wins",
+     "correct": false,
+     "why": "The zone applies requests in arrival order, and the old copy arrives last."
+    },
+    {
+     "text": "25, the old copy overwrote it",
+     "correct": true,
+     "why": "A set is safe against its own repeats, not against being reordered with other requests."
+    },
+    {
+     "text": "60, both are added",
+     "correct": false,
+     "why": "A set replaces the value, it does not add."
+    }
+   ],
+   "level": 3
+  },
+  {
+   "question": "The effect is sending one email. How can the request be made safe to repeat?",
+   "options": [
+    {
+     "text": "Phrase it as a state to reach",
+     "correct": false,
+     "why": "There is no state that means an email has been sent once, so the repeat would send another."
+    },
+    {
+     "text": "Carry a key the sender stores with the effect",
+     "correct": true,
+     "why": "A repeat with the same key finds the stored record and sends nothing."
+    },
+    {
+     "text": "Send it three times to be sure",
+     "correct": false,
+     "why": "More copies make more emails."
+    }
+   ],
+   "level": 2
+  }
+ ],
+ "pitch": {
+  "prompt": "In 60 seconds, explain to a colleague why retrying after a timeout can apply a change twice, and how to word the request so it cannot.",
+  "rubric": [
+   "Says the client cannot tell a lost request from a lost answer, so it resends either",
+   "Shows that adding repeats its effect while setting to a total does not",
+   "Gives the limit: a late copy of an old set can undo a newer one",
+   "Names the fallback: a key the server stores with the effect"
+  ]
+ },
+ "predict": {
+  "question": "Without idempotent requests, how many zones end at their planned time?",
+  "options": [
+   {
+    "text": "All three, since every request was sent",
+    "correct": false,
+    "why": "Sending is not the problem. Resends are made after lost answers, and each one is applied again."
+   },
+   {
+    "text": "Only zone 1, whose answer was not lost",
+    "correct": true,
+    "why": "Zones 2 and 3 made the change, lost their answers and were asked again, so they ended too high."
+   },
+   {
+    "text": "None, because the answers were lost",
+    "correct": false,
+    "why": "Zone 1's answer got through, so the app sent it once and it ended right."
+   }
+  ],
+  "why_prompt": "With requests that set the total, all three zones ended right. Why?",
+  "why_answer": "Each resend said set the time to the planned total. A zone that already had that total set it again and nothing changed, so repeats cost nothing."
+ },
+ "example": {
+  "file": "example.go",
+  "run": "go run ./patterns/idempotent_retries",
+  "glosses": {
+   "without idempotent requests (the request says: add 5 minutes)": "Every request tells the zone how far to move from its current time.",
+   "with idempotent requests (the request says: set the time to the planned total)": "Every request tells the zone which time to end on, however many times it arrives.",
+   "zone-1: 25 minutes after 1 change": "The first answer got through, so the app sent the request once and the zone changed once.",
+   "zone-2: 25 minutes after 3 changes: wrong, wanted 15": "Zone 2 lost two answers, so the app sent the request three times and the zone added 5 minutes each time.",
+   "zone-3: 40 minutes after 2 changes: wrong, wanted 35": "Zone 3 lost one answer, so it added 5 minutes twice.",
+   "zones with the planned time: 1 of 3": "Only the zone that was asked once ended right.",
+   "zone-2: 15 minutes after 3 changes": "The zone made the change three times but each one set the same total, so it ended right.",
+   "zone-3: 35 minutes after 2 changes": "Made twice, set to 35 both times.",
+   "zones with the planned time: 3 of 3": "Every zone ended right, however many times it was asked."
+  },
+  "trace_filter": [
+   "send",
+   "drop"
+  ],
+  "expect": "A gardener's phone app raises the watering time of each of three greenhouse zones by 5 minutes.\nThe zones start at 20, 10 and 30 minutes, so they should end at 25, 15 and 35.\nThe app sends each request again after 60 ms with no answer, up to 4 sends in all.\nZone 2's answers are lost for the first 100 ms and zone 3's for the first 40 ms.\n\nwithout idempotent requests (the request says: add 5 minutes)\n  zone-1: 25 minutes after 1 change\n  zone-2: 25 minutes after 3 changes: wrong, wanted 15\n  zone-3: 40 minutes after 2 changes: wrong, wanted 35\n  zones with the planned time: 1 of 3\n\nwith idempotent requests (the request says: set the time to the planned total)\n  zone-1: 25 minutes after 1 change\n  zone-2: 15 minutes after 3 changes\n  zone-3: 35 minutes after 2 changes\n  zones with the planned time: 3 of 3\n\nThe app cannot tell a lost request from a lost answer, so it sends the same request again.\nA lost answer means the zone already made the change.\nMaking a change twice is harmless only when it says where to end up, not how far to move.\n"
+ },
+ "compare_why": {
+  "prompt": "Both arms completed the same number of answered zones and sent the same messages. What does the add arm lose in exchange for nothing?",
+  "answer": "Nothing is saved by adding: the cost is equal and only the add arm goes wrong. The set arm needs the client to know the target total, which the add arm does not, and that is the real price of the pattern."
+ },
+ "reviewed": {
+  "by": "main session (owner-delegated): read prose, sources (DOIs checked on Crossref), comparison",
+  "date": "2026-12-04"
+ },
+ "overlap_checked": {
+  "date": "2026-12-04",
+  "hash": "7c4e76a2d59e8f26eac4376546ac90d4e2cf79ccc1534345ff81215e19bd2667",
+  "source": "owner-provided 1st-edition PDF, text extracted outside the repo, scanned by the main session 2026-12-04"
+ }
+}

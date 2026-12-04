@@ -1,0 +1,26 @@
+# Terms a newcomer may not know. If one appears in a pattern's plain or everyday text it must be a key of glossary.json.
+acknowledge
+availability
+clock skew
+consensus
+consistency
+eventual consistency
+failover
+follower
+hinted handoff
+idempotent
+isolation
+latency
+leader
+linearizability
+partition
+quorum
+read repair
+replica
+replication
+serializable
+shard
+sloppy quorum
+throughput
+transaction
+version

@@ -1,0 +1,269 @@
+{
+ "id": "fan_out_on_write",
+ "title": "Fan-out on write",
+ "aliases": [
+  "push model",
+  "precomputed inboxes",
+  "write-time fan-out"
+ ],
+ "canonical": "Fan-out on write",
+ "summary": "Fan out each new item: copy it into every subscriber's inbox when it is posted, so that opening an inbox reads one list. This moves work from the many reads to the few writes. It pays when items are read often and few subscribers follow each source.",
+ "problem": "A town alert service builds each resident's inbox when it is opened, by asking every channel the resident subscribes to and merging the answers. Each view costs a lookup per channel, and a busy service opens inboxes far more often than notices are posted, so the same merge is redone again and again.",
+ "use_when": "Inbox views far outnumber new items, each source has a modest number of subscribers, and a view must be quick and cheap. Items are small enough to copy, and an inbox may lag its source by a moment.",
+ "not_for": "Sources with huge subscriber counts, where one item means a flood of copies, or data read rarely, where most copies are never opened. Not for items that change after posting, since every copy must then change too.",
+ "cost": "Each write is multiplied by the subscriber count, so a post to a big channel is a burst of writes. Storage grows with the copies, and a late subscriber or an edited item means repairs. Reads get cheap only if they are frequent enough to pay for it.",
+ "breaks_when": "A channel gains so many subscribers that one post becomes thousands of writes and delays everything behind it. Items read rarely waste their copies. A failure half-way through the copies leaves some inboxes without the item.",
+ "flow": [
+  {
+   "tag": "notice",
+   "label": "A notice is posted to a channel"
+  },
+  {
+   "tag": "stored",
+   "label": "The service stores it in the channel and, with copies, in each subscriber's inbox"
+  },
+  {
+   "tag": "read",
+   "label": "A resident opens their inbox"
+  },
+  {
+   "tag": "answered",
+   "label": "The five newest notices come back"
+  }
+ ],
+ "lanes": [
+  {
+   "name": "publisher",
+   "kind": "client"
+  },
+  {
+   "name": "reader",
+   "kind": "client"
+  },
+  {
+   "name": "service",
+   "kind": "node"
+  },
+  {
+   "name": "store",
+   "kind": "storage"
+  }
+ ],
+ "confused_with": [
+  {
+   "id": "normalised_vs_denormalised",
+   "difference": "That pattern copies a fact into the records that show it, inside one store. Fan-out on write copies each new item into many readers' inboxes as it arrives, so the copy count grows with the audience."
+  },
+  {
+   "id": "system_of_record_and_derived_data",
+   "difference": "Inboxes built by fan-out are derived data, rebuilt from the channels if lost. That pattern says where the truth lives. This one says when the copies are made."
+  }
+ ],
+ "requires": [],
+ "path": "foundations",
+ "level": 2,
+ "plain": "When a notice is posted, copy it into each subscriber's inbox straight away. Opening an inbox then reads one list. The work moves from the many reads to the few posts. It costs most when a channel has very many subscribers.",
+ "everyday": "A newsletter writer posts one copy through each subscriber's door. Readers find the letter waiting. The alternative is one copy at the office, and every reader walks over to fetch it.",
+ "terms": [
+  "fan out",
+  "hybrid"
+ ],
+ "deep_dive": [
+  {
+   "point": "The hybrid point is per channel",
+   "why": "Copying costs one write per subscriber and saves two lookups on each later view. Copy for channels with fewer subscribers than twice the views per notice, and ask the big channels at read time. Feeding Frenzy decides per producer and consumer from the observed rates."
+  },
+  {
+   "point": "Big channels make bursts",
+   "why": "One post to a channel with 200 subscribers is 200 writes, a burst that queues the posts behind it. In the sweep below, the largest burst grows with the subscriber count even where the totals stay lower."
+  },
+  {
+   "point": "Subscriber changes need repairs",
+   "why": "A new subscriber has an empty inbox for the channel's older notices, so the service must backfill it or merge on read for a while. A withdrawn notice must be deleted from every inbox that got it."
+  },
+  {
+   "point": "Inboxes are derived data",
+   "why": "Every inbox can be rebuilt from the channels, so a lost or half-written inbox is repaired by replaying its channels. The channels stay the truth, and the inboxes are a speed-up."
+  }
+ ],
+ "origin": {
+  "title": "Feeding Frenzy: Selectively Materializing Users' Event Feeds",
+  "authors": "Adam Silberstein et al.",
+  "year": 2010,
+  "url": "https://doi.org/10.1145/1807167.1807257"
+ },
+ "references": [
+  {
+   "title": "Feeding Frenzy: Selectively Materializing Users' Event Feeds, Silberstein et al., SIGMOD 2010",
+   "url": "https://doi.org/10.1145/1807167.1807257",
+   "kind": "paper"
+  },
+  {
+   "title": "Designing Data-Intensive Applications, 1st ed., ch. 1: Reliable, Scalable, and Maintainable Applications",
+   "url": "https://martin.kleppmann.com/",
+   "kind": "book"
+  }
+ ],
+ "chapters": {
+  "1": [
+   1
+  ]
+ },
+ "chapter_checked": [
+  {
+   "by": "main session (owner-delegated 2026-12-03), against the 1st-edition contents pages",
+   "date": "2026-12-04",
+   "edition": "1",
+   "hash": "d50e19e921444738bd1c18f00bc765ce576157e6eb081a1c97e57c3dd2229772"
+  }
+ ],
+ "checks": [
+  {
+   "question": "A notice is posted to a channel with 200 subscribers. With fan-out on write, how many inbox copies are written?",
+   "options": [
+    {
+     "text": "200, one per subscriber",
+     "correct": true,
+     "why": "Each subscriber's inbox gets its own copy, so the writes grow with the audience."
+    },
+    {
+     "text": "One, in the channel",
+     "correct": false,
+     "why": "That is the single write when inboxes are built at read time. Fan-out on write adds a copy for each subscriber."
+    },
+    {
+     "text": "None until someone opens an inbox",
+     "correct": false,
+     "why": "Copying at read time is the other approach. Fan-out on write does its work when the notice is posted."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "Each notice is viewed 100 times and each channel has about 60 subscribers. Which approach uses fewer store operations?",
+   "options": [
+    {
+     "text": "Fan-out on write: about 60 copies save about 200 lookups",
+     "correct": true,
+     "why": "Asking 3 channels costs 300 lookups per notice in views; reading one inbox costs 100. The 60 copies are cheaper than the 200 lookups saved."
+    },
+    {
+     "text": "Asking each channel on read: copies cost more",
+     "correct": false,
+     "why": "Copies cost about 60 writes per notice, far below the saving at this read rate."
+    },
+    {
+     "text": "They cost the same",
+     "correct": false,
+     "why": "The two sides differ by about 140 operations per notice here, so they are not equal."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "A resident subscribes to 3 channels and inboxes are built at read time. What does one view cost?",
+   "options": [
+    {
+     "text": "3 lookups, one per channel, plus merging the answers",
+     "correct": true,
+     "why": "The view needs the newest notices of every channel, so it asks each one."
+    },
+    {
+     "text": "1 lookup",
+     "correct": false,
+     "why": "One lookup is what a copied inbox costs, not a view built from channels."
+    },
+    {
+     "text": "One write per notice",
+     "correct": false,
+     "why": "Writes happen when notices are posted, not when an inbox is opened."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "A hybrid copies for some channels and asks on read for others. Which channels does it copy for?",
+   "options": [
+    {
+     "text": "Those with few subscribers, where the copies cost little",
+     "correct": true,
+     "why": "A post to a small channel is a few writes, and every later view gets cheaper."
+    },
+    {
+     "text": "Those with the most subscribers",
+     "correct": false,
+     "why": "A post to a huge channel is a burst of writes. Those channels are better asked on read."
+    },
+    {
+     "text": "Those whose notices are older than a day",
+     "correct": false,
+     "why": "Age does not change the cost of the copies or the saving on views."
+    }
+   ],
+   "level": 3
+  }
+ ],
+ "pitch": {
+  "prompt": "In 60 seconds, explain to a colleague what fan-out on write moves from reads to writes, when it pays, and why a channel with very many subscribers breaks it.",
+  "rubric": [
+   "Says each new item is copied into every subscriber's inbox when it is posted",
+   "Says a view then reads one list instead of asking every channel",
+   "Gives the break-even: copies pay when views per notice are high compared with subscribers",
+   "Names the burst for a channel with many subscribers and the hybrid answer"
+  ]
+ },
+ "predict": {
+  "question": "Which arm reads less per view, and which writes less per notice?",
+  "options": [
+   {
+    "text": "Copies read less per view; asking each channel writes less per notice",
+    "correct": true,
+    "why": "A view reads one inbox instead of three channels. A notice is written once to its channel, not copied to every subscriber."
+   },
+   {
+    "text": "Copies are better on both: the inbox is built once",
+    "correct": false,
+    "why": "Building the inbox once means copying into every subscriber's inbox, which is many writes per notice."
+   },
+   {
+    "text": "Asking each channel is better on both: no copies to store",
+    "correct": false,
+    "why": "Skipping copies saves writes, but each view must then ask every channel it covers, three lookups."
+   }
+  ],
+  "why_prompt": "With copies the total came out lower here, though each notice caused six writes on average. What made it pay?",
+  "why_answer": "Each notice was read three times. Asking channels cost three lookups a view and copying cost one, so each notice saved six lookups and cost about five extra writes. With fewer views the saving would not cover the copies."
+ },
+ "example": {
+  "file": "example.go",
+  "run": "go run ./patterns/fan_out_on_write",
+  "expect": "A town's alert service has 4 channels: water, roads, power and schools.\n6 residents each subscribe to 3 channels, and all of them subscribe to water.\nTwo notices are posted, one to water and one to power.\nAfter each, 3 residents open their inbox, which shows the 5 newest notices.\n\nwithout fan-out on write (an inbox asks each subscribed channel when it is opened)\n  inbox views answered correctly: 6 of 6\n  store lookups per inbox view: 3\n  store writes per notice: 1\n  store operations in all: 20\n\nwith fan-out on write (each notice is copied into every subscriber's inbox)\n  inbox views answered correctly: 6 of 6\n  store lookups per inbox view: 1\n  store writes per notice: 6\n  store operations in all: 18\n\nWithout copies, every inbox view asks each of its 3 channels.\nWith copies, a view reads one list,\nbut a notice to water is written 7 times.\nWhich costs less depends on how often each notice is read.\nHere each notice is read 3 times and copied 5 times on average.\nSo copying wins by a little, and only because the notices are read often.\n",
+  "glosses": {
+   "without fan-out on write (an inbox asks each subscribed channel when it is opened)": "The inbox is built when it is opened, by asking every channel its owner subscribes to.",
+   "with fan-out on write (each notice is copied into every subscriber's inbox)": "Each notice is copied into every subscriber's inbox when it is posted.",
+   "inbox views answered correctly: 6 of 6": "How many inbox views showed exactly the five newest notices of the channels their owner subscribes to.",
+   "store lookups per inbox view: 3": "How many times the store was read to build one inbox view.",
+   "store lookups per inbox view: 1": "How many times the store was read to build one inbox view.",
+   "store writes per notice: 1": "How many times the store was written for one notice, on average: the channel and any inbox copies.",
+   "store writes per notice: 6": "How many times the store was written for one notice, on average: the channel and any inbox copies.",
+   "store operations in all: 20": "Every read and write the store handled in the run.",
+   "store operations in all: 18": "Every read and write the store handled in the run."
+  },
+  "trace_filter": [
+   "send"
+  ]
+ },
+ "compare_why": {
+  "prompt": "In the sweep below, copying wins at 100 views per notice and loses at 1 and 10. What number decides the line?",
+  "answer": "Copying saves 2 lookups per view and costs one write per subscriber. With about 60 subscribers per channel it breaks even at about 30 views per notice, so 10 loses and 100 wins."
+ },
+ "reviewed": {
+  "by": "main session (owner-delegated): read prose, sources (DOIs and links checked), comparison",
+  "date": "2026-12-04"
+ },
+ "overlap_checked": {
+  "date": "2026-12-04",
+  "hash": "06b1b1c0c956e6b4d9485637825100665818a49f0c46d82f4455373e4bcb7c17",
+  "source": "owner-provided 1st-edition PDF, text extracted outside the repo, scanned by the main session 2026-12-04"
+ }
+}

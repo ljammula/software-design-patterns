@@ -1,0 +1,162 @@
+{
+  "kind": "safety",
+  "without": "one number per point, the larger kept on a merge",
+  "with": "one count per point, the larger of each kept on a merge",
+  "distribution": "Every case hands in six batches of 1 to 9 tins, 120 ms apart from 100 ms, each at a random point, and the points pass state round a ring every 50 ms. Each fault case cuts one random point off from the other two for 150 to 500 ms starting at 100 to 500 ms with probability 0.85, and slows one random ring link by 150 to 300 ms with probability 0.5; the 0.85 is 0.7 plus 0.3 x 0.5, because a fault case that draws neither gets the cut, so there is at least one fault per fault case; the ten no-fault cases have neither.",
+  "metrics": [
+    {
+      "name": "messages",
+      "unit": "messages",
+      "better": "lower"
+    },
+    {
+      "name": "bytes_sent",
+      "unit": "bytes",
+      "better": "lower"
+    }
+  ],
+  "arms": {
+    "without": {
+      "all": {
+        "cases": 40,
+        "correct": 12,
+        "errors": 0,
+        "acked": 240,
+        "attempted": 240,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 84,
+            "n": 40,
+            "median": 84,
+            "max": 84
+          },
+          {
+            "name": "bytes_sent",
+            "min": 294,
+            "n": 40,
+            "median": 315,
+            "max": 321
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 2,
+        "errors": 0,
+        "acked": 180,
+        "attempted": 180,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 84,
+            "n": 30,
+            "median": 84,
+            "max": 84
+          },
+          {
+            "name": "bytes_sent",
+            "min": 294,
+            "n": 30,
+            "median": 314,
+            "max": 321
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 60,
+        "attempted": 60,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 84,
+            "n": 10,
+            "median": 84,
+            "max": 84
+          },
+          {
+            "name": "bytes_sent",
+            "min": 300,
+            "n": 10,
+            "median": 315,
+            "max": 321
+          }
+        ]
+      }
+    },
+    "with": {
+      "all": {
+        "cases": 40,
+        "correct": 40,
+        "errors": 0,
+        "acked": 240,
+        "attempted": 240,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 84,
+            "n": 40,
+            "median": 84,
+            "max": 84
+          },
+          {
+            "name": "bytes_sent",
+            "min": 756,
+            "n": 40,
+            "median": 819,
+            "max": 903
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 30,
+        "errors": 0,
+        "acked": 180,
+        "attempted": 180,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 84,
+            "n": 30,
+            "median": 84,
+            "max": 84
+          },
+          {
+            "name": "bytes_sent",
+            "min": 756,
+            "n": 30,
+            "median": 819,
+            "max": 903
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 60,
+        "attempted": 60,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 84,
+            "n": 10,
+            "median": 84,
+            "max": 84
+          },
+          {
+            "name": "bytes_sent",
+            "min": 798,
+            "n": 10,
+            "median": 810,
+            "max": 873
+          }
+        ]
+      }
+    }
+  }
+}

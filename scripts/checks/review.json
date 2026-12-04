@@ -1,0 +1,59 @@
+[
+ {
+  "expectText": {
+   "selector": "#nav-review",
+   "includes": "Review (10 ready)"
+  }
+ },
+ {
+  "click": "#review-start"
+ },
+ {
+  "click": "#review-app input[type=radio]"
+ },
+ {
+  "click": "#review-app button[data-sure=\"1\"]"
+ },
+ {
+  "expectText": {
+   "selector": "#review-app .feedback",
+   "includes": "Next question"
+  }
+ },
+ {
+  "focus": "#review-app .feedback button"
+ },
+ {
+  "key": "Enter"
+ },
+ {
+  "expectFocusWithin": "#review-app .q-text"
+ },
+ {
+  "expectText": {
+   "selector": "#nav-review",
+   "includes": "Review (9 ready)"
+  }
+ },
+ {
+  "reload": true
+ },
+ {
+  "expectText": {
+   "selector": "#nav-review",
+   "includes": "Review (9 ready)"
+  }
+ },
+ {
+  "expectTextMatches": {
+   "selector": "#review-stats",
+   "regex": "^\\d+ cards ready: \\d+ new\\."
+  }
+ },
+ {
+  "expectText": {
+   "selector": "#progress-msg",
+   "includes": ""
+  }
+ }
+]

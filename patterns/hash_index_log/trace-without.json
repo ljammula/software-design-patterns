@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "hash_index_log",
+  "scenario": "without",
+  "seed": 3,
+  "example_sha256": "59626a6bb3cb16b5ef5408cf6a477b8bc915d3b98d905b798b2844a5cc6fe0b6",
+  "stdout": "\nwithout an index (the bare log, read back from its end)\n  page reads for the 200 lookups: 3922\n  page reads made by compaction: 0\n  memory held by the index: 0 bytes\n  pages written to disk, compaction included: 59\n  lookups that returned a wrong or missing record: 0\n",
+  "outcome": "lookups that returned a wrong or missing record: 0",
+  "steps": [
+    {
+      "n": 1,
+      "at": 0,
+      "lane": "store",
+      "name": "mark record_appended"
+    },
+    {
+      "n": 2,
+      "at": 0,
+      "lane": "client",
+      "name": "mark log_scanned"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "record_appended",
+      "first": 1,
+      "last": 1
+    },
+    {
+      "tag": "log_scanned",
+      "first": 2,
+      "last": 2
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+[
+  {"expectText": {"selector": "main", "includes": "Use when"}},
+  {"expectText": {"selector": "main", "includes": "Not for"}},
+  {"expectText": {"selector": "main", "includes": "Recorded by"}},
+  {"expectText": {"selector": ".cmp-table", "includes": "Without"}},
+  {"expectText": {"selector": "a.back", "includes": "Open this pattern in the full site"}},
+  {"expectText": {"selector": "#disclaimer", "includes": "Independent of the authors and O'Reilly"}}
+]

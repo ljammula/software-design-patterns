@@ -1,0 +1,580 @@
+{
+ "patterns": [
+  {
+   "id": "atomic_wal_commit",
+   "title": "Atomic commit with a write-ahead log",
+   "status": "written",
+   "path": "transactions_and_consensus",
+   "level": 2,
+   "origin": {
+    "title": "ARIES: A Transaction Recovery Method Supporting Fine-Granularity Locking and Partial Rollbacks Using Write-Ahead Logging",
+    "authors": "C. Mohan, Don Haderle, Bruce Lindsay, Hamid Pirahesh and Peter Schwarz",
+    "year": 1992
+   }
+  },
+  {
+   "id": "b_tree_wal",
+   "title": "B-tree with a write-ahead log",
+   "status": "written",
+   "path": "storage_and_encoding",
+   "level": 2,
+   "origin": {
+    "title": "ARIES: A Transaction Recovery Method Supporting Fine-Granularity Locking and Partial Rollbacks Using Write-Ahead Logging",
+    "authors": "C. Mohan, Don Haderle, Bruce Lindsay, Hamid Pirahesh, Peter Schwarz",
+    "year": 1992
+   }
+  },
+  {
+   "id": "bloom_filter",
+   "title": "Bloom filter",
+   "status": "written",
+   "path": "storage_and_encoding",
+   "level": 1,
+   "origin": {
+    "title": "Space/Time Trade-offs in Hash Coding with Allowable Errors",
+    "authors": "Burton H. Bloom",
+    "year": 1970
+   }
+  },
+  {
+   "id": "change_data_capture",
+   "title": "Change data capture",
+   "status": "written",
+   "path": "derived_data",
+   "level": 2,
+   "origin": {
+    "title": "All Aboard the Databus!",
+    "authors": "Shirshanka Das et al.",
+    "year": 2012
+   }
+  },
+  {
+   "id": "column_storage",
+   "title": "Column storage",
+   "status": "written",
+   "path": "storage_and_encoding",
+   "level": 2,
+   "origin": {
+    "title": "C-Store: A Column-oriented DBMS",
+    "authors": "Mike Stonebraker et al.",
+    "year": 2005
+   }
+  },
+  {
+   "id": "consistent_hashing",
+   "title": "Consistent hashing",
+   "status": "written",
+   "path": "replication_and_sharding",
+   "level": 2,
+   "origin": {
+    "title": "Consistent Hashing and Random Trees: Distributed Caching Protocols for Relieving Hot Spots on the World Wide Web",
+    "authors": "David Karger, Eric Lehman, Tom Leighton, Rina Panigrahy, Matthew Levine, Daniel Lewin",
+    "year": 1997
+   }
+  },
+  {
+   "id": "crdt_merge",
+   "title": "Mergeable replicated data types",
+   "status": "written",
+   "path": "replication_and_sharding",
+   "level": 3,
+   "origin": {
+    "title": "Conflict-free Replicated Data Types",
+    "authors": "Marc Shapiro et al.",
+    "year": 2011
+   }
+  },
+  {
+   "id": "end_to_end_idempotency",
+   "title": "End-to-end idempotency",
+   "status": "written",
+   "path": "derived_data",
+   "level": 2,
+   "origin": {
+    "title": "End-to-End Arguments in System Design",
+    "authors": "Jerome Saltzer, David Reed, David Clark",
+    "year": 1984
+   }
+  },
+  {
+   "id": "event_sourcing",
+   "title": "Event sourcing",
+   "status": "written",
+   "path": "storage_and_encoding",
+   "level": 2,
+   "origin": {
+    "title": "Event Sourcing",
+    "authors": "Martin Fowler",
+    "year": 2005
+   }
+  },
+  {
+   "id": "event_time_watermarks",
+   "title": "Event time and watermarks",
+   "status": "written",
+   "path": "derived_data",
+   "level": 3,
+   "origin": {
+    "title": "The Dataflow Model",
+    "authors": "Tyler Akidau et al.",
+    "year": 2015
+   }
+  },
+  {
+   "id": "fan_out_on_write",
+   "title": "Fan-out on write",
+   "status": "written",
+   "path": "foundations",
+   "level": 2,
+   "origin": {
+    "title": "Feeding Frenzy: Selectively Materializing Users' Event Feeds",
+    "authors": "Adam Silberstein et al.",
+    "year": 2010
+   }
+  },
+  {
+   "id": "fencing_tokens",
+   "title": "Fencing tokens",
+   "status": "written",
+   "path": "transactions_and_consensus",
+   "level": 3,
+   "origin": {
+    "title": "The Chubby lock service for loosely-coupled distributed systems",
+    "authors": "Mike Burrows",
+    "year": 2006
+   }
+  },
+  {
+   "id": "graph_traversal",
+   "title": "Graph traversal queries",
+   "status": "written",
+   "path": "storage_and_encoding",
+   "level": 2,
+   "origin": {
+    "title": "The Gremlin Graph Traversal Machine and Language",
+    "authors": "Marko A. Rodriguez",
+    "year": 2015
+   }
+  },
+  {
+   "id": "hash_index_log",
+   "title": "Hash index over an append-only log",
+   "status": "written",
+   "path": "storage_and_encoding",
+   "level": 1,
+   "origin": {
+    "title": "Bitcask: A Log-Structured Hash Table for Fast Key/Value Data",
+    "authors": "Justin Sheehy, David Smith",
+    "year": 2010
+   }
+  },
+  {
+   "id": "hash_vs_range_sharding",
+   "title": "Hash versus range sharding",
+   "status": "written",
+   "path": "replication_and_sharding",
+   "level": 1,
+   "origin": {
+    "title": "Bigtable: A Distributed Storage System for Structured Data",
+    "authors": "Fay Chang et al.",
+    "year": 2006
+   }
+  },
+  {
+   "id": "idempotent_retries",
+   "title": "Idempotent retries",
+   "status": "written",
+   "path": "transactions_and_consensus",
+   "level": 1,
+   "origin": {
+    "title": "Implementing Remote Procedure Calls",
+    "authors": "Andrew D. Birrell and Bruce Jay Nelson",
+    "year": 1984
+   }
+  },
+  {
+   "id": "immutable_rerunnable_output",
+   "title": "Immutable, rerunnable batch output",
+   "status": "written",
+   "path": "derived_data",
+   "level": 1,
+   "origin": {
+    "title": "MapReduce: Simplified Data Processing on Large Clusters",
+    "authors": "Jeffrey Dean, Sanjay Ghemawat",
+    "year": 2004
+   }
+  },
+  {
+   "id": "leader_election_consensus",
+   "title": "Leader election by consensus",
+   "status": "written",
+   "path": "transactions_and_consensus",
+   "level": 3,
+   "origin": {
+    "title": "In Search of an Understandable Consensus Algorithm",
+    "authors": "Diego Ongaro, John Ousterhout",
+    "year": 2014
+   }
+  },
+  {
+   "id": "leases",
+   "title": "Leases",
+   "status": "written",
+   "path": "transactions_and_consensus",
+   "level": 2,
+   "origin": {
+    "title": "Leases: An Efficient Fault-Tolerant Mechanism for Distributed File Cache Consistency",
+    "authors": "Cary G. Gray and David R. Cheriton",
+    "year": 1989
+   }
+  },
+  {
+   "id": "linearizable_register",
+   "title": "Linearizable register",
+   "status": "written",
+   "path": "transactions_and_consensus",
+   "level": 3,
+   "origin": {
+    "title": "Sharing Memory Robustly in Message-Passing Systems",
+    "authors": "Hagit Attiya, Amotz Bar-Noy, Danny Dolev",
+    "year": 1995
+   }
+  },
+  {
+   "id": "load_shedding",
+   "title": "Load shedding",
+   "status": "written",
+   "path": "foundations",
+   "level": 1,
+   "origin": {
+    "title": "SEDA: An Architecture for Well-Conditioned, Scalable Internet Services",
+    "authors": "Matt Welsh, David Culler, Eric Brewer",
+    "year": 2001
+   }
+  },
+  {
+   "id": "local_vs_global_index",
+   "title": "Local versus global secondary indexes",
+   "status": "written",
+   "path": "replication_and_sharding",
+   "level": 2,
+   "origin": {
+    "title": "Megastore: Providing Scalable, Highly Available Storage for Interactive Services",
+    "authors": "Jason Baker et al.",
+    "year": 2011
+   }
+  },
+  {
+   "id": "log_broker_offsets",
+   "title": "Log broker with consumer offsets",
+   "status": "written",
+   "path": "derived_data",
+   "level": 1,
+   "origin": {
+    "title": "Kafka: a Distributed Messaging System for Log Processing",
+    "authors": "Jay Kreps, Neha Narkhede, Jun Rao",
+    "year": 2011
+   }
+  },
+  {
+   "id": "logical_clocks",
+   "title": "Logical clocks",
+   "status": "written",
+   "path": "transactions_and_consensus",
+   "level": 2,
+   "origin": {
+    "title": "Time, Clocks, and the Ordering of Events in a Distributed System",
+    "authors": "Leslie Lamport",
+    "year": 1978
+   }
+  },
+  {
+   "id": "lost_update_guard",
+   "title": "Guarding against lost updates",
+   "status": "written",
+   "path": "transactions_and_consensus",
+   "level": 1,
+   "origin": {
+    "title": "On Optimistic Methods for Concurrency Control",
+    "authors": "H. T. Kung and John T. Robinson",
+    "year": 1981
+   }
+  },
+  {
+   "id": "lsm_tree",
+   "title": "Log-structured merge tree",
+   "status": "written",
+   "path": "storage_and_encoding",
+   "level": 2,
+   "origin": {
+    "title": "The Log-Structured Merge-Tree (LSM-Tree)",
+    "authors": "Patrick O'Neil, Edward Cheng, Dieter Gawlick, Elizabeth O'Neil",
+    "year": 1996
+   }
+  },
+  {
+   "id": "materialised_view_maintenance",
+   "title": "Materialised view maintenance",
+   "status": "written",
+   "path": "derived_data",
+   "level": 2,
+   "origin": {
+    "title": "Maintaining Views Incrementally",
+    "authors": "Ashish Gupta, Inderpal Singh Mumick, V. S. Subrahmanian",
+    "year": 1993
+   }
+  },
+  {
+   "id": "monotonic_reads",
+   "title": "Monotonic reads",
+   "status": "written",
+   "path": "replication_and_sharding",
+   "level": 2,
+   "origin": {
+    "title": "Session Guarantees for Weakly Consistent Replicated Data",
+    "authors": "Douglas Terry et al.",
+    "year": 1994
+   }
+  },
+  {
+   "id": "normalised_vs_denormalised",
+   "title": "Normalised versus denormalised data",
+   "status": "written",
+   "path": "storage_and_encoding",
+   "level": 1,
+   "origin": {
+    "title": "A Relational Model of Data for Large Shared Data Banks",
+    "authors": "E. F. Codd",
+    "year": 1970
+   }
+  },
+  {
+   "id": "quorum_reads_writes",
+   "title": "Quorum reads and writes",
+   "status": "written",
+   "path": "replication_and_sharding",
+   "level": 2,
+   "origin": {
+    "title": "Weighted Voting for Replicated Data",
+    "authors": "David K. Gifford",
+    "year": 1979
+   }
+  },
+  {
+   "id": "read_your_writes",
+   "title": "Read-your-writes",
+   "status": "written",
+   "path": "replication_and_sharding",
+   "level": 2,
+   "origin": {
+    "title": "Session Guarantees for Weakly Consistent Replicated Data",
+    "authors": "Douglas Terry et al.",
+    "year": 1994
+   }
+  },
+  {
+   "id": "request_routing",
+   "title": "Request routing to shards",
+   "status": "written",
+   "path": "replication_and_sharding",
+   "level": 2,
+   "origin": {
+    "title": "Slicer: Auto-Sharding for Datacenter Applications",
+    "authors": "Atul Adya et al.",
+    "year": 2016
+   }
+  },
+  {
+   "id": "rolling_upgrade_compatibility",
+   "title": "Compatibility during rolling upgrades",
+   "status": "written",
+   "path": "storage_and_encoding",
+   "level": 3,
+   "origin": {
+    "title": "Online, Asynchronous Schema Change in F1",
+    "authors": "Ian Rae et al.",
+    "year": 2013
+   }
+  },
+  {
+   "id": "schema_evolution",
+   "title": "Schema evolution with compatible encodings",
+   "status": "written",
+   "path": "storage_and_encoding",
+   "level": 2,
+   "origin": {
+    "title": "Thrift: Scalable Cross-Language Services Implementation",
+    "authors": "Mark Slee, Aditya Agarwal, Marc Kwiatkowski",
+    "year": 2007
+   }
+  },
+  {
+   "id": "shuffle_sort_merge_join",
+   "title": "Shuffle and sort-merge join",
+   "status": "written",
+   "path": "derived_data",
+   "level": 2,
+   "origin": {
+    "title": "MapReduce: Simplified Data Processing on Large Clusters",
+    "authors": "Jeffrey Dean, Sanjay Ghemawat",
+    "year": 2004
+   }
+  },
+  {
+   "id": "single_leader_failover",
+   "title": "Single-leader failover",
+   "status": "written",
+   "path": "replication_and_sharding",
+   "level": 1,
+   "origin": {
+    "title": "A Principle for Resilient Sharing of Distributed Resources",
+    "authors": "Peter A. Alsberg, John D. Day",
+    "year": 1976
+   }
+  },
+  {
+   "id": "skewed_join",
+   "title": "Skewed join",
+   "status": "written",
+   "path": "derived_data",
+   "level": 3,
+   "origin": {
+    "title": "Practical Skew Handling in Parallel Joins",
+    "authors": "David DeWitt et al.",
+    "year": 1992
+   }
+  },
+  {
+   "id": "snapshot_isolation",
+   "title": "Snapshot isolation",
+   "status": "written",
+   "path": "transactions_and_consensus",
+   "level": 2,
+   "origin": {
+    "title": "A Critique of ANSI SQL Isolation Levels",
+    "authors": "Hal Berenson, Phil Bernstein, Jim Gray, Jim Melton, Elizabeth O'Neil, Patrick O'Neil",
+    "year": 1995
+   }
+  },
+  {
+   "id": "storage_compute_separation",
+   "title": "Separating storage from compute",
+   "status": "written",
+   "path": "foundations",
+   "level": 2,
+   "origin": {
+    "title": "The Snowflake Elastic Data Warehouse",
+    "authors": "Benoit Dageville et al.",
+    "year": 2016
+   }
+  },
+  {
+   "id": "stream_table_join",
+   "title": "Stream-table join",
+   "status": "written",
+   "path": "derived_data",
+   "level": 2,
+   "origin": {
+    "title": "Streams and Tables: Two Sides of the Same Coin",
+    "authors": "Matthias Sax et al.",
+    "year": 2018
+   }
+  },
+  {
+   "id": "system_of_record_and_derived_data",
+   "title": "System of record and derived data",
+   "status": "written",
+   "path": "foundations",
+   "level": 1,
+   "origin": {
+    "title": "All aboard the Databus! LinkedIn's scalable consistent change data capture platform",
+    "authors": "Shirshanka Das et al.",
+    "year": 2012
+   }
+  },
+  {
+   "id": "tail_latency_hedging",
+   "title": "Hedged requests against tail latency",
+   "status": "written",
+   "path": "foundations",
+   "level": 2,
+   "origin": {
+    "title": "The Tail at Scale",
+    "authors": "Jeffrey Dean, Luiz Andre Barroso",
+    "year": 2013
+   }
+  },
+  {
+   "id": "timeout_failure_detection",
+   "title": "Failure detection by timeout",
+   "status": "written",
+   "path": "transactions_and_consensus",
+   "level": 1,
+   "origin": {
+    "title": "The φ Accrual Failure Detector",
+    "authors": "Naohiro Hayashibara, Xavier Défago, Rami Yared and Takuya Katayama",
+    "year": 2004
+   }
+  },
+  {
+   "id": "total_order_log",
+   "title": "Total order log",
+   "status": "written",
+   "path": "transactions_and_consensus",
+   "level": 3,
+   "origin": {
+    "title": "Total Order Broadcast and Multicast Algorithms: Taxonomy and Survey",
+    "authors": "Xavier Defago, Andre Schiper, Peter Urban",
+    "year": 2004
+   }
+  },
+  {
+   "id": "two_phase_commit",
+   "title": "Two-phase commit",
+   "status": "written",
+   "path": "transactions_and_consensus",
+   "level": 2,
+   "origin": {
+    "title": "Notes on Data Base Operating Systems",
+    "authors": "Jim Gray",
+    "year": 1978
+   }
+  },
+  {
+   "id": "uniqueness_via_log",
+   "title": "Uniqueness through a single log",
+   "status": "written",
+   "path": "derived_data",
+   "level": 3,
+   "origin": {
+    "title": "Life beyond Distributed Transactions: an Apostate's Opinion",
+    "authors": "Pat Helland",
+    "year": 2007
+   }
+  },
+  {
+   "id": "version_vectors",
+   "title": "Version vectors",
+   "status": "written",
+   "path": "replication_and_sharding",
+   "level": 3,
+   "origin": {
+    "title": "Detection of Mutual Inconsistency in Distributed Systems",
+    "authors": "D. Stott Parker et al.",
+    "year": 1983
+   }
+  },
+  {
+   "id": "write_skew_serializable",
+   "title": "Serializable snapshot isolation",
+   "status": "written",
+   "path": "transactions_and_consensus",
+   "level": 3,
+   "origin": {
+    "title": "Serializable Isolation for Snapshot Databases",
+    "authors": "Michael J. Cahill, Uwe Röhm and Alan D. Fekete",
+    "year": 2008
+   }
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+package main
+
+import (
+	"strconv"
+	"strings"
+
+	"github.com/ljammula/software-design-patterns/sim"
+	"github.com/ljammula/software-design-patterns/sim/patterncli"
+)
+
+const (
+	exampleSeed = 1
+	runUntilMs  = 1000
+)
+
+type pattern struct{}
+
+// Scenario runs one arm in a fresh world and returns what it came to and the world it ran in.
+func Scenario(seed uint64, cfg Config) (*Outcome, *sim.World) {
+	w := sim.NewWorld(seed, sim.Options{})
+	out := Run(w, w, w.Log, cfg)
+	w.Run(runUntilMs)
+	return out, w
+}
+
+// Example prints the setup, then one block starting "without " and one starting "with ", then the conclusion. The
+// blocks are what example.expect in pattern.json must hold, byte for byte.
+func (pattern) Example() string {
+	var b strings.Builder
+	b.WriteString("TODO: one or two setup lines.\n")
+	b.WriteString(armBlock("without the pattern", Config{With: false}))
+	b.WriteString(armBlock("with the pattern", Config{With: true}))
+	b.WriteString("\nTODO: the conclusion line.\n")
+	return b.String()
+}
+
+// armBlock is one arm's block of the example's output.
+func armBlock(label string, cfg Config) string {
+	text, _ := armRun(label, cfg)
+	return text
+}
+
+// armRun runs one arm and returns its block of the example's output and the world it ran in.
+func armRun(label string, cfg Config) (string, *sim.World) {
+	out, w := Scenario(exampleSeed, cfg)
+	return "\n" + label + "\n  answered: " + strconv.FormatBool(out.Answered) + "\n", w
+}
+
+func main() { patterncli.Main(pattern{}) }

@@ -1,0 +1,411 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "immutable_rerunnable_output",
+  "scenario": "with",
+  "seed": 7,
+  "example_sha256": "b9a0c3ffc4ab8ac6edad98f4ea1c5cf46f07ad1689f2a45ae31d48763ff1f564",
+  "stdout": "\nwith immutable output\n  read at 260 ms, editions of sheets 1 to 5: 1 1 1 1 1\n  read at 700 ms, editions of sheets 1 to 5: 2 2 2 2 2\n  reads that saw one whole edition: 2 of 2\n",
+  "outcome": "reads that saw one whole edition: 2 of 2",
+  "steps": [
+    {
+      "n": 1,
+      "at": 15,
+      "lane": "job",
+      "name": "mark write"
+    },
+    {
+      "n": 2,
+      "at": 15,
+      "lane": "job",
+      "name": "send main.writeReq",
+      "to": "store",
+      "input": "{1 edition-2/sheet-1 2}"
+    },
+    {
+      "n": 3,
+      "at": 16,
+      "lane": "store",
+      "name": "send main.writeAck",
+      "to": "job",
+      "input": "{1 false}"
+    },
+    {
+      "n": 4,
+      "at": 34,
+      "lane": "job",
+      "name": "send main.writeReq",
+      "to": "store",
+      "input": "{1 edition-2/sheet-2 2}"
+    },
+    {
+      "n": 5,
+      "at": 39,
+      "lane": "store",
+      "name": "send main.writeAck",
+      "to": "job",
+      "input": "{1 false}"
+    },
+    {
+      "n": 6,
+      "at": 58,
+      "lane": "job",
+      "name": "send main.writeReq",
+      "to": "store",
+      "input": "{1 edition-2/sheet-3 2}"
+    },
+    {
+      "n": 7,
+      "at": 64,
+      "lane": "store",
+      "name": "send main.writeAck",
+      "to": "job",
+      "input": "{1 false}"
+    },
+    {
+      "n": 8,
+      "at": 87,
+      "lane": "job",
+      "name": "send main.writeReq",
+      "to": "store",
+      "input": "{1 edition-2/sheet-4 2}"
+    },
+    {
+      "n": 9,
+      "at": 90,
+      "lane": "job",
+      "name": "crash"
+    },
+    {
+      "n": 10,
+      "at": 94,
+      "lane": "store",
+      "name": "send main.writeAck",
+      "to": "job",
+      "input": "{1 false}"
+    },
+    {
+      "n": 11,
+      "at": 260,
+      "lane": "reader",
+      "name": "mark read"
+    },
+    {
+      "n": 12,
+      "at": 260,
+      "lane": "reader",
+      "name": "send main.dirReq",
+      "to": "store",
+      "input": "{0}"
+    },
+    {
+      "n": 13,
+      "at": 263,
+      "lane": "store",
+      "name": "send main.dirResp",
+      "to": "reader",
+      "input": "{0 edition-1}"
+    },
+    {
+      "n": 14,
+      "at": 272,
+      "lane": "reader",
+      "name": "send main.readReq",
+      "to": "store",
+      "input": "{0 0 edition-1/sheet-1}"
+    },
+    {
+      "n": 15,
+      "at": 272,
+      "lane": "reader",
+      "name": "send main.readReq",
+      "to": "store",
+      "input": "{0 1 edition-1/sheet-2}"
+    },
+    {
+      "n": 16,
+      "at": 272,
+      "lane": "reader",
+      "name": "send main.readReq",
+      "to": "store",
+      "input": "{0 2 edition-1/sheet-3}"
+    },
+    {
+      "n": 17,
+      "at": 272,
+      "lane": "reader",
+      "name": "send main.readReq",
+      "to": "store",
+      "input": "{0 3 edition-1/sheet-4}"
+    },
+    {
+      "n": 18,
+      "at": 272,
+      "lane": "reader",
+      "name": "send main.readReq",
+      "to": "store",
+      "input": "{0 4 edition-1/sheet-5}"
+    },
+    {
+      "n": 19,
+      "at": 273,
+      "lane": "store",
+      "name": "send main.readResp",
+      "to": "reader",
+      "input": "{0 0 1}"
+    },
+    {
+      "n": 20,
+      "at": 278,
+      "lane": "store",
+      "name": "send main.readResp",
+      "to": "reader",
+      "input": "{0 1 1}"
+    },
+    {
+      "n": 21,
+      "at": 278,
+      "lane": "store",
+      "name": "send main.readResp",
+      "to": "reader",
+      "input": "{0 3 1}"
+    },
+    {
+      "n": 22,
+      "at": 281,
+      "lane": "store",
+      "name": "send main.readResp",
+      "to": "reader",
+      "input": "{0 2 1}"
+    },
+    {
+      "n": 23,
+      "at": 281,
+      "lane": "store",
+      "name": "send main.readResp",
+      "to": "reader",
+      "input": "{0 4 1}"
+    },
+    {
+      "n": 24,
+      "at": 350,
+      "lane": "job",
+      "name": "restart"
+    },
+    {
+      "n": 25,
+      "at": 365,
+      "lane": "job",
+      "name": "send main.writeReq",
+      "to": "store",
+      "input": "{2 edition-2/sheet-1 2}"
+    },
+    {
+      "n": 26,
+      "at": 369,
+      "lane": "store",
+      "name": "send main.writeAck",
+      "to": "job",
+      "input": "{2 false}"
+    },
+    {
+      "n": 27,
+      "at": 385,
+      "lane": "job",
+      "name": "send main.writeReq",
+      "to": "store",
+      "input": "{2 edition-2/sheet-2 2}"
+    },
+    {
+      "n": 28,
+      "at": 389,
+      "lane": "store",
+      "name": "send main.writeAck",
+      "to": "job",
+      "input": "{2 false}"
+    },
+    {
+      "n": 29,
+      "at": 412,
+      "lane": "job",
+      "name": "send main.writeReq",
+      "to": "store",
+      "input": "{2 edition-2/sheet-3 2}"
+    },
+    {
+      "n": 30,
+      "at": 416,
+      "lane": "store",
+      "name": "send main.writeAck",
+      "to": "job",
+      "input": "{2 false}"
+    },
+    {
+      "n": 31,
+      "at": 433,
+      "lane": "job",
+      "name": "send main.writeReq",
+      "to": "store",
+      "input": "{2 edition-2/sheet-4 2}"
+    },
+    {
+      "n": 32,
+      "at": 443,
+      "lane": "store",
+      "name": "send main.writeAck",
+      "to": "job",
+      "input": "{2 false}"
+    },
+    {
+      "n": 33,
+      "at": 466,
+      "lane": "job",
+      "name": "send main.writeReq",
+      "to": "store",
+      "input": "{2 edition-2/sheet-5 2}"
+    },
+    {
+      "n": 34,
+      "at": 472,
+      "lane": "store",
+      "name": "send main.writeAck",
+      "to": "job",
+      "input": "{2 false}"
+    },
+    {
+      "n": 35,
+      "at": 477,
+      "lane": "job",
+      "name": "send main.pointerReq",
+      "to": "store",
+      "input": "{2 edition-2}"
+    },
+    {
+      "n": 36,
+      "at": 481,
+      "lane": "store",
+      "name": "send main.writeAck",
+      "to": "job",
+      "input": "{2 true}"
+    },
+    {
+      "n": 37,
+      "at": 489,
+      "lane": "job",
+      "name": "mark published"
+    },
+    {
+      "n": 38,
+      "at": 700,
+      "lane": "reader",
+      "name": "send main.dirReq",
+      "to": "store",
+      "input": "{1}"
+    },
+    {
+      "n": 39,
+      "at": 709,
+      "lane": "store",
+      "name": "send main.dirResp",
+      "to": "reader",
+      "input": "{1 edition-2}"
+    },
+    {
+      "n": 40,
+      "at": 711,
+      "lane": "reader",
+      "name": "send main.readReq",
+      "to": "store",
+      "input": "{1 0 edition-2/sheet-1}"
+    },
+    {
+      "n": 41,
+      "at": 711,
+      "lane": "reader",
+      "name": "send main.readReq",
+      "to": "store",
+      "input": "{1 1 edition-2/sheet-2}"
+    },
+    {
+      "n": 42,
+      "at": 711,
+      "lane": "reader",
+      "name": "send main.readReq",
+      "to": "store",
+      "input": "{1 2 edition-2/sheet-3}"
+    },
+    {
+      "n": 43,
+      "at": 711,
+      "lane": "reader",
+      "name": "send main.readReq",
+      "to": "store",
+      "input": "{1 3 edition-2/sheet-4}"
+    },
+    {
+      "n": 44,
+      "at": 711,
+      "lane": "reader",
+      "name": "send main.readReq",
+      "to": "store",
+      "input": "{1 4 edition-2/sheet-5}"
+    },
+    {
+      "n": 45,
+      "at": 716,
+      "lane": "store",
+      "name": "send main.readResp",
+      "to": "reader",
+      "input": "{1 2 2}"
+    },
+    {
+      "n": 46,
+      "at": 716,
+      "lane": "store",
+      "name": "send main.readResp",
+      "to": "reader",
+      "input": "{1 3 2}"
+    },
+    {
+      "n": 47,
+      "at": 720,
+      "lane": "store",
+      "name": "send main.readResp",
+      "to": "reader",
+      "input": "{1 0 2}"
+    },
+    {
+      "n": 48,
+      "at": 721,
+      "lane": "store",
+      "name": "send main.readResp",
+      "to": "reader",
+      "input": "{1 1 2}"
+    },
+    {
+      "n": 49,
+      "at": 721,
+      "lane": "store",
+      "name": "send main.readResp",
+      "to": "reader",
+      "input": "{1 4 2}"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "write",
+      "first": 1,
+      "last": 10
+    },
+    {
+      "tag": "read",
+      "first": 11,
+      "last": 36
+    },
+    {
+      "tag": "published",
+      "first": 37,
+      "last": 49
+    }
+  ]
+}

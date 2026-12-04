@@ -1,0 +1,277 @@
+{
+ "id": "hash_index_log",
+ "title": "Hash index over an append-only log",
+ "aliases": [
+  "log-structured hash table",
+  "Bitcask",
+  "keydir"
+ ],
+ "canonical": "Hash index over an append-only log",
+ "summary": "Write every change to the end of a log and keep a hash table in memory that maps each key to the position of its newest record. A lookup reads one page. Compaction copies the newest record of each key into a new log and drops the old one.",
+ "problem": "An apiary appends a record each time a hive is weighed. The newest weight of a hive is its last record, but nothing says where that is, so a lookup reads back from the end of the log until it meets the hive. With 2000 hives and 6000 records that is about twenty pages per lookup, and it grows with the log.",
+ "use_when": "Writes are frequent and small, you look up single keys, and every key fits in memory. The log gives fast sequential writes, and the index gives lookups that read one page. Values may be large, since only keys are held in memory.",
+ "not_for": "Key sets larger than memory, and range scans: a hash keeps no order, so a range of keys means reading the whole log. Also tiny logs, where reading a page or two is already cheap and the index only adds memory.",
+ "cost": "Memory grows with the number of keys, whatever their values weigh. Compaction reads and rewrites live records, so the disk writes more bytes than the client stored. After a restart the index must be rebuilt from the log, unless a file of keys and positions was saved.",
+ "breaks_when": "The keys no longer fit in memory, so the index must be paged out or the store replaced. Or compaction falls behind the write rate and dead records fill the disk. Or the index is lost in a crash and rebuilding it means reading the whole log.",
+ "flow": [
+  {
+   "tag": "record_appended",
+   "label": "A put appends a record to the end of the log, the only place the disk is written"
+  },
+  {
+   "tag": "index_updated",
+   "label": "With the index, the put also records the new position of the key in memory"
+  },
+  {
+   "tag": "log_compacted",
+   "label": "When dead records pile up, the live ones are copied into a new log and the old log is dropped"
+  },
+  {
+   "tag": "log_scanned",
+   "label": "Without the index, a lookup reads pages back from the end of the log until it meets the key"
+  },
+  {
+   "tag": "index_hit",
+   "label": "With the index, a lookup finds the position in memory and reads that one page"
+  }
+ ],
+ "lanes": [
+  {
+   "name": "client",
+   "kind": "client"
+  },
+  {
+   "name": "store",
+   "kind": "node"
+  },
+  {
+   "name": "disk",
+   "kind": "storage"
+  }
+ ],
+ "confused_with": [
+  {
+   "id": "lsm_tree",
+   "difference": "An LSM tree keeps keys sorted on disk and holds only a sparse index in memory, so it handles ranges and more keys than fit in memory. A hash index holds every key in memory and keeps no order."
+  },
+  {
+   "id": "bloom_filter",
+   "difference": "A Bloom filter only says whether a key might be present, using a few bits per key, and never says where. A hash index says exactly where the newest record is, and costs far more memory per key."
+  }
+ ],
+ "requires": [],
+ "path": "storage_and_encoding",
+ "level": 1,
+ "plain": "Writes go only on the end of a log. A hash index in memory remembers where each key's newest record sits. A lookup jumps to that spot and reads one page. Compaction now and then drops the old records.",
+ "everyday": "A beekeeper adds each weighing to the end of a long list. To find a hive's latest weight she reads back up the list. A pocket card gives the line number for every hive, so she turns straight to it.",
+ "terms": [
+  "compaction",
+  "hash",
+  "hash index",
+  "log",
+  "page"
+ ],
+ "deep_dive": [
+  {
+   "point": "Every key must fit in memory",
+   "why": "The index holds an entry per key, whatever the size of its value, so memory sets the limit. The example counts 24 bytes a key and prints the total. Large values cost nothing here, which suits big values and few keys, and suits nothing else."
+  },
+  {
+   "point": "Compaction trades writes for space",
+   "why": "Overwritten records stay on disk until a merge copies the live ones elsewhere. The example compacts when the log holds twice the records it needs, and prints the pages compaction reads and every page written, old ones included. Compacting less often saves work and leaves more dead space."
+  },
+  {
+   "point": "A restart must rebuild the index",
+   "why": "The index lives in memory, so after a restart the log is read again to find each key's newest record. Bitcask writes a hint file of keys and positions beside each merged file, so a restart can skip the values. The example does not model restarts."
+  },
+  {
+   "point": "No order means no range queries",
+   "why": "A hash table scatters neighbouring keys, so a query for a range of keys cannot use it. The log is not sorted either. Stores that need ranges keep sorted runs on disk instead, as an LSM tree does."
+  }
+ ],
+ "origin": {
+  "title": "Bitcask: A Log-Structured Hash Table for Fast Key/Value Data",
+  "authors": "Justin Sheehy, David Smith",
+  "year": 2010,
+  "url": "https://riak.com/assets/bitcask-intro.pdf"
+ },
+ "references": [
+  {
+   "title": "Bitcask: A Log-Structured Hash Table for Fast Key/Value Data, Justin Sheehy and David Smith, 2010",
+   "url": "https://riak.com/assets/bitcask-intro.pdf",
+   "kind": "paper"
+  },
+  {
+   "title": "The Design and Implementation of a Log-Structured File System, Rosenblum and Ousterhout, ACM TOCS 1992",
+   "url": "https://doi.org/10.1145/146941.146943",
+   "kind": "paper"
+  },
+  {
+   "title": "Designing Data-Intensive Applications, 1st ed., ch. 3: Storage and Retrieval",
+   "url": "https://martin.kleppmann.com/",
+   "kind": "book"
+  }
+ ],
+ "chapters": {
+  "1": [
+   3
+  ]
+ },
+ "chapter_checked": [
+  {
+   "by": "main session (owner-delegated 2026-12-03), against the 1st-edition contents pages",
+   "date": "2026-12-04",
+   "edition": "1",
+   "hash": "24c9e2be14c88d04ec9bafdf0019d916054ee1d339aee6aba00c4300871a30e9"
+  }
+ ],
+ "checks": [
+  {
+   "question": "Why must a lookup in a bare append-only log read back from the end?",
+   "options": [
+    {
+     "text": "The newest record of a key is its last one, and nothing says where that is",
+     "correct": true,
+     "why": "Records are only ever added at the end, so the newest sits somewhere behind, and only reading finds it."
+    },
+    {
+     "text": "The log is sorted by key, so it needs a search",
+     "correct": false,
+     "why": "A log is in the order of the writes, not of the keys."
+    },
+    {
+     "text": "Old records are deleted as soon as a new one arrives",
+     "correct": false,
+     "why": "Old records stay until a compaction drops them, which is why the newest one must be found."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "What does the hash index hold for each key?",
+   "options": [
+    {
+     "text": "The position of the key's newest record",
+     "correct": true,
+     "why": "A lookup follows the position to one page, so the values stay on disk."
+    },
+    {
+     "text": "A copy of the key's newest value",
+     "correct": false,
+     "why": "That would use far more memory, and the values can be large."
+    },
+    {
+     "text": "The positions of all the key's older records",
+     "correct": false,
+     "why": "Only the newest record matters to a lookup, so older positions are not kept."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "What does compaction do to the log?",
+   "options": [
+    {
+     "text": "Copies the newest record of each key into a new log and drops the old one",
+     "correct": true,
+     "why": "Dead records are left behind, so the new log is shorter and the index points into it."
+    },
+    {
+     "text": "Sorts the records by key",
+     "correct": false,
+     "why": "Nothing in the design needs the order of keys."
+    },
+    {
+     "text": "Deletes the keys nobody looked up lately",
+     "correct": false,
+     "why": "Every live key keeps its newest record, whether or not it is read."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "The set of keys grows until it no longer fits in memory. What gives?",
+   "options": [
+    {
+     "text": "The index, which holds every key in memory",
+     "correct": true,
+     "why": "Its size follows the number of keys, so the design reaches a hard limit and another structure must take over."
+    },
+    {
+     "text": "Lookups, which now read two pages",
+     "correct": false,
+     "why": "Reads are unchanged until the index is gone; the trouble is where the index lives."
+    },
+    {
+     "text": "Appends, which become random writes",
+     "correct": false,
+     "why": "Writes still go only to the end of the log."
+    }
+   ],
+   "level": 3
+  }
+ ],
+ "pitch": {
+  "prompt": "In 60 seconds, explain to a colleague why an append-only log needs an index to find a key quickly, and what the index costs.",
+  "rubric": [
+   "Says the newest record of a key is somewhere in the log and a bare log must read back to find it",
+   "Describes the hash index from key to position, and the one page read per lookup",
+   "Says compaction rewrites live records into a new log so dead ones do not fill the disk",
+   "Names the cost: every key held in memory, and no range queries"
+  ]
+ },
+ "predict": {
+  "question": "The bare log has 6000 records. How many pages does a typical lookup read?",
+  "options": [
+   {
+    "text": "One page: the newest record is near the end",
+    "correct": false,
+    "why": "A random hive was last weighed thousands of records ago on average, so its newest record is far from the end."
+   },
+   {
+    "text": "About 20: it reads back until it meets the hive",
+    "correct": true,
+    "why": "It stops at the first record of the hive, but that is on average a third of the way back through the 59 pages."
+   },
+   {
+    "text": "All 59: it scans the whole log",
+    "correct": false,
+    "why": "The scan starts at the newest page and stops at the first match, so it rarely reads everything."
+   }
+  ],
+  "why_prompt": "The indexed arm read exactly one page for every lookup. How did it know which page?",
+  "why_answer": "The index maps each hive number to the position of its newest record, and the position names a page. The lookup reads that page and no other. The price is 24 bytes of memory for every hive."
+ },
+ "example": {
+  "file": "example.go",
+  "run": "go run ./patterns/hash_index_log",
+  "trace_filter": [
+   "mark"
+  ],
+  "expect": "An apiary keeps one record for each of 2000 hives: 8 bytes of hive number and 32 bytes of weights.\nA new weighing is appended to a log, so a hive's newest record is its last one.\n6000 weighings arrive, in random hive order.\nThe disk reads and writes whole pages of 4096 bytes, 102 records to a page.\nAfterwards the keeper asks for the newest record of 200 hives.\n\nwithout an index (the bare log, read back from its end)\n  page reads for the 200 lookups: 3922\n  page reads made by compaction: 0\n  memory held by the index: 0 bytes\n  pages written to disk, compaction included: 59\n  lookups that returned a wrong or missing record: 0\n\nwith a hash index and compaction (hive number to position)\n  page reads for the 200 lookups: 200\n  page reads made by compaction: 78\n  memory held by the index: 48000 bytes\n  pages written to disk, compaction included: 98\n  lookups that returned a wrong or missing record: 0\n\nThe log has no order, so the bare log reads back from its end until it meets the hive.\nThe index names the page that holds the newest record, so a lookup reads that one page.\nIt holds every hive in memory, 24 bytes each.\nCompaction rewrites the live records and drops the old weighings.\n",
+  "glosses": {
+   "without an index (the bare log, read back from its end)": "The log only grows at its end. To find a hive the program reads pages from the newest backwards until it meets one.",
+   "with a hash index and compaction (hive number to position)": "The same log, plus a table in memory from hive number to the position of its newest record, and a rewrite that drops old records.",
+   "memory held by the index: 0 bytes": "The bare log keeps nothing in memory for the lookups.",
+   "memory held by the index: 48000 bytes": "Twenty-four bytes for each of the 2000 hives, held in memory for as long as the store runs.",
+   "page reads for the 200 lookups: 200": "One page for each lookup: the index gave the page, so nothing else was read.",
+   "It holds every hive in memory, 24 bytes each.": "The index grows with the number of hives, whatever the records weigh. That is the limit of the design.",
+   "page reads made by compaction: 78": "Compaction read 78 pages of the old log to copy the live records. The lookups' reads leave these out.",
+   "pages written to disk, compaction included: 98": "Every page ever written. Compaction wrote new pages and the old ones are never reused, so this is more than the live log."
+  }
+ },
+ "compare_why": {
+  "prompt": "The index read one page per lookup at every size, yet it lost on memory at every size. What does the memory buy?",
+  "answer": "It buys the position of every key, so a lookup never reads back through the log. The price grows with the number of keys, whatever their values weigh. When the keys stop fitting in memory, this design stops working."
+ },
+ "headline_metric": "page_reads_per_1000_lookups",
+ "reviewed": {
+  "by": "main session (owner-delegated): read prose, sources (DOIs checked on Crossref), comparison",
+  "date": "2026-12-04"
+ },
+ "overlap_checked": {
+  "date": "2026-12-04",
+  "hash": "a391b4c523790a104387726016e72423f2deedc5ca063f105257a28233776729",
+  "source": "owner-provided 1st-edition PDF, text extracted outside the repo, scanned by the main session 2026-12-04"
+ }
+}

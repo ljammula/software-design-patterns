@@ -1,0 +1,268 @@
+{
+ "id": "crdt_merge",
+ "title": "Mergeable replicated data types",
+ "aliases": [
+  "CRDT",
+  "conflict-free replicated data type",
+  "grow-only counter"
+ ],
+ "canonical": "Mergeable replicated data types",
+ "summary": "Make the replicated value a type whose merge never loses information. A counter keeps one count per replica, each replica changes only its own, and a merge takes the larger of each entry. The value is the sum. Merging in any order, or twice, gives the same answer.",
+ "problem": "A food bank counts tins at three drop-off points that pass their counts round a ring. Each point keeps one number and keeps the larger when it hears another. While a point is cut off, tins are handed in on both sides. When the links heal, the larger number wins and the tins counted only on the other side vanish.",
+ "use_when": "Replicas accept updates on their own, may be cut off from each other, and must converge without coordination. The value fits a CRDT, a type whose merge gives the same result in any order and when repeated: counters, sets that only grow, maximums.",
+ "not_for": "Updates that need a check across replicas, such as never going below zero or keeping a name unique, because no replica sees the others in time. A grow-only counter cannot take a tin back. Removal needs a richer type, and some data fits no type.",
+ "cost": "State grows with the number of replicas that update it, and each message carries the whole state or a delta. Removals need extra bookkeeping, such as a second counter or tombstones. Replicas agree eventually, not at once.",
+ "breaks_when": "A replica loses its own entry in a crash and starts counting again, so its count falls below what others hold. Two replicas that share one name overwrite each other's entry. A merge that adds the remote number counts a repeated message twice.",
+ "flow": [
+  {
+   "tag": "add",
+   "label": "A drop-off point adds tins to its own entry"
+  },
+  {
+   "tag": "merge",
+   "label": "A point receives the state of the point before it in the ring and takes the larger of each entry"
+  },
+  {
+   "tag": "settled",
+   "label": "After the last swap each point reports the sum of all entries"
+  }
+ ],
+ "lanes": [
+  {
+   "name": "r1",
+   "kind": "node"
+  },
+  {
+   "name": "r2",
+   "kind": "node"
+  },
+  {
+   "name": "r3",
+   "kind": "node"
+  }
+ ],
+ "confused_with": [
+  {
+   "id": "version_vectors",
+   "difference": "Version vectors detect that edits were concurrent and keep both values for someone to merge. A mergeable type merges for you, by a rule fixed in advance, so no sibling reaches the user."
+  },
+  {
+   "id": "lost_update_guard",
+   "difference": "A guard makes one writer retry when another got in first. A mergeable type lets both updates stand and combines them, which works only when the update can be combined."
+  }
+ ],
+ "requires": [
+  "version_vectors"
+ ],
+ "path": "replication_and_sharding",
+ "level": 3,
+ "plain": "Three counters each take tins while cut off from the others. If each keeps one number and takes the larger, tins vanish. Instead, each keeps a count per point and changes only its own. A merge takes the larger count for each point. The total is their sum.",
+ "everyday": "Three market stalls each tally the tins handed in, and never erase a tally. Their notebooks list one line per stall. When they meet, each takes the highest tally for every stall, then adds the lines. Meeting twice changes nothing.",
+ "terms": [
+  "crdt",
+  "replica"
+ ],
+ "deep_dive": [
+  {
+   "point": "The merge must be order-proof and repeat-proof",
+   "why": "Merging in any order, in any grouping and twice must give one result. That is what lets replicas swap state with lost, late or repeated messages and still agree. Taking the larger of two entries has all three properties. Adding the remote number does not: a repeat counts twice."
+  },
+  {
+   "point": "A grow-only counter cannot subtract",
+   "why": "Taking the larger entry works only while entries never fall. A counter that must also go down keeps two grow-only counters, one for additions and one for removals, and reports their difference. The value can then dip below zero, and no replica can prevent it."
+  },
+  {
+   "point": "State-based and operation-based forms trade size for delivery",
+   "why": "Shipping whole states needs only a repeat-proof merge, so a lost or doubled message does no harm. Shipping operations sends less but needs each to arrive once and in an order that respects cause and effect, which needs a delivery layer underneath."
+  },
+  {
+   "point": "Agreeing is not the same as meaning what people want",
+   "why": "Replicas that merge to one value only show they agree. A set that lets additions beat removals, or the reverse, follows a rule chosen in advance, and the rule may surprise users. Pick the type whose rule matches what people expect."
+  }
+ ],
+ "origin": {
+  "title": "Conflict-free Replicated Data Types",
+  "authors": "Marc Shapiro, Nuno Preguiça, Carlos Baquero, Marek Zawirski",
+  "year": 2011,
+  "url": "https://doi.org/10.1007/978-3-642-24550-3_29"
+ },
+ "references": [
+  {
+   "title": "Conflict-free Replicated Data Types, Marc Shapiro et al., SSS 2011",
+   "url": "https://doi.org/10.1007/978-3-642-24550-3_29",
+   "kind": "paper"
+  },
+  {
+   "title": "A comprehensive study of Convergent and Commutative Replicated Data Types, Marc Shapiro et al., INRIA research report 7506, 2011",
+   "url": "https://inria.hal.science/inria-00555588",
+   "kind": "paper"
+  },
+  {
+   "title": "Designing Data-Intensive Applications, 1st ed., ch. 5: Replication",
+   "url": "https://martin.kleppmann.com/",
+   "kind": "book"
+  }
+ ],
+ "chapters": {
+  "1": [
+   5
+  ]
+ },
+ "chapter_checked": [
+  {
+   "by": "main session (owner-delegated 2026-12-03), against the 1st-edition contents pages",
+   "date": "2026-12-04",
+   "edition": "1",
+   "hash": "f2bc03c3eead9a168950974c7e44d832c24bd3764dccebdd112af6c40aa185be"
+  }
+ ],
+ "checks": [
+  {
+   "question": "Point r2 counted 3 tins while cut off and r1 counted 4. Each keeps one number and takes the larger. What do they agree on after the link heals?",
+   "options": [
+    {
+     "text": "4, so 3 tins are lost",
+     "correct": true,
+     "why": "The larger number wins and the tins counted only at r2 are dropped, so the agreed total is below the 7 handed in."
+    },
+    {
+     "text": "7, the sum of both",
+     "correct": false,
+     "why": "A single number cannot say that 3 and 4 are separate tins. Taking the larger just keeps 4."
+    },
+    {
+     "text": "3, because r2 was cut off",
+     "correct": false,
+     "why": "The larger number is kept, not the one from the side that was cut off."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "A point receives the same state from the ring twice. Why does a count per point not count those tins twice?",
+   "options": [
+    {
+     "text": "A merge takes the larger of each entry, so the second time changes nothing",
+     "correct": true,
+     "why": "The entries are already at least that large, so applying the same state again leaves them as they are."
+    },
+    {
+     "text": "The receiver ignores repeated messages",
+     "correct": false,
+     "why": "The merge is safe by itself, with no message numbering."
+    },
+    {
+     "text": "Each message carries only new tins",
+     "correct": false,
+     "why": "It carries whole counts, and that is safe because of the larger-of-each rule."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "Which merge is safe to repeat: add the remote count to the local one, or take the larger of the two?",
+   "options": [
+    {
+     "text": "Take the larger of the two",
+     "correct": true,
+     "why": "Applying it again gives the same result. Adding would count the same tins again."
+    },
+    {
+     "text": "Add the remote count",
+     "correct": false,
+     "why": "A repeated message would be added a second time."
+    },
+    {
+     "text": "Both are safe",
+     "correct": false,
+     "why": "Only the larger-of rule gives the same answer when repeated."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "The count must also be able to go down when tins are taken out. What keeps the merge safe?",
+   "options": [
+    {
+     "text": "Two grow-only counters, one for in and one for out, and report the difference",
+     "correct": true,
+     "why": "Each counter only grows, so the larger-of merge still works, and the difference is the current count."
+    },
+    {
+     "text": "Subtract from the same entry",
+     "correct": false,
+     "why": "An entry that can fall breaks the larger-of merge, since a lower entry would lose to an older, higher one."
+    },
+    {
+     "text": "Let each point pick the newest count",
+     "correct": false,
+     "why": "Newest by clock can drop tins counted on the other side, as one number does."
+    }
+   ],
+   "level": 3
+  }
+ ],
+ "pitch": {
+  "prompt": "In 60 seconds, explain to a colleague why replicas that keep one number lose increments after a cut, and how a count per replica fixes it.",
+  "rubric": [
+   "Tells the tins story: counting continues on both sides of a cut",
+   "Says taking the larger single number discards the tins counted only on one side",
+   "Says each replica changes only its own entry and a merge takes the larger of each entry, then the value is the sum",
+   "Names the cost or limit: state grows with replicas, and the counter cannot go down without a second counter"
+  ]
+ },
+ "predict": {
+  "question": "Without a count per point, what do the three points report at the end?",
+  "options": [
+   {
+    "text": "14, the total handed in",
+    "correct": false,
+    "why": "Each point holds only one number, and taking the larger discards the tins counted only on the other side of the cut."
+   },
+   {
+    "text": "5 at every point",
+    "correct": true,
+    "why": "The largest single number any point held was 5. After the link healed the ring carried it to all three, and the other tins were gone."
+   },
+   {
+    "text": "A different number at each point",
+    "correct": false,
+    "why": "Each point keeps the larger number it hears, so once the ring carries the largest one round, all three agree."
+   }
+  ],
+  "why_prompt": "With a count per point, every point reported 14. Why did the cut not matter?",
+  "why_answer": "Each point changed only its own entry, and a merge took the larger of each entry. After the link healed every point held every entry, and their sum was 14."
+ },
+ "example": {
+  "file": "example.go",
+  "run": "go run ./patterns/crdt_merge",
+  "expect": "A food bank counts tins handed in at three drop-off points, r1, r2 and r3.\nEach point passes what it knows to the next one round a ring every 50 ms.\nTins are handed in: 4 at r1, 3 at r2, 5 at r3, 2 at r2, so 14 in all.\nr2 is cut off from the other two between 100 and 220 ms.\n\nwithout a count per point (one number, the larger kept)\n  tins handed in: 14\n  r1 reports: 5\n  r2 reports: 5\n  r3 reports: 5\n  every point reports the total handed in: false\n  messages sent: 21\n\nwith a count per point, merged entry by entry\n  tins handed in: 14\n  r1 reports: 14\n  r2 reports: 14\n  r3 reports: 14\n  every point reports the total handed in: true\n  messages sent: 21\n\nA point that hears a larger number cannot tell whether it already includes its own tins.\nTaking the larger number drops the tins counted only on the other side.\nKeeping one count per point and taking the larger of each loses none, in any order.\n",
+  "glosses": {
+   "without a count per point (one number, the larger kept)": "Each point keeps one number. When it hears another point's number, it keeps whichever is larger.",
+   "with a count per point, merged entry by entry": "Each point keeps a count for every point, changes only its own, and takes the larger of each entry on a merge.",
+   "tins handed in: 14": "The true total: 4 plus 3 plus 5 plus 2.",
+   "r1 reports: 5": "r1 took the 5 that came round the ring, so its own 4 tins were dropped.",
+   "r2 reports: 5": "r2 counted 5 tins itself, the same as the largest number, so it kept 5 and nothing from the others.",
+   "r3 reports: 5": "r3 counted 5 itself, so the 4 at r1 and the 5 at r2 were never added to it.",
+   "every point reports the total handed in: false": "The points agree with each other but not with the tins handed in.",
+   "messages sent: 21": "Seven rounds of state passing, three messages in each round.",
+   "r1 reports: 14": "r1 holds an entry for every point and reports their sum.",
+   "r2 reports: 14": "Each of r2's own tins stayed in its own entry, so none was lost when the link healed.",
+   "r3 reports: 14": "r3 also holds all three entries after the ring carried them round.",
+   "every point reports the total handed in: true": "Every point reports exactly the tins handed in."
+  }
+ },
+ "compare_why": {
+  "prompt": "One number failed in most fault cases and never without faults. What did a fault add?",
+  "answer": "Tins handed in on both sides of a cut or a slow link before the news crossed. The larger number then held only one side's tins. With no fault, news reached the next point before the next batch arrived."
+ },
+ "reviewed": {
+  "by": "main session (owner-delegated): read prose, sources (DOIs checked on Crossref), comparison",
+  "date": "2026-12-04"
+ },
+ "overlap_checked": {
+  "date": "2026-12-04",
+  "hash": "d294714f2c3841daa525de4813f4ec4e3583a0d97c02e5a673afd41c5c19361c",
+  "source": "owner-provided 1st-edition PDF, text extracted outside the repo, scanned by the main session 2026-12-04"
+ }
+}

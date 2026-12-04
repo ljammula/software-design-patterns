@@ -1,0 +1,209 @@
+{
+  "kind": "safety",
+  "without": "snapshot isolation alone: only two writes to one row clash",
+  "with": "read tracking: abort a commit whose read was overtaken and whose write was read",
+  "distribution": "Three farms each ask for 15 more units of a 100-unit limit, starting from 80 allotted. Each fault case starts every farm at a uniform time from 0 to 150 ms, makes each farm wait a uniform 5 to 25 ms between its read and its commit, and, with probability 0.7 per farm, adds 5 to 40 ms, plus up to 10 ms of jitter, to its link to the register. A case that draws no slow link gets one on the first farm, so every fault case has at least one fault. The ten no-fault cases start the farms 300 ms apart on normal links, so no two overlap.",
+  "metrics": [
+    {
+      "name": "messages",
+      "unit": "messages",
+      "better": "lower"
+    },
+    {
+      "name": "aborts",
+      "unit": "commits",
+      "better": "lower"
+    },
+    {
+      "name": "virtual_ms_to_last_answer",
+      "unit": "ms",
+      "better": "lower"
+    }
+  ],
+  "arms": {
+    "without": {
+      "all": {
+        "cases": 40,
+        "correct": 25,
+        "errors": 0,
+        "acked": 120,
+        "attempted": 120,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 12,
+            "n": 40,
+            "median": 12,
+            "max": 12
+          },
+          {
+            "name": "aborts",
+            "min": 0,
+            "n": 40,
+            "median": 0,
+            "max": 0
+          },
+          {
+            "name": "virtual_ms_to_last_answer",
+            "min": 120,
+            "n": 40,
+            "median": 188,
+            "max": 646
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 15,
+        "errors": 0,
+        "acked": 90,
+        "attempted": 90,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 12,
+            "n": 30,
+            "median": 12,
+            "max": 12
+          },
+          {
+            "name": "aborts",
+            "min": 0,
+            "n": 30,
+            "median": 0,
+            "max": 0
+          },
+          {
+            "name": "virtual_ms_to_last_answer",
+            "min": 120,
+            "n": 30,
+            "median": 180,
+            "max": 255
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 30,
+        "attempted": 30,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 12,
+            "n": 10,
+            "median": 12,
+            "max": 12
+          },
+          {
+            "name": "aborts",
+            "min": 0,
+            "n": 10,
+            "median": 0,
+            "max": 0
+          },
+          {
+            "name": "virtual_ms_to_last_answer",
+            "min": 626,
+            "n": 10,
+            "median": 637,
+            "max": 646
+          }
+        ]
+      }
+    },
+    "with": {
+      "all": {
+        "cases": 40,
+        "correct": 40,
+        "errors": 0,
+        "acked": 120,
+        "attempted": 120,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 12,
+            "n": 40,
+            "median": 12,
+            "max": 20
+          },
+          {
+            "name": "aborts",
+            "min": 0,
+            "n": 40,
+            "median": 0,
+            "max": 2
+          },
+          {
+            "name": "virtual_ms_to_last_answer",
+            "min": 118,
+            "n": 40,
+            "median": 218,
+            "max": 646
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 30,
+        "errors": 0,
+        "acked": 90,
+        "attempted": 90,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 12,
+            "n": 30,
+            "median": 12,
+            "max": 20
+          },
+          {
+            "name": "aborts",
+            "min": 0,
+            "n": 30,
+            "median": 0,
+            "max": 2
+          },
+          {
+            "name": "virtual_ms_to_last_answer",
+            "min": 118,
+            "n": 30,
+            "median": 190,
+            "max": 294
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 30,
+        "attempted": 30,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 12,
+            "n": 10,
+            "median": 12,
+            "max": 12
+          },
+          {
+            "name": "aborts",
+            "min": 0,
+            "n": 10,
+            "median": 0,
+            "max": 0
+          },
+          {
+            "name": "virtual_ms_to_last_answer",
+            "min": 626,
+            "n": 10,
+            "median": 637,
+            "max": 646
+          }
+        ]
+      }
+    }
+  }
+}

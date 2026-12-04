@@ -1,0 +1,108 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "two_phase_commit",
+  "scenario": "without",
+  "seed": 7,
+  "example_sha256": "79ce7037e8e001da17c6b97677495fe7d8dcbc3b3903fb6ca98c1f346a835b86",
+  "stdout": "\nwithout a commit protocol (the desk tells each office in turn)\n  roads office: permit granted\n  parks office: no permit\n  both offices reached the same outcome: no\n  longest wait prepared and undecided: 0 ms\n",
+  "outcome": "both offices reached the same outcome: no",
+  "steps": [
+    {
+      "n": 1,
+      "at": 0,
+      "lane": "roads",
+      "name": "fault-start delay",
+      "to": "desk"
+    },
+    {
+      "n": 2,
+      "at": 1,
+      "lane": "desk",
+      "name": "send main.applyMsg",
+      "to": "roads",
+      "input": "{}"
+    },
+    {
+      "n": 3,
+      "at": 2,
+      "lane": "desk",
+      "name": "deliver main.applyMsg",
+      "to": "roads",
+      "input": "{}"
+    },
+    {
+      "n": 4,
+      "at": 2,
+      "lane": "roads",
+      "name": "disk write",
+      "input": "page=1 bytes=9"
+    },
+    {
+      "n": 5,
+      "at": 2,
+      "lane": "roads",
+      "name": "disk sync"
+    },
+    {
+      "n": 6,
+      "at": 2,
+      "lane": "roads",
+      "name": "mark applied"
+    },
+    {
+      "n": 7,
+      "at": 2,
+      "lane": "roads",
+      "name": "send main.doneMsg",
+      "to": "desk",
+      "input": "{}"
+    },
+    {
+      "n": 8,
+      "at": 25,
+      "lane": "desk",
+      "name": "fault-start crash"
+    },
+    {
+      "n": 9,
+      "at": 25,
+      "lane": "desk",
+      "name": "crash"
+    },
+    {
+      "n": 10,
+      "at": 39,
+      "lane": "roads",
+      "name": "drop crashed",
+      "to": "desk",
+      "input": "{}"
+    },
+    {
+      "n": 11,
+      "at": 85,
+      "lane": "desk",
+      "name": "fault-end crash"
+    },
+    {
+      "n": 12,
+      "at": 85,
+      "lane": "desk",
+      "name": "restart"
+    },
+    {
+      "n": 13,
+      "at": 3000,
+      "lane": "roads",
+      "name": "fault-end delay",
+      "to": "desk"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "applied",
+      "first": 1,
+      "last": 13
+    }
+  ]
+}

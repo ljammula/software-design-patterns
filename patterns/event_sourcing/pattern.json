@@ -1,0 +1,264 @@
+{
+ "id": "event_sourcing",
+ "title": "Event sourcing",
+ "aliases": [
+  "event log as source of truth",
+  "append-only state",
+  "replayable history"
+ ],
+ "canonical": "Event sourcing",
+ "summary": "Store every change as an immutable event appended to a log, and never update state in place. Current state is a fold of the events from the start. When the rules were wrong, correct them and replay the log to rebuild the true state.",
+ "problem": "A campsite store keeps a water tank level and overwrites it with each valve report. Its first release drops any draw of 100 litres or more as noise. By the time the fix ships, the stored level is too high and every later move was added to it. The fix cannot see the dropped draws, so the error stays.",
+ "use_when": "State is derived from a history of changes, and you may need to correct the rules, ask what the state was at some past time, or build another view from the same history. Writes can be appended in one order, and keeping the whole history is affordable.",
+ "not_for": "Data whose old facts must be erased, such as personal records under a deletion duty, unless you also design rewriting or key destruction. Also systems that only ever read the current state and never need its history.",
+ "cost": "Storage grows with every event, and a rebuild reads them all, so long histories need snapshots. Events become a format that later code must keep reading. Reads of the current state need a maintained view of it.",
+ "breaks_when": "Events record results instead of facts, so a fixed fold has nothing to recompute. Or the log is edited, reordered or lost. A replay also repeats outside effects, such as sent messages, unless they are kept out of the fold.",
+ "flow": [
+  {
+   "tag": "moves",
+   "label": "The sensor sends moves and the store applies them under the buggy release"
+  },
+  {
+   "tag": "fix_deployed",
+   "label": "The operator deploys the fixed release; a store with a log folds every kept move again"
+  },
+  {
+   "tag": "level_read",
+   "label": "The reader asks the store for the level"
+  }
+ ],
+ "lanes": [
+  {
+   "name": "sensor",
+   "kind": "client"
+  },
+  {
+   "name": "operator",
+   "kind": "person"
+  },
+  {
+   "name": "store",
+   "kind": "storage"
+  },
+  {
+   "name": "reader",
+   "kind": "client"
+  }
+ ],
+ "confused_with": [
+  {
+   "id": "change_data_capture",
+   "difference": "Change data capture reads the changes out of a database that stays the source of truth. Event sourcing makes the events themselves the source, and the current state is derived from them."
+  },
+  {
+   "id": "total_order_log",
+   "difference": "A total order log fixes one order for entries many writers submit. Event sourcing uses a log of facts as the record of state, and needs one order only so replay gives one answer."
+  }
+ ],
+ "requires": [],
+ "path": "storage_and_encoding",
+ "level": 2,
+ "plain": "Do not keep only the current state. Keep every change as an event, added at the end, never edited. The state is a fold of the events. If a bug corrupts it, fix the rules and replay the events to get the true state back.",
+ "everyday": "A cook lists each spoonful she adds to a soup, in order, and crosses nothing out. Later she finds her teaspoon was really a tablespoon. She redoes the tally from her list and learns what is in the pot.",
+ "terms": [
+  "fold",
+  "replay"
+ ],
+ "deep_dive": [
+  {
+   "point": "Events are facts, not results",
+   "why": "An event says what happened, such as a draw of 150 litres, not the level afterwards. A fixed fold can then recompute every level. If events stored the buggy results, a replay would copy the bug."
+  },
+  {
+   "point": "A replay must not repeat outside effects",
+   "why": "A fold is pure, but a handler that sends a text message or charges a card is not. Keep those effects out of the fold, or a rebuild sends them a second time."
+  },
+  {
+   "point": "Long histories need snapshots",
+   "why": "A rebuild reads every event, so years of history are slow. Save a snapshot of the state at a known position and replay only the events after it. The snapshot is a cache; the events remain the truth."
+  },
+  {
+   "point": "Old events outlive old code",
+   "why": "Events stay in the log for years, so each later release must still read every earlier shape. Keeping history costs a commitment to read old formats, for example by converting an old event when it is read."
+  }
+ ],
+ "origin": {
+  "title": "Event Sourcing",
+  "authors": "Martin Fowler",
+  "year": 2005,
+  "url": "https://martinfowler.com/eaaDev/EventSourcing.html"
+ },
+ "references": [
+  {
+   "title": "Event Sourcing, Martin Fowler, 2005",
+   "url": "https://martinfowler.com/eaaDev/EventSourcing.html",
+   "kind": "post"
+  },
+  {
+   "title": "Immutability Changes Everything, Pat Helland, CIDR 2015",
+   "url": "https://www.cidrdb.org/cidr2015/Papers/CIDR15_Paper16.pdf",
+   "kind": "paper"
+  },
+  {
+   "title": "Designing Data-Intensive Applications, 1st ed., ch. 11: Stream Processing",
+   "url": "https://martin.kleppmann.com/",
+   "kind": "book"
+  }
+ ],
+ "chapters": {
+  "1": [
+   11
+  ]
+ },
+ "chapter_checked": [
+  {
+   "by": "main session (owner-delegated 2026-12-03), against the 1st-edition contents pages",
+   "date": "2026-12-04",
+   "edition": "1",
+   "hash": "4462cd625190722fcae803165c4cef5b3c0bb08aaa4d265ca6826f7af4137577"
+  }
+ ],
+ "checks": [
+  {
+   "question": "After the fix ships, which store can recover the true tank level?",
+   "options": [
+    {
+     "text": "One that overwrote the level in place",
+     "correct": false,
+     "why": "It holds only the wrong level, and the fix cannot tell which moves were dropped."
+    },
+    {
+     "text": "One that kept every move as an event",
+     "correct": true,
+     "why": "The kept moves include the dropped draws, so folding them with the fixed rules gives the true level."
+    },
+    {
+     "text": "Either, once the fixed release runs",
+     "correct": false,
+     "why": "The fixed release only handles new moves. The old error stays in an in-place level."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "Why does an event say 'draw 150 litres' and not 'level is now 350'?",
+   "options": [
+    {
+     "text": "It saves space",
+     "correct": false,
+     "why": "The size is similar. The reason is what can be recomputed."
+    },
+    {
+     "text": "A fixed fold can recompute the level from a fact, but not from a result",
+     "correct": true,
+     "why": "A stored result may be the buggy one, and replay would copy it."
+    },
+    {
+     "text": "Readers prefer moves",
+     "correct": false,
+     "why": "Readers ask for the level. The event form serves the rebuild."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "A replay sends a text message for every refill it folds. What went wrong?",
+   "options": [
+    {
+     "text": "The log was edited",
+     "correct": false,
+     "why": "The log is unchanged. The replay only read it."
+    },
+    {
+     "text": "The fold carried an outside effect",
+     "correct": true,
+     "why": "A fold should only compute state. Effects must run once, outside it, or a replay repeats them."
+    },
+    {
+     "text": "The fix was wrong",
+     "correct": false,
+     "why": "A wrong fix gives a wrong level, not repeated messages."
+    }
+   ],
+   "level": 3
+  },
+  {
+   "question": "The log holds ten million events. How does a rebuild stay fast?",
+   "options": [
+    {
+     "text": "Delete the oldest events",
+     "correct": false,
+     "why": "Deleting facts removes the history that makes a rebuild right."
+    },
+    {
+     "text": "Keep a snapshot and replay only the events after it",
+     "correct": true,
+     "why": "The snapshot stands for everything before its position, so only the tail is folded."
+    },
+    {
+     "text": "Stop replaying and trust the stored level",
+     "correct": false,
+     "why": "That gives up the way back from a bug."
+    }
+   ],
+   "level": 3
+  }
+ ],
+ "pitch": {
+  "prompt": "In 60 seconds, explain to a colleague why a store that keeps events can repair a bug that a store that updates in place cannot.",
+  "rubric": [
+   "Says the in-place store keeps only the latest value, so the fix cannot see what the bug dropped",
+   "Says events are facts added at the end and never edited, and state is a fold of them",
+   "Says a fixed fold replayed over the same events gives the true state",
+   "Names a cost: storage that grows, rebuild time, or commitment to read old events"
+  ]
+ },
+ "predict": {
+  "question": "After the fix, what does the reader see from the in-place store?",
+  "options": [
+   {
+    "text": "The true level, 560: the fixed release now runs",
+    "correct": false,
+    "why": "The fixed release only handles moves that arrive after the deploy. The wrong level it started from stays."
+   },
+   {
+    "text": "A level too high, 890: the dropped draws never come back",
+    "correct": true,
+    "why": "The buggy release dropped two draws, and nothing the fix can see records them."
+   },
+   {
+    "text": "An error, because the fixed release rejects the old level",
+    "correct": false,
+    "why": "The store holds a plain number and never checks it against anything."
+   }
+  ],
+  "why_prompt": "The event log gave 560 on the same moves. Why?",
+  "why_answer": "The log kept all eight moves, including the two dropped draws. Folding them again with the fixed rules adds those draws back, so the level is the true one."
+ },
+ "example": {
+  "file": "example.go",
+  "run": "go run ./patterns/event_sourcing",
+  "expect": "A campsite water tank holds up to 1000 litres and starts at 500.\nA valve sensor reports eight moves: a refill adds litres, a draw takes them away.\nThe first release of the store has a bug: it drops any draw of 100 litres or more as sensor noise.\nAfter five moves the operator deploys a fixed release; at 400 ms a reader asks for the level.\n\nwithout an event log (level updated in place)\n  records kept: 1\n  reader sees 890 litres; true level 560: wrong\n\nwith an event log (every move kept, level rebuilt by replay)\n  records kept: 8\n  reader sees 560 litres; true level 560: correct\n\nThe buggy release dropped the draws of 150 and 180 litres, so its level ran too high.\nEach later move was added to that wrong level, and the fix could not see the dropped draws.\nThe log still held all eight moves, so folding them with the fixed rules gave the true level.\n",
+  "glosses": {
+   "without an event log (level updated in place)": "The store keeps one number, the level, and replaces it with each move.",
+   "with an event log (every move kept, level rebuilt by replay)": "The store appends every move to a log, and the level is worked out from the log.",
+   "records kept: 1": "Only the current level is stored.",
+   "records kept: 8": "All eight moves are stored, one record each.",
+   "reader sees 890 litres; true level 560: wrong": "The level is too high. The buggy release dropped two draws and the fix could not bring them back.",
+   "reader sees 560 litres; true level 560: correct": "The fixed rules were folded over all eight moves, so the level matches the true one."
+  }
+ },
+ "compare_why": {
+  "prompt": "The in-place arm is wrong in 19 of 30 bug cases and the log arm in none. Which change to the log would make it fail too?",
+  "answer": "Store each result instead of each move. If every record said 'level is now 700', as the buggy release computed it, a replay would copy the wrong levels and the fixed rules would have nothing to recompute from."
+ },
+ "reviewed": {
+  "by": "main session (owner-delegated): read prose, sources (links checked), comparison",
+  "date": "2026-12-04"
+ },
+ "overlap_checked": {
+  "date": "2026-12-04",
+  "hash": "bd0ea3a3e7af2a528f168dedef308d5131b6dada5039fda96cf31ee36e24a1b4",
+  "source": "owner-provided 1st-edition PDF, text extracted outside the repo, scanned by the main session 2026-12-04"
+ }
+}

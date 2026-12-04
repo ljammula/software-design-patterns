@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "timeout_failure_detection",
+  "scenario": "with",
+  "seed": 7,
+  "example_sha256": "9b642eabe2f2139ed420b3b57cfd40cee274fc46aa0c2ab124d741bb81378b64",
+  "stdout": "\nwith adaptation (mean gap plus 4 mean deviations of the last 20 gaps)\n  false suspicions while the taxi was alive: 0\n  suspicions taken back: 0\n  dead radio suspected 313 ms after it died\n",
+  "outcome": "dead radio suspected 313 ms after it died",
+  "steps": [
+    {
+      "n": 1,
+      "at": 162,
+      "lane": "dispatcher",
+      "name": "mark beat"
+    },
+    {
+      "n": 2,
+      "at": 3000,
+      "lane": "taxi",
+      "name": "crash"
+    },
+    {
+      "n": 3,
+      "at": 3313,
+      "lane": "dispatcher",
+      "name": "mark suspect"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "beat",
+      "first": 1,
+      "last": 2
+    },
+    {
+      "tag": "suspect",
+      "first": 3,
+      "last": 3
+    }
+  ]
+}

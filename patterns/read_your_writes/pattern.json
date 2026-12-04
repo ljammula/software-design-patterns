@@ -1,0 +1,278 @@
+{
+ "id": "read_your_writes",
+ "title": "Read-your-writes",
+ "aliases": [
+  "read-after-write consistency",
+  "read your own writes",
+  "session guarantee"
+ ],
+ "canonical": "Read-your-writes",
+ "summary": "After the leader acknowledges a client's write, make that client's later reads show the write or something newer. The client keeps the version it was given. A read answered by a copy with a lower version goes to the leader, which holds every acknowledged write.",
+ "problem": "A parent changes a child's bus pickup stop. The leader confirms the change but copies it to the other replicas some time later. The parent reloads the page, a load balancer picks a replica that has not received the change yet, and the old stop appears again. The change was acknowledged, yet the person who made it sees it undone.",
+ "use_when": "Reads are spread over replicas that copy a leader with some lag, and people look at what they just changed. A user notices their own change vanishing much sooner than a stranger's. The write path can return a version for the client to keep.",
+ "not_for": "Showing every user the newest data. The promise covers one client and its own writes, so another user can still read an old copy. It also does not keep one client's reads in order across replicas, and a client that has lost its remembered version gets no protection.",
+ "cost": "The client or a session store must remember the last version written, and every answer must carry a version. A read that finds a copy behind costs an extra round trip to the leader, so many reads just after writes load the leader.",
+ "breaks_when": "The client forgets its version, for example on a new device or after clearing its session, so nothing says how fresh an answer must be. The leader is unreachable, so a read that finds a copy behind has nowhere newer to go.",
+ "flow": [
+  {
+   "tag": "write",
+   "label": "The client sends its change to the leader"
+  },
+  {
+   "tag": "write_acked",
+   "label": "The leader numbers the change and confirms it, and the client keeps that version"
+  },
+  {
+   "tag": "read",
+   "label": "A later read goes to whichever replica the balancer picks"
+  },
+  {
+   "tag": "read_redirected",
+   "label": "The answer's version is below the client's own, so the client asks the leader instead"
+  },
+  {
+   "tag": "read_resolved",
+   "label": "An answer at least as new as the client's own change is shown"
+  }
+ ],
+ "lanes": [
+  {
+   "name": "parent",
+   "kind": "client"
+  },
+  {
+   "name": "leader",
+   "kind": "node"
+  },
+  {
+   "name": "r2",
+   "kind": "node"
+  },
+  {
+   "name": "r3",
+   "kind": "node"
+  }
+ ],
+ "confused_with": [
+  {
+   "id": "monotonic_reads",
+   "difference": "Monotonic reads promise that what a client sees never goes backwards between its reads, even when it never wrote anything. Read-your-writes compares each answer with the client's own latest write."
+  },
+  {
+   "id": "quorum_reads_writes",
+   "difference": "Quorum overlap makes any reader see acknowledged writes by asking several replicas. Read-your-writes protects one client by remembering its own version, and can ask a single replica."
+  }
+ ],
+ "requires": [
+  "single_leader_failover"
+ ],
+ "path": "replication_and_sharding",
+ "level": 2,
+ "plain": "You change something and the system says it is saved. Your next look may be answered by a replica that has not heard yet. So remember the version you were given. If a replica shows an older one, ask the leader.",
+ "everyday": "You change your seat on a coach booking and the clerk says done. A desk upstairs still prints the old seat. You keep the receipt number. If a desk shows an older one, you ask the head desk.",
+ "terms": [
+  "leader",
+  "replica",
+  "session guarantee",
+  "version"
+ ],
+ "deep_dive": [
+  {
+   "point": "Session guarantees are four separate promises",
+   "why": "Terry and colleagues defined read your writes, monotonic reads, writes follow reads and monotonic writes for Bayou. Each can be kept alone. Keeping one does not give the others, so a client may see its own change yet still watch other values go backwards."
+  },
+  {
+   "point": "Sticky routing is cheaper but guesses at the lag",
+   "why": "Sending a user's reads to the leader for a fixed time after each write needs no version. The window must exceed the replication lag, and lag has no upper bound in a bad moment. Carrying the version stays correct however long the lag lasts."
+  },
+  {
+   "point": "The remembered version lives in the session",
+   "why": "A second device or a cleared session starts with no version, so its first read can be older than a change made moments before on the phone. Storing the last written version with the user's account closes that gap at the price of a lookup."
+  },
+  {
+   "point": "A timestamp as the token can demand an answer nobody has",
+   "why": "If the client's token is a clock time and the clocks disagree, the token can name a moment later than every replica's newest write. Every read is then redirected to the leader, which turns a cheap check into a load problem."
+  }
+ ],
+ "origin": {
+  "title": "Session Guarantees for Weakly Consistent Replicated Data",
+  "authors": "Douglas B. Terry et al.",
+  "year": 1994,
+  "url": "https://doi.org/10.1109/PDIS.1994.331722"
+ },
+ "references": [
+  {
+   "title": "Session Guarantees for Weakly Consistent Replicated Data, Douglas B. Terry et al., PDIS 1994",
+   "url": "https://doi.org/10.1109/PDIS.1994.331722",
+   "kind": "paper"
+  },
+  {
+   "title": "Managing Update Conflicts in Bayou, a Weakly Connected Replicated Storage System, Douglas B. Terry et al., SOSP 1995",
+   "url": "https://doi.org/10.1145/224056.224070",
+   "kind": "paper"
+  },
+  {
+   "title": "Designing Data-Intensive Applications, 1st ed., ch. 5: Replication",
+   "url": "https://martin.kleppmann.com/",
+   "kind": "book"
+  }
+ ],
+ "chapters": {
+  "1": [
+   5
+  ]
+ },
+ "chapter_checked": [
+  {
+   "by": "main session (owner-delegated 2026-12-03), against the 1st-edition contents pages",
+   "date": "2026-12-04",
+   "edition": "1",
+   "hash": "f2bc03c3eead9a168950974c7e44d832c24bd3764dccebdd112af6c40aa185be"
+  }
+ ],
+ "checks": [
+  {
+   "question": "The leader confirmed version 5 of your change. A replica answers a read with version 4. What should your client do?",
+   "options": [
+    {
+     "text": "Show version 4, since the replica answered",
+     "correct": false,
+     "why": "Version 4 is older than the change you were told was saved, so your own change would appear to vanish."
+    },
+    {
+     "text": "Ask the leader, which holds version 5 or newer",
+     "correct": true,
+     "why": "The answer is below the version the client was given, so it cannot be shown. The leader has every acknowledged change."
+    },
+    {
+     "text": "Wait for the replica to answer again",
+     "correct": false,
+     "why": "The same replica may stay behind for as long as the lag lasts, and waiting gives no promise."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "A client's read returns version 7, and the client's own last write was version 5. What happens?",
+   "options": [
+    {
+     "text": "The client shows version 7",
+     "correct": true,
+     "why": "Someone else's later write is newer than the client's own, so the answer meets the promise."
+    },
+    {
+     "text": "The client asks the leader because 7 differs from 5",
+     "correct": false,
+     "why": "The check is for answers below the client's version. A higher one is fine."
+    },
+    {
+     "text": "The client rejects it as a conflict",
+     "correct": false,
+     "why": "A newer version is not a conflict with an older write the client made."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "A user changes a setting on a phone, then opens the site on a laptop. Why might the laptop show the old setting?",
+   "options": [
+    {
+     "text": "The laptop's session holds no version from the phone",
+     "correct": true,
+     "why": "The remembered version lived in the phone's session, so the laptop has nothing to compare an answer against."
+    },
+    {
+     "text": "The leader dropped the change",
+     "correct": false,
+     "why": "The leader acknowledged the change. Only the laptop's check is missing."
+    },
+    {
+     "text": "Replicas never copy a setting",
+     "correct": false,
+     "why": "They do copy it, only later than the laptop's read."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "Why can sending a user's reads to the leader for five seconds after each write still fail?",
+   "options": [
+    {
+     "text": "Replication lag can exceed five seconds",
+     "correct": true,
+     "why": "The window is a guess at the lag. A longer lag lets a later read reach a copy that is still behind."
+    },
+    {
+     "text": "The leader cannot serve reads",
+     "correct": false,
+     "why": "The leader holds the newest data and can serve them."
+    },
+    {
+     "text": "Five seconds is too short for any write to finish",
+     "correct": false,
+     "why": "The write is already acknowledged. The trouble is the copies, not the write."
+    }
+   ],
+   "level": 3
+  }
+ ],
+ "pitch": {
+  "prompt": "In 60 seconds, explain to a colleague why a user can lose sight of their own change when reads go to any replica, and how remembering a version fixes it.",
+  "rubric": [
+   "Tells the pickup-stop story: the leader confirms, a lagging replica answers the reload",
+   "Says the client keeps the version it was acknowledged and compares each answer with it",
+   "Says a behind answer goes to the leader, which holds every acknowledged change",
+   "Names the cost: extra round trips to the leader and a version kept per session"
+  ]
+ },
+ "predict": {
+  "question": "Without the check, which stop does the parent see after reloading from r2?",
+  "options": [
+   {
+    "text": "Oak St, the stop just confirmed",
+    "correct": false,
+    "why": "The leader confirmed it, but r2 receives the change about 250 ms later and the reload comes 40 ms after the change."
+   },
+   {
+    "text": "Elm St, the old stop",
+    "correct": true,
+    "why": "r2 has not yet received version 2, so it answers from its old copy, and the parent has nothing to compare it with."
+   },
+   {
+    "text": "An error, because the copies disagree",
+    "correct": false,
+    "why": "A replica that answers does not know another copy is newer, so nothing raises an error."
+   }
+  ],
+  "why_prompt": "With the check, the same reload showed Oak St. How did the parent know r2's answer was too old?",
+  "why_answer": "The leader gave the parent version 2 when it confirmed the change. r2 answered with version 1, which is lower, so the parent asked the leader, which holds every confirmed change."
+ },
+ "example": {
+  "file": "example.go",
+  "run": "go run ./patterns/read_your_writes",
+  "expect": "A school keeps each child's bus pickup stop on three copies: the leader, r2 and r3.\nA parent changes the stop from Elm St (version 1) to Oak St, and the leader confirms at once.\nThe leader copies each change to r2 about 250 ms later.\n40 ms after the change, the parent reloads the page, and the load balancer sends the read to r2.\n\nwithout a check on the parent's own change\n  change confirmed: true (version 2)\n  reload answered by r2 with Elm St (version 1): stale\n  messages sent: 6\n\nwith a check on the parent's own change\n  change confirmed: true (version 2)\n  r2 answered with an older version, so the read went to the leader\n  reload answered by leader with Oak St (version 2): fresh\n  messages sent: 8\n\nThe leader confirmed version 2 before the page was reloaded.\nWithout the check, r2 answered from a copy that had not received it yet.\nWith it, the parent sees the version it was given and asks the leader when a copy is behind.\n",
+  "glosses": {
+   "without a check on the parent's own change": "The parent shows whatever answer arrives, without comparing it to the version the leader gave.",
+   "with a check on the parent's own change": "The parent remembers the version the leader confirmed and refuses any answer below it.",
+   "change confirmed: true (version 2)": "The leader stored the change as version 2 and told the parent so.",
+   "reload answered by r2 with Elm St (version 1): stale": "r2 had not received the change yet, so it answered with the old stop, and the parent showed it.",
+   "r2 answered with an older version, so the read went to the leader": "Version 1 is below the parent's version 2, so the parent did not show it and asked the leader.",
+   "reload answered by leader with Oak St (version 2): fresh": "The leader holds the confirmed change, so the parent sees its own stop again.",
+   "messages sent: 6": "Change, confirmation, two copies, and one read with its answer.",
+   "messages sent: 8": "Two more messages: the second read to the leader and its answer."
+  }
+ },
+ "compare_why": {
+  "prompt": "The checking arm sent extra messages in some cases and none in others. Which cases cost it nothing?",
+  "answer": "Cases where the balancer picked the leader, or a replica that had already received the change. The first answer was then at least as new as the parent's version, so no second read was needed."
+ },
+ "reviewed": {
+  "by": "main session (owner-delegated): read prose, sources (DOIs checked on Crossref), comparison",
+  "date": "2026-12-04"
+ },
+ "overlap_checked": {
+  "date": "2026-12-04",
+  "hash": "de1b51533df42438197b5d7ed45b1ab863666dbdd50d6b567d9d9828d2360481",
+  "source": "owner-provided 1st-edition PDF, text extracted outside the repo, scanned by the main session 2026-12-04"
+ }
+}

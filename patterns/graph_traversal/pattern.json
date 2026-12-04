@@ -1,0 +1,266 @@
+{
+ "id": "graph_traversal",
+ "title": "Graph traversal queries",
+ "aliases": [
+  "recursive query",
+  "traversal query",
+  "graph walk"
+ ],
+ "canonical": "Graph traversal query",
+ "summary": "Send the question to the data instead of following references from the client. A traversal query names a start and how far to go, and the server walks the references next to its disk and returns the set. The client makes one round trip instead of one per record.",
+ "problem": "A college lists, for each course, the courses it builds on. A client wants every course the capstone depends on within three steps. Each reply names only direct prerequisites, so the client asks about them one at a time, each ask a round trip. In the example that is 16 round trips and 185 ms for one question.",
+ "use_when": "Questions follow references through several steps, and what to ask next depends on what each step finds, as with prerequisites, supply chains or ownership. The client and the data are a network hop apart, and the server can walk the records itself.",
+ "not_for": "Single lookups and questions one step deep, where one round trip is enough either way. Also very deep or wide walks on a busy server, where one query holds it for a long time. Data with few references is served by plain lookups or joins.",
+ "cost": "The server does the walking, so a deep query occupies it for the whole walk: in the example the longest request grows from 1 ms to 16 ms. The server needs a query language or walk operation. The records read stay the same; only the round trips go.",
+ "breaks_when": "A walk fans out so far that one query reads most of the data and starves other requests. Or the graph has cycles and the walk keeps no record of nodes it has seen, so it never ends. A depth limit and a visited set guard against both.",
+ "flow": [
+  {
+   "tag": "hop_lookup",
+   "label": "Without the query, the client asks the server for one course's list of prerequisites"
+  },
+  {
+   "tag": "query_sent",
+   "label": "With the query, the client sends the start course and the depth, once"
+  },
+  {
+   "tag": "server_walk",
+   "label": "The server reads each list it needs from its own disk and follows the references"
+  },
+  {
+   "tag": "answer_ready",
+   "label": "The client has every course within the depth"
+  }
+ ],
+ "lanes": [
+  {
+   "name": "client",
+   "kind": "client"
+  },
+  {
+   "name": "server",
+   "kind": "node"
+  },
+  {
+   "name": "disk",
+   "kind": "storage"
+  }
+ ],
+ "confused_with": [
+  {
+   "id": "normalised_vs_denormalised",
+   "difference": "Denormalising copies data into each record so that one read is enough. A traversal query leaves the data where it is and moves the walk to it. The first costs storage and writes, the second costs server time."
+  },
+  {
+   "id": "tail_latency_hedging",
+   "difference": "Hedging sends a second copy of a slow request to cut the wait for one reply. A traversal query removes the waits between replies by asking one question instead of many."
+  }
+ ],
+ "requires": [],
+ "path": "storage_and_encoding",
+ "level": 2,
+ "plain": "A traversal follows references from a start record, hop by hop. Asking for each record from a distant client costs a round trip per hop. A traversal query sends the start and the depth once, and the server walks the references and sends back the set.",
+ "everyday": "To list the courses a capstone needs, a student phones the office to ask what one course builds on. She hangs up, then phones again for each one. A clerk who looks it all up and calls back is quicker.",
+ "terms": [
+  "round trip",
+  "traversal"
+ ],
+ "deep_dive": [
+  {
+   "point": "Round trips go, reads stay",
+   "why": "The server reads the same 16 lists in both arms, as the example prints. What disappears is the network wait between them: the client no longer pays a round trip for each list. The saving grows with depth and with the distance to the server."
+  },
+  {
+   "point": "A visited set and a depth limit keep a walk finite",
+   "why": "Two paths can lead to one course, and a graph with cycles can lead back to where it began. The walk keeps the set of nodes it has seen and stops at the depth asked for. The example's graph has no cycles, but the set still counts a shared course once."
+  },
+  {
+   "point": "A deep walk holds the server",
+   "why": "One request now carries the whole walk, so the server is busy for every list it reads, in one stretch. The example prints the longest request: 1 ms for lookups, 16 ms for the query. Real servers cap the depth, the records visited or the time a query may take."
+  },
+  {
+   "point": "Gremlin describes the walk as steps",
+   "why": "The Gremlin paper treats a traversal as a program of steps that a machine runs next to the data. The example reduces that to one step repeated to a depth. A richer language can filter, count or branch at each step, still in one round trip."
+  }
+ ],
+ "origin": {
+  "title": "The Gremlin Graph Traversal Machine and Language",
+  "authors": "Marko A. Rodriguez",
+  "year": 2015,
+  "url": "https://doi.org/10.1145/2815072.2815073"
+ },
+ "references": [
+  {
+   "title": "The Gremlin Graph Traversal Machine and Language, Marko A. Rodriguez, DBPL 2015",
+   "url": "https://arxiv.org/abs/1508.03843",
+   "kind": "paper"
+  },
+  {
+   "title": "Designing Data-Intensive Applications, 1st ed., ch. 2: Data Models and Query Languages",
+   "url": "https://martin.kleppmann.com/",
+   "kind": "book"
+  }
+ ],
+ "chapters": {
+  "1": [
+   2
+  ]
+ },
+ "chapter_checked": [
+  {
+   "by": "main session (owner-delegated 2026-12-03), against the 1st-edition contents pages",
+   "date": "2026-12-04",
+   "edition": "1",
+   "hash": "d82438eb1f965237c2e020de6f56ca2fa8865fac1cec98006b1d70f6a58321c4"
+  }
+ ],
+ "checks": [
+  {
+   "question": "Why must the client send its lookups one after another?",
+   "options": [
+    {
+     "text": "Each reply names the courses to ask about next",
+     "correct": true,
+     "why": "The client cannot know the next course until the reply arrives, so each ask waits for the one before."
+    },
+    {
+     "text": "The server can answer only one client",
+     "correct": false,
+     "why": "The server could answer many; the order comes from what each reply says, not from a limit."
+    },
+    {
+     "text": "The disk can read one list at a time",
+     "correct": false,
+     "why": "The disk is not the limit; the wait is the network round trip between asks."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "What does a traversal query send to the server?",
+   "options": [
+    {
+     "text": "The start course and how many steps to go, once",
+     "correct": true,
+     "why": "That is the whole question; the server finds the rest by following references."
+    },
+    {
+     "text": "Every course on the way, as it is found",
+     "correct": false,
+     "why": "That is what the client does when it follows references itself, one round trip each."
+    },
+    {
+     "text": "The whole graph, to be walked on the client",
+     "correct": false,
+     "why": "That would move the data to the walk, which is the opposite of the pattern."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "The example's server reads 16 lists in both arms. What does the query save?",
+   "options": [
+    {
+     "text": "15 of the 16 round trips",
+     "correct": true,
+     "why": "One request replaces the 16, so the waits between lookups disappear while the reads stay."
+    },
+    {
+     "text": "Most of the disk reads",
+     "correct": false,
+     "why": "Both arms read the same 16 lists; the query only moves the reading to one request."
+    },
+    {
+     "text": "The time the server spends",
+     "correct": false,
+     "why": "The server spends the same on reads; its longest single request gets longer."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "What does a traversal query cost?",
+   "options": [
+    {
+     "text": "One long request can keep the server busy",
+     "correct": true,
+     "why": "The whole walk runs as one request, so other requests wait behind it."
+    },
+    {
+     "text": "More disk reads than lookups",
+     "correct": false,
+     "why": "The reads are the same in both arms."
+    },
+    {
+     "text": "A larger answer than lookups would give",
+     "correct": false,
+     "why": "Both return the same set of courses."
+    }
+   ],
+   "level": 3
+  }
+ ],
+ "pitch": {
+  "prompt": "In 60 seconds, explain to a colleague why following references from a client is slow and how a traversal query fixes it.",
+  "rubric": [
+   "Says each reply names the next records to ask about, so the client needs a round trip per hop",
+   "Describes the query: the start and the depth sent once, the server walking next to its disk",
+   "Says the server still reads the same records; what goes is the network waits",
+   "Names the cost: one long request holds the server, and a walk needs a depth limit and a visited set"
+  ]
+ },
+ "predict": {
+  "question": "Following references from the client, how many round trips does the example need?",
+  "options": [
+   {
+    "text": "One: the reply lists every course needed",
+    "correct": false,
+    "why": "A reply names only a course's direct prerequisites, so the courses behind them are still unknown."
+   },
+   {
+    "text": "Three: one for each step",
+    "correct": false,
+    "why": "A step holds several courses, and each needs its own list, which the client asks for one at a time."
+   },
+   {
+    "text": "16: one for each list it needs",
+    "correct": true,
+    "why": "The capstone and each course within two steps needs its list asked for; the last step is only named."
+   }
+  ],
+  "why_prompt": "The query took one round trip, yet the server still read 16 lists. What did the query save?",
+  "why_answer": "The network waits. The server reads the same lists next to its disk, but the client no longer waits a round trip between them. The price is one long request that keeps the server busy for 16 ms."
+ },
+ "example": {
+  "file": "example.go",
+  "run": "go run ./patterns/graph_traversal",
+  "trace_filter": [
+   "send",
+   "mark"
+  ],
+  "expect": "A college lists, for each of its 400 courses, 4 courses it builds on.\nCourse 399 is the capstone. The registrar wants every course\nit depends on within 3 steps, directly or through others.\nThe course lists are kept on a server. A message to it and back takes 2 to 20 ms.\nThe server spends 1 ms reading one course's list from its disk.\n\nwithout a traversal query (the client asks for one course at a time)\n  requests sent, each a round trip: 16\n  courses found: 44\n  virtual ms until the client has the answer: 185\n  course lists read by the server: 16\n  longest single request on the server: 1 ms\n  answers that differed from the true set: 0\n\nwith a traversal query (the server follows the references)\n  requests sent, each a round trip: 1\n  courses found: 44\n  virtual ms until the client has the answer: 26\n  course lists read by the server: 16\n  longest single request on the server: 16 ms\n  answers that differed from the true set: 0\n\nA reply names a course's direct prerequisites, and the next course to ask about depends on it.\nSo the client's questions go one after another, each needing a round trip.\nA traversal query hands the whole question to the server, next to the disk.\nThe server reads the same lists either way, and one request keeps it busy longer.\n",
+  "glosses": {
+   "without a traversal query (the client asks for one course at a time)": "The client has only the course lists on the server. It asks for one list, reads the reply, then asks for the next.",
+   "with a traversal query (the server follows the references)": "The client sends the start course and the depth, and the server follows the references itself.",
+   "requests sent, each a round trip: 16": "Sixteen asks, each waiting for its reply before the next could be sent.",
+   "requests sent, each a round trip: 1": "A single ask carried the whole question.",
+   "virtual ms until the client has the answer: 185": "The sixteen round trips happen one after another, so their waits add up.",
+   "virtual ms until the client has the answer: 26": "One round trip, plus the time the server spent reading the 16 lists.",
+   "course lists read by the server: 16": "The server read the same lists in both arms.",
+   "longest single request on the server: 16 ms": "The whole walk is one request, so the server was busy for all of it. This is what the query costs."
+  }
+ },
+ "compare_why": {
+  "prompt": "The query answered sooner at every depth of 3 or more, yet its longest server request was longer at all of them. Why?",
+  "answer": "One request now carries the whole walk, so the server is busy for every list it reads, in one stretch. The lookups were short and spread out. The query trades many waits on the network for one long job on the server."
+ },
+ "headline_metric": "virtual_ms_to_answer",
+ "reviewed": {
+  "by": "main session (owner-delegated): read prose, sources (DOIs checked on Crossref), comparison",
+  "date": "2026-12-04"
+ },
+ "overlap_checked": {
+  "date": "2026-12-04",
+  "hash": "ee4c09d7e1f932dfb49f88c64598497656fddc9541b1a57c10c353dcdc50c337",
+  "source": "owner-provided 1st-edition PDF, text extracted outside the repo, scanned by the main session 2026-12-04"
+ }
+}

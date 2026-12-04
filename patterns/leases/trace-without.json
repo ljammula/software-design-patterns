@@ -1,0 +1,152 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "leases",
+  "scenario": "without",
+  "seed": 7,
+  "example_sha256": "22a70bf4c0596f733918d718ef03c6026df371ae06b776bd7e10cb01b94f4479",
+  "stdout": "\nwithout leases (the display keeps its copy until told otherwise)\n  inspector's answer arrived at 234 ms\n  reads that started after the answer: 56\n  showing the old limit: 56\n  with no answer: 0\n",
+  "outcome": "with no answer: 0",
+  "steps": [
+    {
+      "n": 1,
+      "at": 0,
+      "lane": "display",
+      "name": "send main.fetch",
+      "to": "server",
+      "input": "{0}"
+    },
+    {
+      "n": 2,
+      "at": 1,
+      "lane": "display",
+      "name": "deliver main.fetch",
+      "to": "server",
+      "input": "{0}"
+    },
+    {
+      "n": 3,
+      "at": 1,
+      "lane": "server",
+      "name": "mark leased"
+    },
+    {
+      "n": 4,
+      "at": 1,
+      "lane": "server",
+      "name": "send main.grant",
+      "to": "display",
+      "input": "{0 80 1 0}"
+    },
+    {
+      "n": 5,
+      "at": 4,
+      "lane": "server",
+      "name": "deliver main.grant",
+      "to": "display",
+      "input": "{0 80 1 0}"
+    },
+    {
+      "n": 6,
+      "at": 215,
+      "lane": "server",
+      "name": "fault-start partition",
+      "to": "display"
+    },
+    {
+      "n": 7,
+      "at": 225,
+      "lane": "inspector",
+      "name": "mark change_sent"
+    },
+    {
+      "n": 8,
+      "at": 225,
+      "lane": "inspector",
+      "name": "send main.change",
+      "to": "server",
+      "input": "{60}"
+    },
+    {
+      "n": 9,
+      "at": 230,
+      "lane": "inspector",
+      "name": "deliver main.change",
+      "to": "server",
+      "input": "{60}"
+    },
+    {
+      "n": 10,
+      "at": 230,
+      "lane": "server",
+      "name": "mark applied"
+    },
+    {
+      "n": 11,
+      "at": 230,
+      "lane": "server",
+      "name": "send main.changed",
+      "to": "inspector",
+      "input": "{}"
+    },
+    {
+      "n": 12,
+      "at": 230,
+      "lane": "server",
+      "name": "send main.invalidate",
+      "to": "display",
+      "input": "{2}"
+    },
+    {
+      "n": 13,
+      "at": 230,
+      "lane": "server",
+      "name": "drop partition",
+      "to": "display",
+      "input": "{2}"
+    },
+    {
+      "n": 14,
+      "at": 234,
+      "lane": "server",
+      "name": "deliver main.changed",
+      "to": "inspector",
+      "input": "{}"
+    },
+    {
+      "n": 15,
+      "at": 250,
+      "lane": "display",
+      "name": "mark read_after_ack"
+    },
+    {
+      "n": 16,
+      "at": 515,
+      "lane": "server",
+      "name": "fault-end partition",
+      "to": "display"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "leased",
+      "first": 1,
+      "last": 6
+    },
+    {
+      "tag": "change_sent",
+      "first": 7,
+      "last": 9
+    },
+    {
+      "tag": "applied",
+      "first": 10,
+      "last": 14
+    },
+    {
+      "tag": "read_after_ack",
+      "first": 15,
+      "last": 16
+    }
+  ]
+}

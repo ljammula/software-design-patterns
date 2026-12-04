@@ -1,0 +1,240 @@
+{
+  "kind": "cost",
+  "without": "hash mod N",
+  "with": "hash ring",
+  "distribution": "No faults. Each case places 10000 keys on N servers, adds one server, and places the keys again. N is 4, 16 or 64 and the ring has 1, 16 or 128 points per server; each of the nine pairs runs with four seeds, which change every key and server name. The mod N arm does not use the points setting.",
+  "metrics": [
+    {
+      "name": "keys_moved",
+      "unit": "keys",
+      "better": "lower"
+    },
+    {
+      "name": "busiest_server_per_thousand_of_even_share",
+      "unit": "per thousand",
+      "better": "lower"
+    }
+  ],
+  "arms": {
+    "without": {
+      "all": {
+        "cases": 36,
+        "correct": 36,
+        "errors": 0,
+        "acked": 360000,
+        "attempted": 360000,
+        "metrics": [
+          {
+            "name": "keys_moved",
+            "min": 7891,
+            "n": 36,
+            "median": 9409,
+            "max": 9853
+          },
+          {
+            "name": "busiest_server_per_thousand_of_even_share",
+            "min": 1009,
+            "n": 36,
+            "median": 1064,
+            "max": 1280
+          }
+        ]
+      },
+      "fault": {
+        "cases": 0,
+        "correct": 0,
+        "errors": 0,
+        "acked": 0,
+        "attempted": 0,
+        "metrics": [
+          {
+            "name": "keys_moved",
+            "n": 0
+          },
+          {
+            "name": "busiest_server_per_thousand_of_even_share",
+            "n": 0
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 36,
+        "correct": 36,
+        "errors": 0,
+        "acked": 360000,
+        "attempted": 360000,
+        "metrics": [
+          {
+            "name": "keys_moved",
+            "min": 7891,
+            "n": 36,
+            "median": 9409,
+            "max": 9853
+          },
+          {
+            "name": "busiest_server_per_thousand_of_even_share",
+            "min": 1009,
+            "n": 36,
+            "median": 1064,
+            "max": 1280
+          }
+        ]
+      }
+    },
+    "with": {
+      "all": {
+        "cases": 36,
+        "correct": 36,
+        "errors": 0,
+        "acked": 360000,
+        "attempted": 360000,
+        "metrics": [
+          {
+            "name": "keys_moved",
+            "min": 54,
+            "n": 36,
+            "median": 564,
+            "max": 8339
+          },
+          {
+            "name": "busiest_server_per_thousand_of_even_share",
+            "min": 1097,
+            "n": 36,
+            "median": 1490,
+            "max": 8300
+          }
+        ]
+      },
+      "fault": {
+        "cases": 0,
+        "correct": 0,
+        "errors": 0,
+        "acked": 0,
+        "attempted": 0,
+        "metrics": [
+          {
+            "name": "keys_moved",
+            "n": 0
+          },
+          {
+            "name": "busiest_server_per_thousand_of_even_share",
+            "n": 0
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 36,
+        "correct": 36,
+        "errors": 0,
+        "acked": 360000,
+        "attempted": 360000,
+        "metrics": [
+          {
+            "name": "keys_moved",
+            "min": 54,
+            "n": 36,
+            "median": 564,
+            "max": 8339
+          },
+          {
+            "name": "busiest_server_per_thousand_of_even_share",
+            "min": 1097,
+            "n": 36,
+            "median": 1490,
+            "max": 8300
+          }
+        ]
+      }
+    }
+  },
+  "claim": {
+    "ok": true,
+    "statement": "With 16 or more points per server the ring moved at most 2K/(N+1) keys in 24 of 24 cases, and hash mod N moved at least K/2 keys in 36 of 36 cases (K = 10000). With one point per server (12 cases) the ring moved more than 2K/(N+1) keys in 2, and its busiest server held more than mod N's in 12; that server held up to 8300 per thousand of an even share with one point, 1969 with 16 or more points, and 1280 under mod N."
+  },
+  "params": [
+    {
+      "name": "servers",
+      "rows": [
+        {
+          "value": 4,
+          "without": [
+            7994,
+            1022
+          ],
+          "with": [
+            1891,
+            1204
+          ],
+          "loses": false
+        },
+        {
+          "value": 16,
+          "without": [
+            9409,
+            1064
+          ],
+          "with": [
+            570,
+            1490
+          ],
+          "loses": false
+        },
+        {
+          "value": 64,
+          "without": [
+            9839,
+            1176
+          ],
+          "with": [
+            156,
+            1794
+          ],
+          "loses": false
+        }
+      ],
+      "claim_metric": "keys_moved"
+    },
+    {
+      "name": "points_per_server",
+      "rows": [
+        {
+          "value": 1,
+          "without": [
+            9409,
+            1052
+          ],
+          "with": [
+            376,
+            3544
+          ],
+          "loses": true
+        },
+        {
+          "value": 16,
+          "without": [
+            9399,
+            1064
+          ],
+          "with": [
+            617,
+            1490
+          ],
+          "loses": true
+        },
+        {
+          "value": 128,
+          "without": [
+            9394,
+            1054
+          ],
+          "with": [
+            554,
+            1191
+          ],
+          "loses": true
+        }
+      ],
+      "claim_metric": "busiest_server_per_thousand_of_even_share"
+    }
+  ]
+}

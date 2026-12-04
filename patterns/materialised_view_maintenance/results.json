@@ -1,0 +1,293 @@
+{
+  "kind": "cost",
+  "without": "each board adds up every delivery page",
+  "with": "the totals are stored and adjusted at each update",
+  "distribution": "No faults. Each case has 100 updates, each a new delivery or, with probability 0.1, the voiding of a delivery still on record, mixed with 2, 20 or 200 board views in a random order, on a register that starts with 64, 256 or 1024 deliveries. Deliveries are 1 to 50 kilos of one of five materials, drawn evenly. Each point has two seeds, which change the deliveries, the order and the voids. Eight deliveries share a page and nothing is cached: every board and every update reads from the disk.",
+  "metrics": [
+    {
+      "name": "disk_ops_per_board",
+      "unit": "operations",
+      "better": "lower"
+    },
+    {
+      "name": "disk_ops_per_update",
+      "unit": "operations",
+      "better": "lower"
+    },
+    {
+      "name": "total_disk_ops",
+      "unit": "operations",
+      "better": "lower"
+    }
+  ],
+  "arms": {
+    "without": {
+      "all": {
+        "cases": 18,
+        "correct": 18,
+        "errors": 0,
+        "acked": 3132,
+        "attempted": 3132,
+        "metrics": [
+          {
+            "name": "disk_ops_per_board",
+            "min": 11,
+            "n": 18,
+            "median": 37,
+            "max": 139
+          },
+          {
+            "name": "disk_ops_per_update",
+            "min": 2,
+            "n": 18,
+            "median": 2,
+            "max": 2
+          },
+          {
+            "name": "total_disk_ops",
+            "min": 223,
+            "n": 18,
+            "median": 966,
+            "max": 27023
+          }
+        ]
+      },
+      "fault": {
+        "cases": 0,
+        "correct": 0,
+        "errors": 0,
+        "acked": 0,
+        "attempted": 0,
+        "metrics": [
+          {
+            "name": "disk_ops_per_board",
+            "n": 0
+          },
+          {
+            "name": "disk_ops_per_update",
+            "n": 0
+          },
+          {
+            "name": "total_disk_ops",
+            "n": 0
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 18,
+        "correct": 18,
+        "errors": 0,
+        "acked": 3132,
+        "attempted": 3132,
+        "metrics": [
+          {
+            "name": "disk_ops_per_board",
+            "min": 11,
+            "n": 18,
+            "median": 37,
+            "max": 139
+          },
+          {
+            "name": "disk_ops_per_update",
+            "min": 2,
+            "n": 18,
+            "median": 2,
+            "max": 2
+          },
+          {
+            "name": "total_disk_ops",
+            "min": 223,
+            "n": 18,
+            "median": 966,
+            "max": 27023
+          }
+        ]
+      }
+    },
+    "with": {
+      "all": {
+        "cases": 18,
+        "correct": 18,
+        "errors": 0,
+        "acked": 3132,
+        "attempted": 3132,
+        "metrics": [
+          {
+            "name": "disk_ops_per_board",
+            "min": 1,
+            "n": 18,
+            "median": 1,
+            "max": 1
+          },
+          {
+            "name": "disk_ops_per_update",
+            "min": 4,
+            "n": 18,
+            "median": 4,
+            "max": 4
+          },
+          {
+            "name": "total_disk_ops",
+            "min": 402,
+            "n": 18,
+            "median": 420,
+            "max": 600
+          }
+        ]
+      },
+      "fault": {
+        "cases": 0,
+        "correct": 0,
+        "errors": 0,
+        "acked": 0,
+        "attempted": 0,
+        "metrics": [
+          {
+            "name": "disk_ops_per_board",
+            "n": 0
+          },
+          {
+            "name": "disk_ops_per_update",
+            "n": 0
+          },
+          {
+            "name": "total_disk_ops",
+            "n": 0
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 18,
+        "correct": 18,
+        "errors": 0,
+        "acked": 3132,
+        "attempted": 3132,
+        "metrics": [
+          {
+            "name": "disk_ops_per_board",
+            "min": 1,
+            "n": 18,
+            "median": 1,
+            "max": 1
+          },
+          {
+            "name": "disk_ops_per_update",
+            "min": 4,
+            "n": 18,
+            "median": 4,
+            "max": 4
+          },
+          {
+            "name": "total_disk_ops",
+            "min": 402,
+            "n": 18,
+            "median": 420,
+            "max": 600
+          }
+        ]
+      }
+    }
+  },
+  "claim": {
+    "ok": true,
+    "statement": "With the view, total disk operations were lower in 12 of 12 cases with 20 or more boards per 100 updates, and higher in 4 of 4 cases with 2 boards per 100 updates on a table of 256 deliveries or fewer."
+  },
+  "params": [
+    {
+      "name": "boards_per_100_updates",
+      "rows": [
+        {
+          "value": 2,
+          "without": [
+            35,
+            2,
+            271
+          ],
+          "with": [
+            1,
+            4,
+            402
+          ],
+          "loses": true
+        },
+        {
+          "value": 20,
+          "without": [
+            38,
+            2,
+            966
+          ],
+          "with": [
+            1,
+            4,
+            420
+          ],
+          "loses": false
+        },
+        {
+          "value": 200,
+          "without": [
+            37,
+            2,
+            7672
+          ],
+          "with": [
+            1,
+            4,
+            600
+          ],
+          "loses": false
+        }
+      ],
+      "claim_metric": "total_disk_ops"
+    },
+    {
+      "name": "deliveries_at_start",
+      "rows": [
+        {
+          "value": 64,
+          "without": [
+            14,
+            2,
+            488
+          ],
+          "with": [
+            1,
+            4,
+            420
+          ],
+          "loses": false
+        },
+        {
+          "value": 256,
+          "without": [
+            37,
+            2,
+            966
+          ],
+          "with": [
+            1,
+            4,
+            420
+          ],
+          "loses": false
+        },
+        {
+          "value": 1024,
+          "without": [
+            134,
+            2,
+            2887
+          ],
+          "with": [
+            1,
+            4,
+            420
+          ],
+          "loses": false
+        }
+      ],
+      "claim_metric": "total_disk_ops"
+    }
+  ]
+}

@@ -1,0 +1,282 @@
+{
+  "kind": "cost",
+  "without": "range sharding",
+  "with": "hash sharding",
+  "distribution": "No faults. Each case checks in 4000 wristband numbers out of 65536 and makes scans of 100 numbers in a row at random places. The key pattern is 0 for numbers drawn uniformly, 1 for one run of consecutive numbers, or 2 for four runs of 1000 at random places. Scans are 0, 20 or 100 per thousand check-ins, that is 0, 80 or 400 scans. There are 4, 8 or 16 desks. Each of the 27 combinations runs with two seeds, which move every run and change the hash.",
+  "metrics": [
+    {
+      "name": "busiest_desk_per_thousand_of_even_share",
+      "unit": "per thousand",
+      "better": "lower"
+    },
+    {
+      "name": "desks_asked_per_scan_in_hundredths",
+      "unit": "hundredths",
+      "better": "lower"
+    }
+  ],
+  "arms": {
+    "without": {
+      "all": {
+        "cases": 54,
+        "correct": 54,
+        "errors": 0,
+        "acked": 216000,
+        "attempted": 216000,
+        "metrics": [
+          {
+            "name": "busiest_desk_per_thousand_of_even_share",
+            "min": 1013,
+            "n": 54,
+            "median": 3000,
+            "max": 14404
+          },
+          {
+            "name": "desks_asked_per_scan_in_hundredths",
+            "min": 100,
+            "n": 36,
+            "median": 101,
+            "max": 106
+          }
+        ]
+      },
+      "fault": {
+        "cases": 0,
+        "correct": 0,
+        "errors": 0,
+        "acked": 0,
+        "attempted": 0,
+        "metrics": [
+          {
+            "name": "busiest_desk_per_thousand_of_even_share",
+            "n": 0
+          },
+          {
+            "name": "desks_asked_per_scan_in_hundredths",
+            "n": 0
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 54,
+        "correct": 54,
+        "errors": 0,
+        "acked": 216000,
+        "attempted": 216000,
+        "metrics": [
+          {
+            "name": "busiest_desk_per_thousand_of_even_share",
+            "min": 1013,
+            "n": 54,
+            "median": 3000,
+            "max": 14404
+          },
+          {
+            "name": "desks_asked_per_scan_in_hundredths",
+            "min": 100,
+            "n": 36,
+            "median": 101,
+            "max": 106
+          }
+        ]
+      }
+    },
+    "with": {
+      "all": {
+        "cases": 54,
+        "correct": 54,
+        "errors": 0,
+        "acked": 216000,
+        "attempted": 216000,
+        "metrics": [
+          {
+            "name": "busiest_desk_per_thousand_of_even_share",
+            "min": 1010,
+            "n": 54,
+            "median": 1070,
+            "max": 1172
+          },
+          {
+            "name": "desks_asked_per_scan_in_hundredths",
+            "min": 400,
+            "n": 36,
+            "median": 800,
+            "max": 1600
+          }
+        ]
+      },
+      "fault": {
+        "cases": 0,
+        "correct": 0,
+        "errors": 0,
+        "acked": 0,
+        "attempted": 0,
+        "metrics": [
+          {
+            "name": "busiest_desk_per_thousand_of_even_share",
+            "n": 0
+          },
+          {
+            "name": "desks_asked_per_scan_in_hundredths",
+            "n": 0
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 54,
+        "correct": 54,
+        "errors": 0,
+        "acked": 216000,
+        "attempted": 216000,
+        "metrics": [
+          {
+            "name": "busiest_desk_per_thousand_of_even_share",
+            "min": 1010,
+            "n": 54,
+            "median": 1070,
+            "max": 1172
+          },
+          {
+            "name": "desks_asked_per_scan_in_hundredths",
+            "min": 400,
+            "n": 36,
+            "median": 800,
+            "max": 1600
+          }
+        ]
+      }
+    }
+  },
+  "claim": {
+    "ok": true,
+    "statement": "Hashing kept the busiest desk within 1300 per thousand of an even share in 54 of 54 cases (worst 1172). Range sharding put at least 2000 per thousand on one desk in 18 of 18 sequential cases (least 4000). A scan visited at most 2 desks under ranges in 36 of 36 cases with scans, and at least 90 percent of the desks under hashing in 36 of those 36. With uniformly random numbers the busiest hash desk carried more than the busiest range desk in 8 of 18 cases."
+  },
+  "params": [
+    {
+      "name": "key_pattern",
+      "rows": [
+        {
+          "value": 0,
+          "without": [
+            1088,
+            100
+          ],
+          "with": [
+            1068,
+            800
+          ],
+          "loses": false
+        },
+        {
+          "value": 1,
+          "without": [
+            7250,
+            101
+          ],
+          "with": [
+            1074,
+            800
+          ],
+          "loses": false
+        },
+        {
+          "value": 2,
+          "without": [
+            3000,
+            101
+          ],
+          "with": [
+            1060,
+            800
+          ],
+          "loses": false
+        }
+      ],
+      "claim_metric": "busiest_desk_per_thousand_of_even_share"
+    },
+    {
+      "name": "scans_per_thousand",
+      "rows": [
+        {
+          "value": 0,
+          "without": [
+            3000,
+            0
+          ],
+          "with": [
+            1070,
+            0
+          ],
+          "loses": false
+        },
+        {
+          "value": 20,
+          "without": [
+            2000,
+            100
+          ],
+          "with": [
+            1050,
+            800
+          ],
+          "loses": true
+        },
+        {
+          "value": 100,
+          "without": [
+            4000,
+            101
+          ],
+          "with": [
+            1068,
+            800
+          ],
+          "loses": true
+        }
+      ],
+      "claim_metric": "desks_asked_per_scan_in_hundredths"
+    },
+    {
+      "name": "desks",
+      "rows": [
+        {
+          "value": 4,
+          "without": [
+            2000,
+            100
+          ],
+          "with": [
+            1031,
+            400
+          ],
+          "loses": false
+        },
+        {
+          "value": 8,
+          "without": [
+            2000,
+            100
+          ],
+          "with": [
+            1070,
+            800
+          ],
+          "loses": false
+        },
+        {
+          "value": 16,
+          "without": [
+            4000,
+            101
+          ],
+          "with": [
+            1108,
+            1597
+          ],
+          "loses": false
+        }
+      ],
+      "claim_metric": "busiest_desk_per_thousand_of_even_share"
+    }
+  ]
+}

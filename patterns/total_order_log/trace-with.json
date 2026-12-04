@@ -1,0 +1,470 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "total_order_log",
+  "scenario": "with",
+  "seed": 7,
+  "example_sha256": "951bbae0eccbe4e8f57716f88ec70032c3b4472b37703f5799f4cfcfcaab859d",
+  "stdout": "\nwith a sequencer (one numbered order, applied in number order)\n  window-1 applied 1 2 3 4 5 6 and charges 114 coins\n  window-2 applied 1 2 3 4 5 6 and charges 114 coins\n  window-3 applied 1 2 3 4 5 6 and charges 114 coins\n  all windows charge the same: yes\n",
+  "outcome": "all windows charge the same: yes",
+  "steps": [
+    {
+      "n": 1,
+      "at": 0,
+      "lane": "manager-a",
+      "name": "fault-start delay",
+      "to": "window-2"
+    },
+    {
+      "n": 2,
+      "at": 0,
+      "lane": "sequencer",
+      "name": "fault-start delay",
+      "to": "window-2"
+    },
+    {
+      "n": 3,
+      "at": 0,
+      "lane": "manager-a",
+      "name": "mark send"
+    },
+    {
+      "n": 4,
+      "at": 0,
+      "lane": "manager-a",
+      "name": "send main.update",
+      "to": "sequencer",
+      "input": "{1 add 3}"
+    },
+    {
+      "n": 5,
+      "at": 1,
+      "lane": "manager-a",
+      "name": "deliver main.update",
+      "to": "sequencer",
+      "input": "{1 add 3}"
+    },
+    {
+      "n": 6,
+      "at": 1,
+      "lane": "sequencer",
+      "name": "mark ordered"
+    },
+    {
+      "n": 7,
+      "at": 1,
+      "lane": "sequencer",
+      "name": "send main.sequenced",
+      "to": "window-1",
+      "input": "{1 {1 add 3}}"
+    },
+    {
+      "n": 8,
+      "at": 1,
+      "lane": "sequencer",
+      "name": "send main.sequenced",
+      "to": "window-2",
+      "input": "{1 {1 add 3}}"
+    },
+    {
+      "n": 9,
+      "at": 1,
+      "lane": "sequencer",
+      "name": "send main.sequenced",
+      "to": "window-3",
+      "input": "{1 {1 add 3}}"
+    },
+    {
+      "n": 10,
+      "at": 4,
+      "lane": "sequencer",
+      "name": "deliver main.sequenced",
+      "to": "window-1",
+      "input": "{1 {1 add 3}}"
+    },
+    {
+      "n": 11,
+      "at": 5,
+      "lane": "sequencer",
+      "name": "deliver main.sequenced",
+      "to": "window-3",
+      "input": "{1 {1 add 3}}"
+    },
+    {
+      "n": 12,
+      "at": 15,
+      "lane": "manager-b",
+      "name": "send main.update",
+      "to": "sequencer",
+      "input": "{2 double 0}"
+    },
+    {
+      "n": 13,
+      "at": 21,
+      "lane": "manager-b",
+      "name": "deliver main.update",
+      "to": "sequencer",
+      "input": "{2 double 0}"
+    },
+    {
+      "n": 14,
+      "at": 21,
+      "lane": "sequencer",
+      "name": "send main.sequenced",
+      "to": "window-1",
+      "input": "{2 {2 double 0}}"
+    },
+    {
+      "n": 15,
+      "at": 21,
+      "lane": "sequencer",
+      "name": "send main.sequenced",
+      "to": "window-2",
+      "input": "{2 {2 double 0}}"
+    },
+    {
+      "n": 16,
+      "at": 21,
+      "lane": "sequencer",
+      "name": "send main.sequenced",
+      "to": "window-3",
+      "input": "{2 {2 double 0}}"
+    },
+    {
+      "n": 17,
+      "at": 23,
+      "lane": "sequencer",
+      "name": "deliver main.sequenced",
+      "to": "window-3",
+      "input": "{2 {2 double 0}}"
+    },
+    {
+      "n": 18,
+      "at": 29,
+      "lane": "sequencer",
+      "name": "deliver main.sequenced",
+      "to": "window-1",
+      "input": "{2 {2 double 0}}"
+    },
+    {
+      "n": 19,
+      "at": 30,
+      "lane": "manager-a",
+      "name": "send main.update",
+      "to": "sequencer",
+      "input": "{3 add 2}"
+    },
+    {
+      "n": 20,
+      "at": 33,
+      "lane": "manager-a",
+      "name": "deliver main.update",
+      "to": "sequencer",
+      "input": "{3 add 2}"
+    },
+    {
+      "n": 21,
+      "at": 33,
+      "lane": "sequencer",
+      "name": "send main.sequenced",
+      "to": "window-1",
+      "input": "{3 {3 add 2}}"
+    },
+    {
+      "n": 22,
+      "at": 33,
+      "lane": "sequencer",
+      "name": "send main.sequenced",
+      "to": "window-2",
+      "input": "{3 {3 add 2}}"
+    },
+    {
+      "n": 23,
+      "at": 33,
+      "lane": "sequencer",
+      "name": "send main.sequenced",
+      "to": "window-3",
+      "input": "{3 {3 add 2}}"
+    },
+    {
+      "n": 24,
+      "at": 34,
+      "lane": "sequencer",
+      "name": "deliver main.sequenced",
+      "to": "window-2",
+      "input": "{3 {3 add 2}}"
+    },
+    {
+      "n": 25,
+      "at": 39,
+      "lane": "sequencer",
+      "name": "deliver main.sequenced",
+      "to": "window-3",
+      "input": "{3 {3 add 2}}"
+    },
+    {
+      "n": 26,
+      "at": 42,
+      "lane": "sequencer",
+      "name": "deliver main.sequenced",
+      "to": "window-1",
+      "input": "{3 {3 add 2}}"
+    },
+    {
+      "n": 27,
+      "at": 45,
+      "lane": "manager-b",
+      "name": "send main.update",
+      "to": "sequencer",
+      "input": "{4 double 0}"
+    },
+    {
+      "n": 28,
+      "at": 46,
+      "lane": "sequencer",
+      "name": "deliver main.sequenced",
+      "to": "window-2",
+      "input": "{1 {1 add 3}}"
+    },
+    {
+      "n": 29,
+      "at": 46,
+      "lane": "window-2",
+      "name": "mark out_of_order"
+    },
+    {
+      "n": 30,
+      "at": 54,
+      "lane": "manager-b",
+      "name": "deliver main.update",
+      "to": "sequencer",
+      "input": "{4 double 0}"
+    },
+    {
+      "n": 31,
+      "at": 54,
+      "lane": "sequencer",
+      "name": "send main.sequenced",
+      "to": "window-1",
+      "input": "{4 {4 double 0}}"
+    },
+    {
+      "n": 32,
+      "at": 54,
+      "lane": "sequencer",
+      "name": "send main.sequenced",
+      "to": "window-2",
+      "input": "{4 {4 double 0}}"
+    },
+    {
+      "n": 33,
+      "at": 54,
+      "lane": "sequencer",
+      "name": "send main.sequenced",
+      "to": "window-3",
+      "input": "{4 {4 double 0}}"
+    },
+    {
+      "n": 34,
+      "at": 60,
+      "lane": "manager-a",
+      "name": "send main.update",
+      "to": "sequencer",
+      "input": "{5 add 1}"
+    },
+    {
+      "n": 35,
+      "at": 60,
+      "lane": "sequencer",
+      "name": "deliver main.sequenced",
+      "to": "window-1",
+      "input": "{4 {4 double 0}}"
+    },
+    {
+      "n": 36,
+      "at": 61,
+      "lane": "sequencer",
+      "name": "deliver main.sequenced",
+      "to": "window-3",
+      "input": "{4 {4 double 0}}"
+    },
+    {
+      "n": 37,
+      "at": 62,
+      "lane": "manager-a",
+      "name": "deliver main.update",
+      "to": "sequencer",
+      "input": "{5 add 1}"
+    },
+    {
+      "n": 38,
+      "at": 62,
+      "lane": "sequencer",
+      "name": "send main.sequenced",
+      "to": "window-1",
+      "input": "{5 {5 add 1}}"
+    },
+    {
+      "n": 39,
+      "at": 62,
+      "lane": "sequencer",
+      "name": "send main.sequenced",
+      "to": "window-2",
+      "input": "{5 {5 add 1}}"
+    },
+    {
+      "n": 40,
+      "at": 62,
+      "lane": "sequencer",
+      "name": "send main.sequenced",
+      "to": "window-3",
+      "input": "{5 {5 add 1}}"
+    },
+    {
+      "n": 41,
+      "at": 68,
+      "lane": "sequencer",
+      "name": "deliver main.sequenced",
+      "to": "window-1",
+      "input": "{5 {5 add 1}}"
+    },
+    {
+      "n": 42,
+      "at": 69,
+      "lane": "sequencer",
+      "name": "deliver main.sequenced",
+      "to": "window-3",
+      "input": "{5 {5 add 1}}"
+    },
+    {
+      "n": 43,
+      "at": 75,
+      "lane": "manager-b",
+      "name": "send main.update",
+      "to": "sequencer",
+      "input": "{6 double 0}"
+    },
+    {
+      "n": 44,
+      "at": 78,
+      "lane": "sequencer",
+      "name": "deliver main.sequenced",
+      "to": "window-2",
+      "input": "{2 {2 double 0}}"
+    },
+    {
+      "n": 45,
+      "at": 79,
+      "lane": "manager-b",
+      "name": "deliver main.update",
+      "to": "sequencer",
+      "input": "{6 double 0}"
+    },
+    {
+      "n": 46,
+      "at": 79,
+      "lane": "sequencer",
+      "name": "send main.sequenced",
+      "to": "window-1",
+      "input": "{6 {6 double 0}}"
+    },
+    {
+      "n": 47,
+      "at": 79,
+      "lane": "sequencer",
+      "name": "send main.sequenced",
+      "to": "window-2",
+      "input": "{6 {6 double 0}}"
+    },
+    {
+      "n": 48,
+      "at": 79,
+      "lane": "sequencer",
+      "name": "send main.sequenced",
+      "to": "window-3",
+      "input": "{6 {6 double 0}}"
+    },
+    {
+      "n": 49,
+      "at": 80,
+      "lane": "sequencer",
+      "name": "deliver main.sequenced",
+      "to": "window-1",
+      "input": "{6 {6 double 0}}"
+    },
+    {
+      "n": 50,
+      "at": 82,
+      "lane": "sequencer",
+      "name": "deliver main.sequenced",
+      "to": "window-2",
+      "input": "{5 {5 add 1}}"
+    },
+    {
+      "n": 51,
+      "at": 87,
+      "lane": "sequencer",
+      "name": "deliver main.sequenced",
+      "to": "window-3",
+      "input": "{6 {6 double 0}}"
+    },
+    {
+      "n": 52,
+      "at": 133,
+      "lane": "sequencer",
+      "name": "deliver main.sequenced",
+      "to": "window-2",
+      "input": "{4 {4 double 0}}"
+    },
+    {
+      "n": 53,
+      "at": 173,
+      "lane": "sequencer",
+      "name": "deliver main.sequenced",
+      "to": "window-2",
+      "input": "{6 {6 double 0}}"
+    },
+    {
+      "n": 54,
+      "at": 173,
+      "lane": "window-2",
+      "name": "mark all_applied"
+    },
+    {
+      "n": 55,
+      "at": 1000,
+      "lane": "manager-a",
+      "name": "fault-end delay",
+      "to": "window-2"
+    },
+    {
+      "n": 56,
+      "at": 1000,
+      "lane": "sequencer",
+      "name": "fault-end delay",
+      "to": "window-2"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "send",
+      "first": 1,
+      "last": 5
+    },
+    {
+      "tag": "ordered",
+      "first": 6,
+      "last": 28
+    },
+    {
+      "tag": "out_of_order",
+      "first": 29,
+      "last": 53
+    },
+    {
+      "tag": "all_applied",
+      "first": 54,
+      "last": 56
+    }
+  ]
+}

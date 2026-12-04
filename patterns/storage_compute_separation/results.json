@@ -1,0 +1,293 @@
+{
+  "kind": "cost",
+  "without": "each collection lives on one machine's own disk",
+  "with": "every collection lives in a shared store; machines fetch from it",
+  "distribution": "No faults. The archive holds 48 collections of 100 MB on 4 machines. At 20 ms, 1, 4 or 12 machines are added. Then 300 reads arrive, one every 2 ms, each for a collection drawn evenly from the 48. A read is a scan of the whole collection with probability 0, 0.1 or 0.5, and otherwise a lookup of one small record. A machine's disk moves 4 MB per ms and the network 2 MB per ms; an added machine takes 10 ms to start. Without shared storage a collection moves from the busiest machine to an added one, one at a time per sending machine, and reads go to the machine that holds the collection at that moment. With shared storage reads go to the running machines in turn. Each message takes 1 to 10 ms. All nine pairs run with four seeds; both arms of a case see the same reads.",
+  "metrics": [
+    {
+      "name": "bytes_moved_mb",
+      "unit": "MB",
+      "better": "lower"
+    },
+    {
+      "name": "mean_read_ms",
+      "unit": "ms",
+      "better": "lower"
+    },
+    {
+      "name": "ms_until_added_ready",
+      "unit": "ms",
+      "better": "lower"
+    }
+  ],
+  "arms": {
+    "without": {
+      "all": {
+        "cases": 36,
+        "correct": 36,
+        "errors": 0,
+        "acked": 10800,
+        "attempted": 10800,
+        "metrics": [
+          {
+            "name": "bytes_moved_mb",
+            "min": 900,
+            "n": 36,
+            "median": 2400,
+            "max": 3600
+          },
+          {
+            "name": "mean_read_ms",
+            "min": 12,
+            "n": 36,
+            "median": 15,
+            "max": 26
+          },
+          {
+            "name": "ms_until_added_ready",
+            "min": 160,
+            "n": 36,
+            "median": 310,
+            "max": 460
+          }
+        ]
+      },
+      "fault": {
+        "cases": 0,
+        "correct": 0,
+        "errors": 0,
+        "acked": 0,
+        "attempted": 0,
+        "metrics": [
+          {
+            "name": "bytes_moved_mb",
+            "n": 0
+          },
+          {
+            "name": "mean_read_ms",
+            "n": 0
+          },
+          {
+            "name": "ms_until_added_ready",
+            "n": 0
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 36,
+        "correct": 36,
+        "errors": 0,
+        "acked": 10800,
+        "attempted": 10800,
+        "metrics": [
+          {
+            "name": "bytes_moved_mb",
+            "min": 900,
+            "n": 36,
+            "median": 2400,
+            "max": 3600
+          },
+          {
+            "name": "mean_read_ms",
+            "min": 12,
+            "n": 36,
+            "median": 15,
+            "max": 26
+          },
+          {
+            "name": "ms_until_added_ready",
+            "min": 160,
+            "n": 36,
+            "median": 310,
+            "max": 460
+          }
+        ]
+      }
+    },
+    "with": {
+      "all": {
+        "cases": 36,
+        "correct": 36,
+        "errors": 0,
+        "acked": 10800,
+        "attempted": 10800,
+        "metrics": [
+          {
+            "name": "bytes_moved_mb",
+            "min": 0,
+            "n": 36,
+            "median": 0,
+            "max": 0
+          },
+          {
+            "name": "mean_read_ms",
+            "min": 24,
+            "n": 36,
+            "median": 29,
+            "max": 51
+          },
+          {
+            "name": "ms_until_added_ready",
+            "min": 10,
+            "n": 36,
+            "median": 10,
+            "max": 10
+          }
+        ]
+      },
+      "fault": {
+        "cases": 0,
+        "correct": 0,
+        "errors": 0,
+        "acked": 0,
+        "attempted": 0,
+        "metrics": [
+          {
+            "name": "bytes_moved_mb",
+            "n": 0
+          },
+          {
+            "name": "mean_read_ms",
+            "n": 0
+          },
+          {
+            "name": "ms_until_added_ready",
+            "n": 0
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 36,
+        "correct": 36,
+        "errors": 0,
+        "acked": 10800,
+        "attempted": 10800,
+        "metrics": [
+          {
+            "name": "bytes_moved_mb",
+            "min": 0,
+            "n": 36,
+            "median": 0,
+            "max": 0
+          },
+          {
+            "name": "mean_read_ms",
+            "min": 24,
+            "n": 36,
+            "median": 29,
+            "max": 51
+          },
+          {
+            "name": "ms_until_added_ready",
+            "min": 10,
+            "n": 36,
+            "median": 10,
+            "max": 10
+          }
+        ]
+      }
+    }
+  },
+  "claim": {
+    "ok": true,
+    "statement": "With shared storage no data moved when machines were added in 36 of 36 cases, while machines with their own disks moved data in 36. The added machines were ready within 20 ms in 36 cases (slowest: 10 ms); with own disks they took longer in 36 cases (fastest: 160 ms). The price is a slower read: the mean read with shared storage was 11 to 25 ms above the mean read with own disks, within 45 ms in 36 cases."
+  },
+  "params": [
+    {
+      "name": "machines_added",
+      "rows": [
+        {
+          "value": 1,
+          "without": [
+            900,
+            15,
+            160
+          ],
+          "with": [
+            0,
+            29,
+            10
+          ],
+          "loses": false
+        },
+        {
+          "value": 4,
+          "without": [
+            2400,
+            14,
+            310
+          ],
+          "with": [
+            0,
+            29,
+            10
+          ],
+          "loses": false
+        },
+        {
+          "value": 12,
+          "without": [
+            3600,
+            15,
+            460
+          ],
+          "with": [
+            0,
+            29,
+            10
+          ],
+          "loses": false
+        }
+      ],
+      "claim_metric": "bytes_moved_mb"
+    },
+    {
+      "name": "scans_per_thousand",
+      "rows": [
+        {
+          "value": 0,
+          "without": [
+            2400,
+            13,
+            310
+          ],
+          "with": [
+            0,
+            25,
+            10
+          ],
+          "loses": true
+        },
+        {
+          "value": 100,
+          "without": [
+            2400,
+            15,
+            310
+          ],
+          "with": [
+            0,
+            29,
+            10
+          ],
+          "loses": true
+        },
+        {
+          "value": 500,
+          "without": [
+            2400,
+            24,
+            310
+          ],
+          "with": [
+            0,
+            48,
+            10
+          ],
+          "loses": true
+        }
+      ],
+      "claim_metric": "mean_read_ms"
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "shuffle_sort_merge_join",
+  "scenario": "with",
+  "seed": 7,
+  "example_sha256": "25441b169fe2886210579d010157b89e9055eab3a657456858a9497a8e616494",
+  "stdout": "\nwith a shuffle and sort-merge\n  key comparisons: 327\n  records held by the busiest worker: 26\n  results sheet rows: 40\n  same rows as the single worker: true\n",
+  "outcome": "key comparisons: 327",
+  "steps": [
+    {
+      "n": 1,
+      "at": 0,
+      "lane": "input",
+      "name": "mark shuffle"
+    },
+    {
+      "n": 2,
+      "at": 1,
+      "lane": "worker-1",
+      "name": "mark sort"
+    },
+    {
+      "n": 3,
+      "at": 1,
+      "lane": "worker-1",
+      "name": "mark merge"
+    },
+    {
+      "n": 4,
+      "at": 1,
+      "lane": "worker-1",
+      "name": "result joined",
+      "input": "rows=5"
+    },
+    {
+      "n": 5,
+      "at": 1,
+      "lane": "worker-2",
+      "name": "result joined",
+      "input": "rows=10"
+    },
+    {
+      "n": 6,
+      "at": 1,
+      "lane": "worker-3",
+      "name": "result joined",
+      "input": "rows=14"
+    },
+    {
+      "n": 7,
+      "at": 1,
+      "lane": "worker-4",
+      "name": "result joined",
+      "input": "rows=11"
+    },
+    {
+      "n": 8,
+      "at": 1,
+      "lane": "worker-4",
+      "name": "mark joined"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "shuffle",
+      "first": 1,
+      "last": 1
+    },
+    {
+      "tag": "sort",
+      "first": 2,
+      "last": 2
+    },
+    {
+      "tag": "merge",
+      "first": 3,
+      "last": 7
+    },
+    {
+      "tag": "joined",
+      "first": 8,
+      "last": 8
+    }
+  ]
+}

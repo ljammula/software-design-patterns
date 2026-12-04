@@ -1,0 +1,218 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "local_vs_global_index",
+  "scenario": "with",
+  "seed": 7,
+  "example_sha256": "0769df7e7a07d2c62d8910b12d860e8c478cb4979283882c001a1eb93fbccea8",
+  "stdout": "\nwith a global index\n  lookup basil: asked 1 cabinet, found 3 packets\n  lookup basil: asked 1 cabinet, found 4 packets\n  lookup dill: asked 1 cabinet, found 3 packets\n  lookup chard: asked 1 cabinet, found 3 packets\n  every lookup found all the packets filed so far: true\n  messages for the lookups: 8\n  messages for the new packets: 12\n",
+  "outcome": "messages for the new packets: 12",
+  "steps": [
+    {
+      "n": 1,
+      "at": 0,
+      "lane": "client",
+      "name": "mark query"
+    },
+    {
+      "n": 2,
+      "at": 0,
+      "lane": "client",
+      "name": "send main.queryReq",
+      "to": "shard-1",
+      "input": "{0 basil}"
+    },
+    {
+      "n": 3,
+      "at": 1,
+      "lane": "shard-1",
+      "name": "send main.queryResp",
+      "to": "client",
+      "input": "{0 [1 5 7]}"
+    },
+    {
+      "n": 4,
+      "at": 4,
+      "lane": "client",
+      "name": "mark answered"
+    },
+    {
+      "n": 5,
+      "at": 9,
+      "lane": "client",
+      "name": "mark write"
+    },
+    {
+      "n": 6,
+      "at": 9,
+      "lane": "client",
+      "name": "send main.putReq",
+      "to": "shard-2",
+      "input": "{1 {9 basil}}"
+    },
+    {
+      "n": 7,
+      "at": 14,
+      "lane": "shard-2",
+      "name": "send main.indexAdd",
+      "to": "shard-1",
+      "input": "{1 basil 9}"
+    },
+    {
+      "n": 8,
+      "at": 18,
+      "lane": "shard-1",
+      "name": "send main.indexAck",
+      "to": "shard-2",
+      "input": "{1}"
+    },
+    {
+      "n": 9,
+      "at": 24,
+      "lane": "shard-2",
+      "name": "send main.putAck",
+      "to": "client",
+      "input": "{1}"
+    },
+    {
+      "n": 10,
+      "at": 32,
+      "lane": "client",
+      "name": "mark stored"
+    },
+    {
+      "n": 11,
+      "at": 37,
+      "lane": "client",
+      "name": "send main.queryReq",
+      "to": "shard-1",
+      "input": "{2 basil}"
+    },
+    {
+      "n": 12,
+      "at": 44,
+      "lane": "shard-1",
+      "name": "send main.queryResp",
+      "to": "client",
+      "input": "{2 [1 5 7 9]}"
+    },
+    {
+      "n": 13,
+      "at": 51,
+      "lane": "client",
+      "name": "send main.putReq",
+      "to": "shard-1",
+      "input": "{3 {10 dill}}"
+    },
+    {
+      "n": 14,
+      "at": 54,
+      "lane": "shard-1",
+      "name": "send main.indexAdd",
+      "to": "shard-4",
+      "input": "{3 dill 10}"
+    },
+    {
+      "n": 15,
+      "at": 63,
+      "lane": "shard-4",
+      "name": "send main.indexAck",
+      "to": "shard-1",
+      "input": "{3}"
+    },
+    {
+      "n": 16,
+      "at": 64,
+      "lane": "shard-1",
+      "name": "send main.putAck",
+      "to": "client",
+      "input": "{3}"
+    },
+    {
+      "n": 17,
+      "at": 75,
+      "lane": "client",
+      "name": "send main.queryReq",
+      "to": "shard-4",
+      "input": "{4 dill}"
+    },
+    {
+      "n": 18,
+      "at": 84,
+      "lane": "shard-4",
+      "name": "send main.queryResp",
+      "to": "client",
+      "input": "{4 [3 6 10]}"
+    },
+    {
+      "n": 19,
+      "at": 95,
+      "lane": "client",
+      "name": "send main.putReq",
+      "to": "shard-4",
+      "input": "{5 {11 chard}}"
+    },
+    {
+      "n": 20,
+      "at": 104,
+      "lane": "shard-4",
+      "name": "send main.indexAdd",
+      "to": "shard-2",
+      "input": "{5 chard 11}"
+    },
+    {
+      "n": 21,
+      "at": 111,
+      "lane": "shard-2",
+      "name": "send main.indexAck",
+      "to": "shard-4",
+      "input": "{5}"
+    },
+    {
+      "n": 22,
+      "at": 113,
+      "lane": "shard-4",
+      "name": "send main.putAck",
+      "to": "client",
+      "input": "{5}"
+    },
+    {
+      "n": 23,
+      "at": 124,
+      "lane": "client",
+      "name": "send main.queryReq",
+      "to": "shard-2",
+      "input": "{6 chard}"
+    },
+    {
+      "n": 24,
+      "at": 134,
+      "lane": "shard-2",
+      "name": "send main.queryResp",
+      "to": "client",
+      "input": "{6 [2 8 11]}"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "query",
+      "first": 1,
+      "last": 3
+    },
+    {
+      "tag": "answered",
+      "first": 4,
+      "last": 4
+    },
+    {
+      "tag": "write",
+      "first": 5,
+      "last": 9
+    },
+    {
+      "tag": "stored",
+      "first": 10,
+      "last": 24
+    }
+  ]
+}

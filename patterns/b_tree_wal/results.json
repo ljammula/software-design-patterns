@@ -1,0 +1,162 @@
+{
+  "kind": "safety",
+  "without": "pages written in place, one sync per key",
+  "with": "write-ahead log, synced before the pages change",
+  "distribution": "Each fault case crashes the database at a uniform disk operation from the 1st to the 70th; with probability 0.5 it crashes a second time 1 to 30 operations later; and with probability 0.5 the last unsynced page to survive each crash is torn, written only in its first half. Unsynced writes survive a crash one by one, each with probability 0.5. The ten no-fault cases never crash.",
+  "metrics": [
+    {
+      "name": "disk_bytes_written",
+      "unit": "bytes",
+      "better": "lower"
+    },
+    {
+      "name": "syncs",
+      "unit": "syncs",
+      "better": "lower"
+    }
+  ],
+  "arms": {
+    "without": {
+      "all": {
+        "cases": 40,
+        "correct": 29,
+        "errors": 0,
+        "acked": 1284,
+        "attempted": 1440,
+        "metrics": [
+          {
+            "name": "disk_bytes_written",
+            "min": 1152,
+            "n": 40,
+            "median": 4736,
+            "max": 5312
+          },
+          {
+            "name": "syncs",
+            "min": 9,
+            "n": 40,
+            "median": 34,
+            "max": 36
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 19,
+        "errors": 0,
+        "acked": 924,
+        "attempted": 1080,
+        "metrics": [
+          {
+            "name": "disk_bytes_written",
+            "min": 1152,
+            "n": 30,
+            "median": 4672,
+            "max": 4992
+          },
+          {
+            "name": "syncs",
+            "min": 9,
+            "n": 30,
+            "median": 34,
+            "max": 35
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 360,
+        "attempted": 360,
+        "metrics": [
+          {
+            "name": "disk_bytes_written",
+            "min": 4544,
+            "n": 10,
+            "median": 4864,
+            "max": 5312
+          },
+          {
+            "name": "syncs",
+            "min": 36,
+            "n": 10,
+            "median": 36,
+            "max": 36
+          }
+        ]
+      }
+    },
+    "with": {
+      "all": {
+        "cases": 40,
+        "correct": 40,
+        "errors": 0,
+        "acked": 1393,
+        "attempted": 1440,
+        "metrics": [
+          {
+            "name": "disk_bytes_written",
+            "min": 9903,
+            "n": 40,
+            "median": 11751,
+            "max": 13900
+          },
+          {
+            "name": "syncs",
+            "min": 35,
+            "n": 40,
+            "median": 36,
+            "max": 37
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 30,
+        "errors": 0,
+        "acked": 1033,
+        "attempted": 1080,
+        "metrics": [
+          {
+            "name": "disk_bytes_written",
+            "min": 9903,
+            "n": 30,
+            "median": 11852,
+            "max": 13900
+          },
+          {
+            "name": "syncs",
+            "min": 35,
+            "n": 30,
+            "median": 36,
+            "max": 37
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 360,
+        "attempted": 360,
+        "metrics": [
+          {
+            "name": "disk_bytes_written",
+            "min": 10124,
+            "n": 10,
+            "median": 10804,
+            "max": 11756
+          },
+          {
+            "name": "syncs",
+            "min": 36,
+            "n": 10,
+            "median": 36,
+            "max": 36
+          }
+        ]
+      }
+    }
+  }
+}

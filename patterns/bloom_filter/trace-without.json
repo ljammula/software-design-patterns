@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "bloom_filter",
+  "scenario": "without",
+  "seed": 4,
+  "example_sha256": "7d6883a03bc76a98915597bdca6c0311bed0a075c047dbbdd11647da5aa06140",
+  "stdout": "\nwithout a filter (read the page that could hold the number)\n  page reads for the 600 lookups: 4570\n  of those, pages that did not hold the number: 4510\n  pages read for every 1000 drawers that lacked the number: 1000\n  memory held by the filters: 0 bytes\n  lookups answered wrongly: 0\n",
+  "outcome": "lookups answered wrongly: 0",
+  "steps": [
+    {
+      "n": 1,
+      "at": 0,
+      "lane": "store",
+      "name": "mark runs_written"
+    },
+    {
+      "n": 2,
+      "at": 0,
+      "lane": "client",
+      "name": "mark absent_lookup"
+    },
+    {
+      "n": 3,
+      "at": 0,
+      "lane": "client",
+      "name": "mark present_lookup"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "runs_written",
+      "first": 1,
+      "last": 1
+    },
+    {
+      "tag": "absent_lookup",
+      "first": 2,
+      "last": 2
+    },
+    {
+      "tag": "present_lookup",
+      "first": 3,
+      "last": 3
+    }
+  ]
+}

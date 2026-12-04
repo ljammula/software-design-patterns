@@ -1,0 +1,271 @@
+{
+ "id": "column_storage",
+ "title": "Column storage",
+ "aliases": [
+  "column-oriented storage",
+  "columnar storage",
+  "column store"
+ ],
+ "canonical": "Column storage",
+ "summary": "Store a table one column at a time instead of one row at a time. A query that touches few columns reads only those files, and a column with repeated values shrinks into runs. Fetching a whole row costs a page from every column, so row-at-a-time reads get dearer.",
+ "problem": "A swimming meet keeps 12000 results of 12 numbers each, with whole results packed in pages. Adding up one number, the final time, still reads all 12 numbers of every result in the range, because a page holds whole rows. In the example that is 15 pages to total 1200 times, where two pages would hold the times.",
+ "use_when": "Queries add up, average or filter a few columns over many rows, and the tables are wide. Columns hold repeated or sorted values that shrink into runs. Data is loaded in bulk and read far more often than single rows are changed or fetched whole.",
+ "not_for": "Workloads that fetch or change whole rows one at a time, such as pulling up one swimmer's complete record: that touches a page in every column file. Also narrow tables, where a row is small anyway, and tables that change a row at a time.",
+ "cost": "Fetching or rebuilding a whole row reads a page from every column file, as the sweep shows. An insert or update touches every column file. Each file needs its own directory of pages. Runs help only columns that repeat; the others are stored plain.",
+ "breaks_when": "Most queries need most columns, or whole rows, so the files save nothing and every row fetch pays for each column. Or rows arrive one at a time and must be merged into every column file, which slows loading.",
+ "flow": [
+  {
+   "tag": "table_written",
+   "label": "The table is laid out in pages: whole rows together, or a file for each column"
+  },
+  {
+   "tag": "column_compressed",
+   "label": "With column storage, a column that repeats is stored as runs, a value and a count"
+  },
+  {
+   "tag": "column_summed",
+   "label": "The aggregate adds up one column over a range of rows, reading the pages that hold it"
+  },
+  {
+   "tag": "rows_fetched",
+   "label": "The fetch pulls up whole rows, which needs a page from every column"
+  }
+ ],
+ "lanes": [
+  {
+   "name": "client",
+   "kind": "client"
+  },
+  {
+   "name": "store",
+   "kind": "node"
+  },
+  {
+   "name": "disk",
+   "kind": "storage"
+  }
+ ],
+ "confused_with": [
+  {
+   "id": "normalised_vs_denormalised",
+   "difference": "Normalising splits data by entity, so each fact lives in one table. Column storage keeps the same table whole and splits it by column on disk. The two choices are independent."
+  },
+  {
+   "id": "lsm_tree",
+   "difference": "An LSM tree orders whole records by key in sorted runs. Column storage changes how the fields of each record are laid out. They combine: a column store can keep its newest rows in an LSM-like write buffer."
+  }
+ ],
+ "requires": [],
+ "path": "storage_and_encoding",
+ "level": 2,
+ "plain": "A column store keeps each column of a table in its own file. A query that needs one column reads only that file. Repeats are stored as run length encoding, a value and a count. Reading a whole row now takes one page from every column.",
+ "everyday": "A result sheet has a line per swimmer. To total the final times, the timekeeper reads every column of every line. With one list for each column she reads only the times, but one swimmer's whole line needs twelve lists.",
+ "terms": [
+  "column store",
+  "page",
+  "run length encoding"
+ ],
+ "deep_dive": [
+  {
+   "point": "Runs follow the sort order",
+   "why": "A column shrinks into runs only where equal values sit side by side. In the example the heat column repeats in runs of eight and is stored as runs, while the lane cycles and the times are random, so they stay plain. C-Store sorts columns on chosen keys so that more of them repeat."
+  },
+  {
+   "point": "Whole rows pay for every column",
+   "why": "A row is spread over one page in each column file. The example reads 12 pages to fetch one whole result where the row layout reads one. The saving on scans and the loss on single-row reads come from the same choice, which is why the comparison reports both."
+  },
+  {
+   "point": "Rows must line up across files",
+   "why": "The fifth value of every column file belongs to the fifth row. The example keeps the first row of each page in memory, so a row's page is found in each file without reading the others. A column kept in a different order would need a row number beside each value."
+  },
+  {
+   "point": "Writes are the hard part",
+   "why": "An insert touches every column file, and files kept sorted or in runs cannot take a value in the middle cheaply. C-Store takes inserts in a small write store and moves them into the read store in bulk with a tuple mover. The example only reads."
+  }
+ ],
+ "origin": {
+  "title": "C-Store: A Column-oriented DBMS",
+  "authors": "Mike Stonebraker, Daniel J. Abadi, Adam Batkin, Xuedong Chen, Mitch Cherniack, Miguel Ferreira, Edmond Lau, Amerson Lin, Sam Madden, Elizabeth O'Neil, Pat O'Neil, Alex Rasin, Nga Tran, Stan Zdonik",
+  "year": 2005,
+  "url": "https://www.cs.umd.edu/~abadi/papers/vldb.pdf"
+ },
+ "references": [
+  {
+   "title": "C-Store: A Column-oriented DBMS, Stonebraker et al., VLDB 2005",
+   "url": "https://www.cs.umd.edu/~abadi/papers/vldb.pdf",
+   "kind": "paper"
+  },
+  {
+   "title": "Column-stores vs. row-stores: how different are they really?, Abadi, Madden and Hachem, SIGMOD 2008",
+   "url": "https://doi.org/10.1145/1376616.1376712",
+   "kind": "paper"
+  },
+  {
+   "title": "Designing Data-Intensive Applications, 1st ed., ch. 3: Storage and Retrieval",
+   "url": "https://martin.kleppmann.com/",
+   "kind": "book"
+  }
+ ],
+ "chapters": {
+  "1": [
+   3
+  ]
+ },
+ "chapter_checked": [
+  {
+   "by": "main session (owner-delegated 2026-12-03), against the 1st-edition contents pages",
+   "date": "2026-12-04",
+   "edition": "1",
+   "hash": "24c9e2be14c88d04ec9bafdf0019d916054ee1d339aee6aba00c4300871a30e9"
+  }
+ ],
+ "checks": [
+  {
+   "question": "Why does a row layout read so much to total one column?",
+   "options": [
+    {
+     "text": "A page holds whole rows, so it holds every column",
+     "correct": true,
+     "why": "To get the one number from each row the disk must return the page, with all the other numbers on it."
+    },
+    {
+     "text": "It must sort the table first",
+     "correct": false,
+     "why": "Adding up needs no order; the cost is the pages read, not a sort."
+    },
+    {
+     "text": "It cannot tell which rows are in the range",
+     "correct": false,
+     "why": "The range of rows is found directly; the waste is in the columns that come along."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "What does run length encoding store for a column of 800 sevens?",
+   "options": [
+    {
+     "text": "The value 7 and the count 800",
+     "correct": true,
+     "why": "A run is a value with the number of times it repeats, so the whole column is one pair."
+    },
+    {
+     "text": "800 copies of 7 in a smaller type",
+     "correct": false,
+     "why": "That is plain storage; encoding replaces the repeats with a count."
+    },
+    {
+     "text": "Only the first 7",
+     "correct": false,
+     "why": "Without the count the reader could not tell how many rows there are."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "A query fetches one whole row from a table of 12 columns. How many pages does column storage read, compared with rows in pages?",
+   "options": [
+    {
+     "text": "12 pages against 1",
+     "correct": true,
+     "why": "Each column file holds the value in its own page, while the row layout keeps the whole row on one page."
+    },
+    {
+     "text": "1 page against 12",
+     "correct": false,
+     "why": "That reverses it: the column files are separate, so the row layout is the one that needs a single page."
+    },
+    {
+     "text": "The same in both",
+     "correct": false,
+     "why": "The layouts differ exactly here; the sweep shows column storage reading more bytes for whole rows."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "A column of random numbers is stored with run length encoding. What happens?",
+   "options": [
+    {
+     "text": "It takes more room, so the file keeps it plain",
+     "correct": true,
+     "why": "Runs of one value cost a value and a count each, twice the plain size, so the column is stored as it is."
+    },
+    {
+     "text": "It shrinks to a few runs",
+     "correct": false,
+     "why": "Random numbers seldom repeat side by side, so there are almost as many runs as values."
+    },
+    {
+     "text": "It cannot be stored",
+     "correct": false,
+     "why": "Any column can be stored plain; the encoding is only an option."
+    }
+   ],
+   "level": 3
+  }
+ ],
+ "pitch": {
+  "prompt": "In 60 seconds, explain to a colleague why a column layout reads less for a one-column total, and what it costs.",
+  "rubric": [
+   "Says a row layout reads every column of every row in the range because pages hold whole rows",
+   "Describes one file for each column, so only the named column is read",
+   "Mentions runs: repeated values stored once with a count",
+   "Names the cost: whole rows need a page from every column, and writes touch every file"
+  ]
+ },
+ "predict": {
+  "question": "Pages hold whole 12-number results. Pages read to total 1200 final times?",
+  "options": [
+   {
+    "text": "About 2, since only those numbers are needed",
+    "correct": false,
+    "why": "The pages hold whole results, so the disk cannot return only the final times."
+   },
+   {
+    "text": "About 15, since every number comes along",
+    "correct": true,
+    "why": "A result is 48 bytes, so 1200 of them fill 15 pages of 4096 bytes, and all must be read."
+   },
+   {
+    "text": "About 120, one for every ten results",
+    "correct": false,
+    "why": "A page holds 85 whole results, far more than ten."
+   }
+  ],
+  "why_prompt": "The column layout read 2 pages, yet 12 times as many to fetch 20 whole results. Why?",
+  "why_answer": "The final times of 1200 results fill two pages of their own. A whole result is spread over one page in each of 12 files, so fetching one costs 12 pages where the row layout needs one."
+ },
+ "example": {
+  "file": "example.go",
+  "run": "go run ./patterns/column_storage",
+  "trace_filter": [
+   "mark"
+  ],
+  "expect": "A swimming meet records 12000 results. Each result is 12 numbers of 4 bytes:\nsuch as the heat, the lane and the splits, with the final time last.\nResults are kept in the order they were swum, 8 to a heat.\nThe disk reads and writes whole pages of 4096 bytes.\nThe timekeeper adds up the final time of 1200 results in a row,\nthen pulls up 20 whole results at random to print.\n\nwithout column storage (whole results packed in pages)\n  bytes read to add up the final time of 1200 results: 61440\n  bytes read to pull up 20 whole results: 81920\n  bytes stored on disk: 581632\n  answers that differed from the table's own: 0\n\nwith column storage (a file for each column, repeats stored as runs)\n  bytes read to add up the final time of 1200 results: 8192\n  bytes read to pull up 20 whole results: 983040\n  bytes stored on disk: 479232\n  answers that differed from the table's own: 0\n\nWith whole results in a page, adding up one number still reads all 12 numbers of every result.\nWith a file for each column, only the final time's pages are read.\nA column that repeats, such as the heat, is stored as runs and takes less room.\nPulling up a whole result needs one page from every column file, so it reads more.\n",
+  "glosses": {
+   "without column storage (whole results packed in pages)": "Each page holds whole results, so every number of a result sits on the page together.",
+   "with column storage (a file for each column, repeats stored as runs)": "Each column has its own pages. Columns that repeat, such as the heat, are stored as runs.",
+   "bytes read to add up the final time of 1200 results: 61440": "Fifteen pages: every number of the 1200 results came along with the final time.",
+   "bytes read to add up the final time of 1200 results: 8192": "Two pages: only the final time's file was read.",
+   "bytes read to pull up 20 whole results: 81920": "One page for each result, since the row is on a single page.",
+   "bytes read to pull up 20 whole results: 983040": "Twelve pages for each result, one from each column file.",
+   "bytes stored on disk: 479232": "Less than the row layout, because the columns that repeat are stored as runs.",
+   "Pulling up a whole result needs one page from every column file, so it reads more.": "The price of keeping columns apart. It falls on every query that wants whole rows."
+  }
+ },
+ "compare_why": {
+  "prompt": "Column storage read fewer bytes to total a column at all 18 cases, and more to fetch whole rows at all 18. What links the two?",
+  "answer": "Both come from keeping each column apart. A total reads only the files it names. A whole row is spread over every file, so it needs one page from each. The wider the table, the larger both the saving and the loss."
+ },
+ "headline_metric": "aggregate_bytes_read",
+ "reviewed": {
+  "by": "main session (owner-delegated): read prose, sources (DOIs checked on Crossref), comparison",
+  "date": "2026-12-04"
+ },
+ "overlap_checked": {
+  "date": "2026-12-04",
+  "hash": "223bdfcae55bcb1df0b9936827c1c52ce8a7798cf8757faa5d101db0b61d72db",
+  "source": "owner-provided 1st-edition PDF, text extracted outside the repo, scanned by the main session 2026-12-04"
+ }
+}

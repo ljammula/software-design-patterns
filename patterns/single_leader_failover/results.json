@@ -1,0 +1,162 @@
+{
+  "kind": "safety",
+  "without": "acknowledge at once, promote the first answer",
+  "with": "acknowledge after one follower, promote the longest log",
+  "distribution": "Each fault case crashes the main desk at a uniform time of 30 to 125 ms, while the client sends five jobs 25 ms apart from 10 ms. With probability 0.6 for each back desk, the main desk's copies to it also arrive late: a uniform 70 to 150 ms, plus up to 10 ms of jitter. The ten no-fault cases have no crash and no late copies.",
+  "metrics": [
+    {
+      "name": "virtual_ms_per_write",
+      "unit": "ms",
+      "better": "lower"
+    },
+    {
+      "name": "messages",
+      "unit": "messages",
+      "better": "lower"
+    }
+  ],
+  "arms": {
+    "without": {
+      "all": {
+        "cases": 40,
+        "correct": 20,
+        "errors": 0,
+        "acked": 133,
+        "attempted": 200,
+        "metrics": [
+          {
+            "name": "virtual_ms_per_write",
+            "min": 6,
+            "n": 40,
+            "median": 10,
+            "max": 16
+          },
+          {
+            "name": "messages",
+            "min": 22,
+            "n": 40,
+            "median": 29,
+            "max": 43
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 10,
+        "errors": 0,
+        "acked": 83,
+        "attempted": 150,
+        "metrics": [
+          {
+            "name": "virtual_ms_per_write",
+            "min": 6,
+            "n": 30,
+            "median": 9,
+            "max": 16
+          },
+          {
+            "name": "messages",
+            "min": 22,
+            "n": 30,
+            "median": 25,
+            "max": 36
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 50,
+        "attempted": 50,
+        "metrics": [
+          {
+            "name": "virtual_ms_per_write",
+            "min": 8,
+            "n": 10,
+            "median": 11,
+            "max": 12
+          },
+          {
+            "name": "messages",
+            "min": 43,
+            "n": 10,
+            "median": 43,
+            "max": 43
+          }
+        ]
+      }
+    },
+    "with": {
+      "all": {
+        "cases": 40,
+        "correct": 40,
+        "errors": 0,
+        "acked": 89,
+        "attempted": 200,
+        "metrics": [
+          {
+            "name": "virtual_ms_per_write",
+            "min": 14,
+            "n": 28,
+            "median": 21,
+            "max": 95
+          },
+          {
+            "name": "messages",
+            "min": 21,
+            "n": 40,
+            "median": 34,
+            "max": 53
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 30,
+        "errors": 0,
+        "acked": 39,
+        "attempted": 150,
+        "metrics": [
+          {
+            "name": "virtual_ms_per_write",
+            "min": 14,
+            "n": 18,
+            "median": 24,
+            "max": 95
+          },
+          {
+            "name": "messages",
+            "min": 21,
+            "n": 30,
+            "median": 29,
+            "max": 44
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 50,
+        "attempted": 50,
+        "metrics": [
+          {
+            "name": "virtual_ms_per_write",
+            "min": 14,
+            "n": 10,
+            "median": 20,
+            "max": 23
+          },
+          {
+            "name": "messages",
+            "min": 53,
+            "n": 10,
+            "median": 53,
+            "max": 53
+          }
+        ]
+      }
+    }
+  }
+}

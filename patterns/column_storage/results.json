@@ -1,0 +1,291 @@
+{
+  "kind": "cost",
+  "without": "whole rows packed in pages",
+  "with": "a file for each column, repeated values stored as runs",
+  "distribution": "No faults. Each case has 12000 rows of 4, 12 or 32 numbers of 4 bytes. In every fourth column the value is the row number divided by 8, in the next it is the row number modulo 8, and in the rest it is drawn uniformly from a million. A page is 4096 bytes. The aggregate adds up the last column, which is drawn from a million and does not compress, over a run of consecutive rows holding 50, 300 or 1000 in every thousand rows, starting at a uniform row. The fetch reads 20 whole rows drawn uniformly. Memory holds the first row of each column page, so a read goes straight to the one page that holds a row. A column is stored as runs when that takes fewer bytes than its plain numbers. Every combination runs with two seeds. Bytes read count whole pages. There is no cache.",
+  "metrics": [
+    {
+      "name": "aggregate_bytes_read",
+      "unit": "bytes",
+      "better": "lower"
+    },
+    {
+      "name": "whole_row_fetch_bytes_read",
+      "unit": "bytes",
+      "better": "lower"
+    },
+    {
+      "name": "bytes_stored_on_disk",
+      "unit": "bytes",
+      "better": "lower"
+    }
+  ],
+  "arms": {
+    "without": {
+      "all": {
+        "cases": 18,
+        "correct": 18,
+        "errors": 0,
+        "acked": 36,
+        "attempted": 36,
+        "metrics": [
+          {
+            "name": "aggregate_bytes_read",
+            "min": 12288,
+            "n": 18,
+            "median": 176128,
+            "max": 1536000
+          },
+          {
+            "name": "whole_row_fetch_bytes_read",
+            "min": 81920,
+            "n": 18,
+            "median": 81920,
+            "max": 81920
+          },
+          {
+            "name": "bytes_stored_on_disk",
+            "min": 192512,
+            "n": 18,
+            "median": 581632,
+            "max": 1536000
+          }
+        ]
+      },
+      "fault": {
+        "cases": 0,
+        "correct": 0,
+        "errors": 0,
+        "acked": 0,
+        "attempted": 0,
+        "metrics": [
+          {
+            "name": "aggregate_bytes_read",
+            "n": 0
+          },
+          {
+            "name": "whole_row_fetch_bytes_read",
+            "n": 0
+          },
+          {
+            "name": "bytes_stored_on_disk",
+            "n": 0
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 18,
+        "correct": 18,
+        "errors": 0,
+        "acked": 36,
+        "attempted": 36,
+        "metrics": [
+          {
+            "name": "aggregate_bytes_read",
+            "min": 12288,
+            "n": 18,
+            "median": 176128,
+            "max": 1536000
+          },
+          {
+            "name": "whole_row_fetch_bytes_read",
+            "min": 81920,
+            "n": 18,
+            "median": 81920,
+            "max": 81920
+          },
+          {
+            "name": "bytes_stored_on_disk",
+            "min": 192512,
+            "n": 18,
+            "median": 581632,
+            "max": 1536000
+          }
+        ]
+      }
+    },
+    "with": {
+      "all": {
+        "cases": 18,
+        "correct": 18,
+        "errors": 0,
+        "acked": 36,
+        "attempted": 36,
+        "metrics": [
+          {
+            "name": "aggregate_bytes_read",
+            "min": 4096,
+            "n": 18,
+            "median": 16384,
+            "max": 49152
+          },
+          {
+            "name": "whole_row_fetch_bytes_read",
+            "min": 327680,
+            "n": 18,
+            "median": 983040,
+            "max": 2621440
+          },
+          {
+            "name": "bytes_stored_on_disk",
+            "min": 159744,
+            "n": 18,
+            "median": 479232,
+            "max": 1277952
+          }
+        ]
+      },
+      "fault": {
+        "cases": 0,
+        "correct": 0,
+        "errors": 0,
+        "acked": 0,
+        "attempted": 0,
+        "metrics": [
+          {
+            "name": "aggregate_bytes_read",
+            "n": 0
+          },
+          {
+            "name": "whole_row_fetch_bytes_read",
+            "n": 0
+          },
+          {
+            "name": "bytes_stored_on_disk",
+            "n": 0
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 18,
+        "correct": 18,
+        "errors": 0,
+        "acked": 36,
+        "attempted": 36,
+        "metrics": [
+          {
+            "name": "aggregate_bytes_read",
+            "min": 4096,
+            "n": 18,
+            "median": 16384,
+            "max": 49152
+          },
+          {
+            "name": "whole_row_fetch_bytes_read",
+            "min": 327680,
+            "n": 18,
+            "median": 983040,
+            "max": 2621440
+          },
+          {
+            "name": "bytes_stored_on_disk",
+            "min": 159744,
+            "n": 18,
+            "median": 479232,
+            "max": 1277952
+          }
+        ]
+      }
+    }
+  },
+  "claim": {
+    "ok": true,
+    "statement": "Column storage read fewer bytes to add up one column in 18 of 18 cases, and more bytes to fetch whole rows in 18 of 18 cases. Bytes stored are reported and not claimed to be lower."
+  },
+  "params": [
+    {
+      "name": "columns",
+      "rows": [
+        {
+          "value": 4,
+          "without": [
+            61440,
+            81920,
+            192512
+          ],
+          "with": [
+            16384,
+            327680,
+            159744
+          ],
+          "loses": true
+        },
+        {
+          "value": 12,
+          "without": [
+            176128,
+            81920,
+            581632
+          ],
+          "with": [
+            16384,
+            983040,
+            479232
+          ],
+          "loses": true
+        },
+        {
+          "value": 32,
+          "without": [
+            462848,
+            81920,
+            1536000
+          ],
+          "with": [
+            16384,
+            2621440,
+            1277952
+          ],
+          "loses": true
+        }
+      ]
+    },
+    {
+      "name": "share_per_thousand",
+      "rows": [
+        {
+          "value": 50,
+          "without": [
+            32768,
+            81920,
+            581632
+          ],
+          "with": [
+            4096,
+            983040,
+            479232
+          ],
+          "loses": true
+        },
+        {
+          "value": 300,
+          "without": [
+            176128,
+            81920,
+            581632
+          ],
+          "with": [
+            16384,
+            983040,
+            479232
+          ],
+          "loses": true
+        },
+        {
+          "value": 1000,
+          "without": [
+            581632,
+            81920,
+            581632
+          ],
+          "with": [
+            49152,
+            983040,
+            479232
+          ],
+          "loses": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,276 @@
+{
+ "id": "hash_vs_range_sharding",
+ "title": "Hash versus range sharding",
+ "aliases": [
+  "hash partitioning",
+  "key-range partitioning",
+  "range partitioning"
+ ],
+ "canonical": "Hash versus range partitioning",
+ "summary": "Split a key space over shards in one of two ways. Range sharding gives each shard a contiguous slice of keys, so neighbours stay together and scans are cheap. Hash sharding sends each key to the shard its hash picks, which spreads load evenly but scatters neighbours.",
+ "problem": "A festival records check-ins on four desks, each holding a range of wristband numbers. Numbers are handed out in a row, so a burst of arrivals writes to one range and one desk takes every check-in while three sit idle. Hashing would spread the burst, but a request for 100 numbers in a row would then ask every desk.",
+ "use_when": "Choose range sharding when queries read key ranges in order and writes spread across the key space. Choose hash sharding when keys arrive in order or in clusters, such as ids and timestamps, and most reads fetch one key.",
+ "not_for": "Neither scheme fixes one key that is itself hot: all its traffic lands on one shard whichever rule picks it. Hashing also gives up ordered range reads, and ranges alone cannot spread a burst of sequential keys.",
+ "cost": "Range sharding needs split points that follow the data and still leaves the newest range a hot spot. Hash sharding turns every range scan into a request to every shard. Changing the shard count moves keys, and plain hash mod N moves most of them.",
+ "breaks_when": "Keys arrive in sorted order under range sharding, or scans dominate under hash sharding. A skewed key, such as one celebrity id, overloads a single shard under both schemes.",
+ "path": "replication_and_sharding",
+ "level": 1,
+ "requires": [],
+ "terms": [
+  "hash",
+  "hash ring",
+  "hot spot",
+  "range scan",
+  "shard"
+ ],
+ "plain": "Data is too big for one machine, so it is split into shards. You can give each shard a slice of the keys in order, or let a hash scramble the keys over all shards. Slices keep neighbours together. A hash spreads the load.",
+ "everyday": "A coat check hangs coats on four rails by ticket number. A coach party arrives with tickets in a row, so one rail takes every coat. Scrambling spreads the coats, but tickets 40 to 49 are on every rail.",
+ "deep_dive": [
+  {
+   "point": "Hashing destroys key order",
+   "why": "Neighbouring keys land on different shards, so a range read becomes a request to every shard. Some stores hash only the first part of a compound key: one prefix stays on one shard and can still be scanned in order inside it."
+  },
+  {
+   "point": "Range split points must follow the data",
+   "why": "Bigtable cuts a tablet in two when it grows too large and moves one half elsewhere. That bounds size, but a steady append to the top key sends every new write to the last tablet until the next cut."
+  },
+  {
+   "point": "A hot key is not fixed by either scheme",
+   "why": "All traffic for one key lands on one shard whatever the placement rule. A common remedy appends a small random suffix to the key and reads every suffix back, so each read pays a small scan."
+  },
+  {
+   "point": "Changing the shard count moves keys",
+   "why": "Hash mod N reassigns most keys when N changes. Dynamo places keys and nodes on a hash ring instead, so a new node takes over only the stretches it lands on, while a range system moves only boundary slices."
+  }
+ ],
+ "flow": [
+  {
+   "tag": "check_in",
+   "label": "The gate checks guests in and each wristband number picks a desk"
+  },
+  {
+   "tag": "busiest_desk",
+   "label": "The busiest desk's load shows how uneven the burst was"
+  },
+  {
+   "tag": "scan",
+   "label": "The gate asks for 100 numbers in a row"
+  },
+  {
+   "tag": "scan_done",
+   "label": "Every desk that holds one of the numbers has been asked"
+  }
+ ],
+ "lanes": [
+  {
+   "name": "gate",
+   "kind": "client"
+  },
+  {
+   "name": "desk-1",
+   "kind": "node"
+  },
+  {
+   "name": "desk-2",
+   "kind": "node"
+  },
+  {
+   "name": "desk-3",
+   "kind": "node"
+  },
+  {
+   "name": "desk-4",
+   "kind": "node"
+  }
+ ],
+ "confused_with": [
+  {
+   "id": "consistent_hashing",
+   "difference": "Consistent hashing is one way to do hash sharding that moves few keys when a shard is added. This pattern is the earlier choice between hashing and key ranges."
+  },
+  {
+   "id": "request_routing",
+   "difference": "Routing finds which shard holds a key once the keys are placed. This pattern decides how the keys are placed."
+  }
+ ],
+ "origin": {
+  "title": "Bigtable: A Distributed Storage System for Structured Data",
+  "authors": "Fay Chang, Jeffrey Dean, Sanjay Ghemawat, Wilson C. Hsieh, Deborah A. Wallach, Mike Burrows, Tushar Chandra, Andrew Fikes, Robert E. Gruber",
+  "year": 2006,
+  "url": "https://static.googleusercontent.com/media/research.google.com/en//archive/bigtable-osdi06.pdf"
+ },
+ "references": [
+  {
+   "title": "Bigtable: A Distributed Storage System for Structured Data, Chang et al., OSDI 2006",
+   "url": "https://static.googleusercontent.com/media/research.google.com/en//archive/bigtable-osdi06.pdf",
+   "kind": "paper"
+  },
+  {
+   "title": "Dynamo: Amazon's Highly Available Key-value Store, DeCandia et al., SOSP 2007",
+   "url": "https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf",
+   "kind": "paper"
+  },
+  {
+   "title": "Designing Data-Intensive Applications, 1st ed., ch. 6: Partitioning",
+   "url": "https://martin.kleppmann.com/",
+   "kind": "book"
+  }
+ ],
+ "chapters": {
+  "1": [
+   6
+  ]
+ },
+ "chapter_checked": [
+  {
+   "by": "main session (owner-delegated 2026-12-03), against the 1st-edition contents pages",
+   "date": "2026-12-04",
+   "edition": "1",
+   "hash": "57b027620d4c2f17f9eb4818cbf8d4aac1eb478f364214f5e34e9e9c29d6f84d"
+  }
+ ],
+ "example": {
+  "file": "example.go",
+  "run": "go run ./patterns/hash_vs_range_sharding",
+  "expect": "A festival checks in 4000 guests at the gate and hands out wristband numbers in a row.\nFour desks, desk-1 to desk-4, record the check-ins; the wristband number picks the desk.\nAfterwards the gate asks for the records of 100 numbers in a row.\n\nwithout hashing (each desk holds a range of numbers)\n  busiest desk recorded 4000 of 4000 check-ins\n  the list of 100 numbers asked 1 of 4 desks\n\nwith hashing (a hash of the number picks the desk)\n  busiest desk recorded 1027 of 4000 check-ins\n  the list of 100 numbers asked 4 of 4 desks\n\nWith ranges, consecutive numbers share one desk, so the burst lands on it.\nA hash scatters neighbours over all desks, so the load spreads\nbut the list of 100 numbers must ask every desk.\n",
+  "glosses": {
+   "without hashing (each desk holds a range of numbers)": "Each desk owns a slice of the number line, so neighbouring numbers share a desk.",
+   "busiest desk recorded 4000 of 4000 check-ins": "One desk took every check-in, because the numbers came in a row inside its slice.",
+   "the list of 100 numbers asked 1 of 4 desks": "The 100 numbers in a row sit inside one slice, so a single desk can answer.",
+   "with hashing (a hash of the number picks the desk)": "A scrambling rule turns each number into a desk, so neighbouring numbers go to different desks.",
+   "busiest desk recorded 1027 of 4000 check-ins": "The busiest desk took about a quarter of the load, which is a fair share of four desks.",
+   "the list of 100 numbers asked 4 of 4 desks": "The 100 numbers are scattered, so the gate had to ask every desk."
+  }
+ },
+ "predict": {
+  "question": "Under range sharding, how many of the 4000 check-ins reach the busiest desk?",
+  "options": [
+   {
+    "text": "About 1000, an even quarter",
+    "correct": false,
+    "why": "An even quarter needs the numbers spread over all four ranges, but a burst in a row falls inside one or two."
+   },
+   {
+    "text": "All 4000, on one desk",
+    "correct": true,
+    "why": "The 4000 numbers are in a row and one desk's range covers them, so that desk takes every check-in."
+   },
+   {
+    "text": "About 2000, split over two desks",
+    "correct": false,
+    "why": "A burst splits like this only when it crosses a range boundary, and this one stays inside a range."
+   }
+  ],
+  "why_prompt": "With hashing the busiest desk took about a quarter. What did the list of 100 numbers cost in return?",
+  "why_answer": "A hash puts neighbouring numbers on different desks, so the 100 numbers sat on all four desks and the gate asked each one. Under ranges one desk held them all."
+ },
+ "checks": [
+  {
+   "question": "Wristband numbers are handed out in order, and each desk holds a range of numbers. Where does a burst of check-ins go?",
+   "options": [
+    {
+     "text": "Spread over all four desks",
+     "correct": false,
+     "why": "Spreading needs a rule that scatters neighbours; ranges keep them together."
+    },
+    {
+     "text": "To the desk that holds the newest range",
+     "correct": true,
+     "why": "Consecutive numbers fall inside one range, so that desk takes the whole burst."
+    },
+    {
+     "text": "To the desk with the smallest numbers",
+     "correct": false,
+     "why": "Old numbers are not written again; the load follows the newest numbers."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "Keys are hashed over eight shards. Which request now needs the most shards?",
+   "options": [
+    {
+     "text": "Read the record for one number",
+     "correct": false,
+     "why": "The hash of one key names one shard, so one request is enough."
+    },
+    {
+     "text": "Read the records for numbers 400 to 499",
+     "correct": true,
+     "why": "The hash puts neighbours on different shards, so nearly every shard holds some of them."
+    },
+    {
+     "text": "Write the record for one number",
+     "correct": false,
+     "why": "A single write goes to the one shard its hash picks."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "Which workload suits range sharding?",
+   "options": [
+    {
+     "text": "Writes at random keys and reports that read key ranges in order",
+     "correct": true,
+     "why": "Random writes already spread over the ranges, and a report reads one or two shards."
+    },
+    {
+     "text": "Appends of ever-rising ids with single-key lookups",
+     "correct": false,
+     "why": "Every append lands on the last range, which becomes the hot spot."
+    },
+    {
+     "text": "One key read thousands of times a second",
+     "correct": false,
+     "why": "That key lives on one shard whichever scheme is used."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "One key receives most of the traffic. Does moving from range to hash sharding fix it?",
+   "options": [
+    {
+     "text": "Yes, the hash spreads that key over every shard",
+     "correct": false,
+     "why": "A hash maps one key to one shard, so all of its traffic still goes there."
+    },
+    {
+     "text": "No, the key still maps to a single shard",
+     "correct": true,
+     "why": "Placement is by key, so splitting one key's load needs another step such as key suffixes."
+    },
+    {
+     "text": "Only when there are more than 16 shards",
+     "correct": false,
+     "why": "The shard count does not change where one key goes."
+    }
+   ],
+   "level": 3
+  }
+ ],
+ "pitch": {
+  "prompt": "In 60 seconds, explain to a colleague why sequential ids make range sharding hot, what hashing gives in return, and what it costs.",
+  "rubric": [
+   "Says consecutive keys fall in one range, so one shard takes a burst of sequential writes",
+   "Says a hash scatters neighbours, so the load spreads over all shards",
+   "Names the price: a range read must ask every shard, where ranges ask one or two",
+   "Names a case neither scheme helps, such as one hot key"
+  ]
+ },
+ "compare_why": {
+  "prompt": "Hashing evened the load in every case but widened every scan. Which setting makes the widening grow even further?",
+  "answer": "More desks. A hashed scan asks nearly every desk, so its cost follows the desk count: about 4 at 4 desks and about 16 at 16. A range scan asks at most two desks whatever the count, so the gap grows as desks are added."
+ },
+ "headline_metric": "busiest_desk_per_thousand_of_even_share",
+ "reviewed": {
+  "by": "main session (owner-delegated): read prose, sources (DOIs and PDFs checked), comparison",
+  "date": "2026-12-04"
+ },
+ "overlap_checked": {
+  "date": "2026-12-04",
+  "hash": "6577912a7ed8aacecea71c6643b3e8639df6f2665850491dca55e424307f40fd",
+  "source": "owner-provided 1st-edition PDF, text extracted outside the repo, scanned by the main session 2026-12-04"
+ }
+}

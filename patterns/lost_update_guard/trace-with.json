@@ -1,0 +1,305 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "lost_update_guard",
+  "scenario": "with",
+  "seed": 7,
+  "example_sha256": "64be976e19f51606002cb56ecae34a381eb738d858c9ce5800e3075e4857e2d6",
+  "stdout": "\nwith a version check (a write from an old version is refused)\n  updates acknowledged: 2\n  refused writes read again: 1\n  board shows 19 pots; the acknowledged updates add up to 19\n  pots lost: 0\n",
+  "outcome": "pots lost: 0",
+  "steps": [
+    {
+      "n": 1,
+      "at": 0,
+      "lane": "ana",
+      "name": "mark read"
+    },
+    {
+      "n": 2,
+      "at": 0,
+      "lane": "ana",
+      "name": "send main.readReq",
+      "to": "board",
+      "input": "{}"
+    },
+    {
+      "n": 3,
+      "at": 1,
+      "lane": "ana",
+      "name": "deliver main.readReq",
+      "to": "board",
+      "input": "{}"
+    },
+    {
+      "n": 4,
+      "at": 1,
+      "lane": "board",
+      "name": "send main.readResp",
+      "to": "ana",
+      "input": "{12 1}"
+    },
+    {
+      "n": 5,
+      "at": 2,
+      "lane": "ben",
+      "name": "mark read"
+    },
+    {
+      "n": 6,
+      "at": 2,
+      "lane": "ben",
+      "name": "send main.readReq",
+      "to": "board",
+      "input": "{}"
+    },
+    {
+      "n": 7,
+      "at": 4,
+      "lane": "board",
+      "name": "deliver main.readResp",
+      "to": "ana",
+      "input": "{12 1}"
+    },
+    {
+      "n": 8,
+      "at": 7,
+      "lane": "ben",
+      "name": "deliver main.readReq",
+      "to": "board",
+      "input": "{}"
+    },
+    {
+      "n": 9,
+      "at": 7,
+      "lane": "board",
+      "name": "send main.readResp",
+      "to": "ben",
+      "input": "{12 1}"
+    },
+    {
+      "n": 10,
+      "at": 11,
+      "lane": "board",
+      "name": "deliver main.readResp",
+      "to": "ben",
+      "input": "{12 1}"
+    },
+    {
+      "n": 11,
+      "at": 14,
+      "lane": "ana",
+      "name": "mark write"
+    },
+    {
+      "n": 12,
+      "at": 14,
+      "lane": "ana",
+      "name": "send main.writeReq",
+      "to": "board",
+      "input": "{15 1}"
+    },
+    {
+      "n": 13,
+      "at": 20,
+      "lane": "ana",
+      "name": "deliver main.writeReq",
+      "to": "board",
+      "input": "{15 1}"
+    },
+    {
+      "n": 14,
+      "at": 20,
+      "lane": "board",
+      "name": "send main.writeResp",
+      "to": "ana",
+      "input": "{true 2}"
+    },
+    {
+      "n": 15,
+      "at": 21,
+      "lane": "ben",
+      "name": "mark write"
+    },
+    {
+      "n": 16,
+      "at": 21,
+      "lane": "ben",
+      "name": "send main.writeReq",
+      "to": "board",
+      "input": "{16 1}"
+    },
+    {
+      "n": 17,
+      "at": 28,
+      "lane": "board",
+      "name": "deliver main.writeResp",
+      "to": "ana",
+      "input": "{true 2}"
+    },
+    {
+      "n": 18,
+      "at": 28,
+      "lane": "ana",
+      "name": "mark acknowledged"
+    },
+    {
+      "n": 19,
+      "at": 28,
+      "lane": "ben",
+      "name": "deliver main.writeReq",
+      "to": "board",
+      "input": "{16 1}"
+    },
+    {
+      "n": 20,
+      "at": 28,
+      "lane": "board",
+      "name": "mark conflict"
+    },
+    {
+      "n": 21,
+      "at": 28,
+      "lane": "board",
+      "name": "send main.writeResp",
+      "to": "ben",
+      "input": "{false 2}"
+    },
+    {
+      "n": 22,
+      "at": 30,
+      "lane": "board",
+      "name": "deliver main.writeResp",
+      "to": "ben",
+      "input": "{false 2}"
+    },
+    {
+      "n": 23,
+      "at": 30,
+      "lane": "ben",
+      "name": "mark read"
+    },
+    {
+      "n": 24,
+      "at": 30,
+      "lane": "ben",
+      "name": "send main.readReq",
+      "to": "board",
+      "input": "{}"
+    },
+    {
+      "n": 25,
+      "at": 33,
+      "lane": "ben",
+      "name": "deliver main.readReq",
+      "to": "board",
+      "input": "{}"
+    },
+    {
+      "n": 26,
+      "at": 33,
+      "lane": "board",
+      "name": "send main.readResp",
+      "to": "ben",
+      "input": "{15 2}"
+    },
+    {
+      "n": 27,
+      "at": 42,
+      "lane": "board",
+      "name": "deliver main.readResp",
+      "to": "ben",
+      "input": "{15 2}"
+    },
+    {
+      "n": 28,
+      "at": 52,
+      "lane": "ben",
+      "name": "mark write"
+    },
+    {
+      "n": 29,
+      "at": 52,
+      "lane": "ben",
+      "name": "send main.writeReq",
+      "to": "board",
+      "input": "{19 2}"
+    },
+    {
+      "n": 30,
+      "at": 53,
+      "lane": "ben",
+      "name": "deliver main.writeReq",
+      "to": "board",
+      "input": "{19 2}"
+    },
+    {
+      "n": 31,
+      "at": 53,
+      "lane": "board",
+      "name": "send main.writeResp",
+      "to": "ben",
+      "input": "{true 3}"
+    },
+    {
+      "n": 32,
+      "at": 59,
+      "lane": "board",
+      "name": "deliver main.writeResp",
+      "to": "ben",
+      "input": "{true 3}"
+    },
+    {
+      "n": 33,
+      "at": 59,
+      "lane": "ben",
+      "name": "mark acknowledged"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "read",
+      "first": 1,
+      "last": 4
+    },
+    {
+      "tag": "read",
+      "first": 5,
+      "last": 10
+    },
+    {
+      "tag": "write",
+      "first": 11,
+      "last": 14
+    },
+    {
+      "tag": "write",
+      "first": 15,
+      "last": 17
+    },
+    {
+      "tag": "acknowledged",
+      "first": 18,
+      "last": 19
+    },
+    {
+      "tag": "conflict",
+      "first": 20,
+      "last": 22
+    },
+    {
+      "tag": "read",
+      "first": 23,
+      "last": 27
+    },
+    {
+      "tag": "write",
+      "first": 28,
+      "last": 32
+    },
+    {
+      "tag": "acknowledged",
+      "first": 33,
+      "last": 33
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+[
+ {
+  "question": "A service only needs to know whether a visitor is over an age limit. Which design follows data minimisation best?",
+  "options": [
+   {"text": "Store the yes or no answer from the check and not the birth date", "correct": true, "why": "The purpose needs only the answer, so keeping the answer alone limits the data to what the purpose requires."},
+   {"text": "Store the full birth date in case a later feature wants it", "correct": false, "why": "Keeping data for a purpose nobody has stated is the opposite of limiting it to what a purpose needs."},
+   {"text": "Store the birth date and encrypt it", "correct": false, "why": "Encryption protects data that is held; minimisation asks whether it needed to be held at all."}
+  ]
+ },
+ {
+  "question": "What is data minimisation measured against?",
+  "options": [
+   {"text": "The purpose the data is collected for", "correct": true, "why": "A field is adequate, relevant and limited only relative to the purpose it serves."},
+   {"text": "The number of rows in the table", "correct": false, "why": "A small table can still hold fields no purpose needs, and a large one can hold only needed fields."},
+   {"text": "The cost of the disks that hold it", "correct": false, "why": "The rule concerns what is collected about people, not what storage costs."}
+  ]
+ }
+]

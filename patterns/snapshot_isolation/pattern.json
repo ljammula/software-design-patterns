@@ -1,0 +1,269 @@
+{
+ "id": "snapshot_isolation",
+ "title": "Snapshot isolation",
+ "aliases": [
+  "multiversion reads",
+  "MVCC reads",
+  "read from a snapshot"
+ ],
+ "canonical": "Snapshot isolation",
+ "summary": "Keep several versions of each value, each tagged with the commit that wrote it. A transaction reads the versions that were committed when it began, however many commits land while it runs. Its reads form one consistent picture, and old versions are cleared once no transaction can still read them.",
+ "problem": "Two paint shops hold 100 tins between them. An auditor counts by reading north, then south. A mover shifts 20 tins from north to south, and the move commits between the two reads. The auditor sees north before the move and south after it, so it reports 120 tins, a total the shops never held.",
+ "use_when": "Readers run long or touch several items, must not block writers, and need one consistent picture of the data. Reads far outnumber writes, or reports run while updates continue, and you can spend memory on old versions.",
+ "not_for": "Rules that span items, where two transactions each check the rule and then change different items: snapshots let both commit, which is write skew. Also not for readers that need the newest value every time, since a snapshot can be older than the latest commit.",
+ "cost": "The database stores a version for every write and must find and clear versions that no transaction can still read. A long-running transaction pins old versions and keeps them from being cleared. Each transaction needs a begin point and, on commit, a conflict check.",
+ "breaks_when": "A transaction runs so long that old versions pile up. Two transactions that start from one snapshot each check a rule over both shops, then write different shops, and both commit: write skew. Writers of the same item need a commit check, or one update overwrites the other.",
+ "flow": [
+  {
+   "tag": "first_read",
+   "label": "The auditor reads the north shop, and the database fixes the count's snapshot"
+  },
+  {
+   "tag": "move_committed",
+   "label": "A move commits, writing new versions of both shops"
+  },
+  {
+   "tag": "second_read",
+   "label": "The auditor reads the south shop"
+  },
+  {
+   "tag": "counted",
+   "label": "The auditor adds the two readings into one total"
+  }
+ ],
+ "lanes": [
+  {
+   "name": "auditor",
+   "kind": "client"
+  },
+  {
+   "name": "mover",
+   "kind": "client"
+  },
+  {
+   "name": "db",
+   "kind": "storage"
+  }
+ ],
+ "confused_with": [
+  {
+   "id": "write_skew_serializable",
+   "difference": "A snapshot stops a reader from seeing half a commit. It does not stop two transactions from each acting on what they read and writing different items; closing that gap takes serializable isolation."
+  },
+  {
+   "id": "lost_update_guard",
+   "difference": "A lost update is two writers overwriting one item. Snapshot isolation refuses it with a commit check that this example leaves out. This pattern is about readers seeing a torn picture."
+  }
+ ],
+ "requires": [],
+ "path": "transactions_and_consensus",
+ "level": 2,
+ "plain": "A transaction reads from a snapshot: the values that were committed when it began. Later commits stay out of sight, so its reads fit together and show no read skew. The database keeps older versions until no transaction needs them.",
+ "everyday": "A clerk photographs two shelves of a stockroom before anyone moves boxes, then counts from the photos. Boxes shift all afternoon, but the two photos agree with each other.",
+ "terms": [
+  "read skew",
+  "snapshot",
+  "transaction",
+  "version"
+ ],
+ "deep_dive": [
+  {
+   "point": "A snapshot can be older than the newest commit",
+   "why": "The count is right as of its first read. It may miss a move that commits a moment later. The picture is consistent, not fresh. A report that needs the very latest values has to start later or take locks."
+  },
+  {
+   "point": "First-committer-wins settles write conflicts",
+   "why": "The Critique defines the scheme so that a transaction commits only if no transaction that committed after its start wrote the same item. Without that rule two read-modify-write transactions can lose an update. The example runs no such writers, so it omits the rule."
+  },
+  {
+   "point": "Snapshots allow write skew",
+   "why": "Two transactions read one snapshot, each checks that the shops hold at least 50 tins together, and each takes 30 from a different shop. Neither writes the other's item, so both commit and 40 tins remain. Serializable isolation closes this gap; snapshot isolation does not."
+  },
+  {
+   "point": "Long transactions pin old versions",
+   "why": "The oldest running transaction decides which versions can be cleared. A report that runs for an hour keeps an hour of versions alive. The example shows it in miniature: versions stay while the count is open and go when it ends."
+  }
+ ],
+ "origin": {
+  "title": "A Critique of ANSI SQL Isolation Levels",
+  "authors": "Hal Berenson, Phil Bernstein, Jim Gray, Jim Melton, Elizabeth O'Neil, Patrick O'Neil",
+  "year": 1995,
+  "url": "https://doi.org/10.1145/223784.223785"
+ },
+ "references": [
+  {
+   "title": "A Critique of ANSI SQL Isolation Levels, Berenson et al., SIGMOD 1995",
+   "url": "https://doi.org/10.1145/223784.223785",
+   "kind": "paper"
+  },
+  {
+   "title": "A Critique of ANSI SQL Isolation Levels, Berenson et al., Microsoft Research report MSR-TR-95-51 (arXiv copy)",
+   "url": "https://arxiv.org/abs/cs/0701157",
+   "kind": "paper"
+  },
+  {
+   "title": "Designing Data-Intensive Applications, 1st ed., ch. 7: Transactions",
+   "url": "https://martin.kleppmann.com/",
+   "kind": "book"
+  }
+ ],
+ "chapters": {
+  "1": [
+   7
+  ]
+ },
+ "chapter_checked": [
+  {
+   "by": "main session (owner-delegated 2026-12-03), against the 1st-edition contents pages",
+   "date": "2026-12-04",
+   "edition": "1",
+   "hash": "c79653a5f5b70d7a08141e16d1eec120e57f64364e04a47f46903560ab670f4c"
+  }
+ ],
+ "checks": [
+  {
+   "question": "A stock count reads two shops one after the other, and a move between them commits in between. Without snapshots, what can the total be?",
+   "options": [
+    {
+     "text": "A total the shops never held at any commit",
+     "correct": true,
+     "why": "The two readings come from different moments, so the moved tins can be counted twice or not at all."
+    },
+    {
+     "text": "Always the total before the move",
+     "correct": false,
+     "why": "The second read sees the latest commit, which now includes the move."
+    },
+    {
+     "text": "Always the total after the move",
+     "correct": false,
+     "why": "The first read happened before the move, so it still shows the old value."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "What does a transaction read under snapshot isolation?",
+   "options": [
+    {
+     "text": "The versions that were committed when it began",
+     "correct": true,
+     "why": "That fixes one point in time for all its reads, whatever commits land afterwards."
+    },
+    {
+     "text": "The latest version at the moment of each read",
+     "correct": false,
+     "why": "That is the plain behaviour that lets a count tear across a commit."
+    },
+    {
+     "text": "Only the versions it wrote itself",
+     "correct": false,
+     "why": "A transaction also reads everything committed before it began."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "When may the database clear an old version?",
+   "options": [
+    {
+     "text": "As soon as a newer version commits",
+     "correct": false,
+     "why": "A running count may still need the old one: that is why it was kept."
+    },
+    {
+     "text": "When no running transaction can still read it",
+     "correct": true,
+     "why": "The oldest snapshot in use decides what stays, as the example shows when the count ends."
+    },
+    {
+     "text": "After a fixed number of seconds",
+     "correct": false,
+     "why": "A fixed timer could clear a version a slow transaction is about to read."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "Two transactions share a snapshot, each checks that the shops hold 50 tins together, and each takes 30 from a different shop. What happens?",
+   "options": [
+    {
+     "text": "Both commit and 40 tins remain",
+     "correct": true,
+     "why": "They wrote different items, so no commit check fires. This is write skew, which snapshots permit."
+    },
+    {
+     "text": "The second aborts for writing after the first committed",
+     "correct": false,
+     "why": "That check applies only to transactions that wrote the same item. These wrote different items."
+    },
+    {
+     "text": "Both abort and 100 tins remain",
+     "correct": false,
+     "why": "Nothing in snapshot isolation compares what each transaction read with what the other wrote."
+    }
+   ],
+   "level": 3
+  }
+ ],
+ "pitch": {
+  "prompt": "In 60 seconds, explain to a colleague how a report that reads two items one after the other can return a total that never existed, and how a snapshot fixes it.",
+  "rubric": [
+   "Describes the tear with the two shops: a move commits between the north and south reads",
+   "Says the count reads at two moments, so the total matches no commit",
+   "States the fix: the count reads the versions committed when it began, so all its reads share one moment",
+   "Names the cost: old versions are kept until no transaction can read them, and write skew is still possible"
+  ]
+ },
+ "predict": {
+  "question": "Without snapshots, what total does the auditor report for the two shops?",
+  "options": [
+   {
+    "text": "100 tins, the true total at every commit",
+    "correct": false,
+    "why": "Each commit holds 100, but the auditor read the shops at two different moments, so it need not report a commit's total."
+   },
+   {
+    "text": "120 tins, a total no commit held",
+    "correct": true,
+    "why": "It read north before the move and south after it, so the 20 moved tins were counted twice."
+   },
+   {
+    "text": "80 tins, because the move took tins out",
+    "correct": false,
+    "why": "That would need north after the move and south before it. The auditor reads north first."
+   }
+  ],
+  "why_prompt": "With snapshots the total was 100. How did the second read ignore the move?",
+  "why_answer": "The database fixed the count's snapshot at its first read and kept the old versions. The second read took south from that same commit, so the move did not show."
+ },
+ "example": {
+  "file": "example.go",
+  "run": "go run ./patterns/snapshot_isolation",
+  "expect": "Two paint shops hold tins: north has 60 and south has 40, 100 in all.\nAn auditor counts the stock by reading north, then south.\nWhile the count runs, a mover shifts 20 tins from north to south.\nThe database is slow to answer the auditor.\n\nwithout snapshots (each read sees the latest committed value)\n  auditor read north=60 south=60\n  total counted: 120 tins: the shops never held these two numbers together\n  most versions held at once: 2, cleared afterwards: 0\n\nwith snapshots (a count reads what was committed when it began)\n  auditor read north=60 south=40\n  total counted: 100 tins: the shops really held these two numbers together\n  most versions held at once: 4, cleared afterwards: 2\n\nThe move committed between the auditor's two reads.\nWithout snapshots the second read saw it and the first had not.\nWith snapshots the count is tied to the commit\nthat was latest at its first read,\nso both reads come from the same moment.\nThe cost is the old versions kept until no count can still read them.\n",
+  "glosses": {
+   "without snapshots (each read sees the latest committed value)": "The database keeps one value per shop, and every read returns whatever was committed most recently.",
+   "with snapshots (a count reads what was committed when it began)": "The database keeps versions. A count's first read fixes its snapshot, and its later reads use that snapshot.",
+   "auditor read north=60 south=60": "North was read before the move and south after it, so the two numbers come from different moments.",
+   "auditor read north=60 south=40": "Both numbers come from the commit that was latest when the count began, before the move.",
+   "total counted: 120 tins: the shops never held these two numbers together": "The shops held 100 tins at every commit. The 20 moved tins were counted in both shops.",
+   "total counted: 100 tins: the shops really held these two numbers together": "Both numbers come from one commit, so the pair matches a moment that really existed.",
+   "most versions held at once: 2, cleared afterwards: 0": "Without snapshots the database keeps one value per shop, so it never holds old versions and has none to clear.",
+   "most versions held at once: 4, cleared afterwards: 2": "While the count was open the database kept the old versions as well as the new ones. When the count ended, it cleared two."
+  }
+ },
+ "compare_why": {
+  "prompt": "The latest-value arm tore a count in only some fault cases. What decides whether a count tears?",
+  "answer": "A count tears when a move commits after its north read is served and before its south read is served. The slow reply link widens that gap. A move outside the gap, or before the count starts, leaves every reading whole."
+ },
+ "headline_metric": "peak_versions_stored",
+ "reviewed": {
+  "by": "main session (owner-delegated): read prose, sources, comparison, outcomes",
+  "date": "2026-12-04"
+ },
+ "overlap_checked": {
+  "date": "2026-12-04",
+  "hash": "3ea276e80db33828cf3b48e36f3b02f1ab1d8cd1459da095b8d5d5acf04d4fc4",
+  "source": "owner-provided 1st-edition PDF, text extracted outside the repo, scanned by the main session 2026-12-04"
+ }
+}

@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "consistent_hashing",
+  "scenario": "without",
+  "seed": 7,
+  "example_sha256": "67f11199c72ff578ee8230ddcb94e4573a9ff96e7a84addc5b0c3844776b857e",
+  "stdout": "\nwithout a ring (hash mod N)\n  tiles that changed server: 8026 of 10000\n  busiest server holds 1018 per thousand of an even share\n",
+  "outcome": "tiles that changed server: 8026 of 10000",
+  "steps": [
+    {
+      "n": 1,
+      "at": 0,
+      "lane": "client",
+      "name": "mark place"
+    },
+    {
+      "n": 2,
+      "at": 0,
+      "lane": "cache-5",
+      "name": "mark add_node"
+    },
+    {
+      "n": 3,
+      "at": 0,
+      "lane": "client",
+      "name": "mark moved"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "place",
+      "first": 1,
+      "last": 1
+    },
+    {
+      "tag": "add_node",
+      "first": 2,
+      "last": 2
+    },
+    {
+      "tag": "moved",
+      "first": 3,
+      "last": 3
+    }
+  ]
+}

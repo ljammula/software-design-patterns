@@ -1,0 +1,263 @@
+{
+ "id": "logical_clocks",
+ "title": "Logical clocks",
+ "aliases": [
+  "Lamport clocks",
+  "Lamport timestamps",
+  "happened-before ordering"
+ ],
+ "canonical": "Logical clocks",
+ "summary": "A logical clock stamps events with a counter, not a clock reading. A machine adds one on every event and puts the number on each message it sends. A receiver jumps past the number it receives. If one event happened before another, it gets the smaller number, whatever the clocks say.",
+ "problem": "Three lifeguard towers stamp events with their own clocks, and a board sorts by stamp. A tower whose clock runs behind stamps its event earlier than the event that caused it, so the board lists the boat sent before the alarm that called it. A radio message takes milliseconds, so a skew of a few tens of milliseconds is enough to reorder a cause and its effect.",
+ "use_when": "You must order events from several machines so that causes come before effects, and you cannot trust the clocks to agree closely: merging activity feeds, ordering replicated updates, or breaking ties between requests. Messages between the machines carry the counter.",
+ "not_for": "Telling whether two events were concurrent, because a smaller number does not prove that one came first. Also not for ordering by real time: a counter says nothing about how long ago an event was, and it misses causes that travel outside the messages.",
+ "cost": "Every message carries one more number, and each machine keeps one counter. The order it gives is consistent with causality but is not the order a person saw events happen in. Concurrent events get an arbitrary order, set by a tie-break rule.",
+ "breaks_when": "Cause and effect are linked by something other than a message that carries the counter, such as a phone call between two operators. The counter cannot see that link, so the effect may get the smaller number.",
+ "flow": [
+  {
+   "tag": "raised",
+   "label": "tower-1 records the alarm and sends the news to tower-2"
+  },
+  {
+   "tag": "sent",
+   "label": "tower-2 receives it, records the boat sent and tells tower-3"
+  },
+  {
+   "tag": "reached",
+   "label": "tower-3 receives it, records the swimmer reached and tells tower-1"
+  },
+  {
+   "tag": "closed",
+   "label": "tower-1 receives it and records that the alarm is closed"
+  }
+ ],
+ "lanes": [
+  {
+   "name": "tower-1",
+   "kind": "node"
+  },
+  {
+   "name": "tower-2",
+   "kind": "node"
+  },
+  {
+   "name": "tower-3",
+   "kind": "node"
+  }
+ ],
+ "confused_with": [
+  {
+   "id": "version_vectors",
+   "difference": "A Lamport counter orders events consistently with causality but cannot show that two events were concurrent. A version vector keeps one counter per machine and tells causal order from concurrency."
+  },
+  {
+   "id": "fencing_tokens",
+   "difference": "A fencing token is a number from one lock service that rises with each grant. A logical clock is kept by every machine and rises with its own events and with the numbers it hears."
+  }
+ ],
+ "requires": [],
+ "path": "transactions_and_consensus",
+ "level": 2,
+ "plain": "Each machine keeps a counter. It adds one for every event and sends the number with each message. A machine that receives a number jumps its own counter past it. A cause then always has a smaller number than its effect, even when clocks disagree.",
+ "everyday": "Friends pass a note round a table. Each adds one to the number on the note before writing a line. Read by number, every reply comes after the line it answers, whatever their watches say.",
+ "terms": [
+  "clock skew",
+  "happened before",
+  "logical clock"
+ ],
+ "deep_dive": [
+  {
+   "point": "A smaller number does not prove an earlier event",
+   "why": "The rule runs one way. If a happened before b, a has the smaller number. Two concurrent events also get numbers, and one is smaller by chance. Telling concurrent from ordered needs a version vector."
+  },
+  {
+   "point": "Ties are broken by machine name to get one total order",
+   "why": "Lamport's paper orders events by counter and breaks equal counters by a fixed machine order. Every machine then agrees on one sequence. The paper uses this to share a resource fairly, which needs a message from every other machine."
+  },
+  {
+   "point": "Causes that skip the messages are invisible",
+   "why": "If an operator phones another tower instead of using the radio, no counter travels with that call. The effect may then get the smaller number. The paper calls this an anomaly and suggests physical clocks close enough to cover the delay."
+  },
+  {
+   "point": "The counter says nothing about real time",
+   "why": "Two events a day apart can be one count apart, and a busy machine runs ahead of a quiet one. If you need to ask what happened in the last hour, you need a clock as well, and its skew sets the error."
+  }
+ ],
+ "origin": {
+  "title": "Time, Clocks, and the Ordering of Events in a Distributed System",
+  "authors": "Leslie Lamport",
+  "year": 1978,
+  "url": "https://doi.org/10.1145/359545.359563"
+ },
+ "references": [
+  {
+   "title": "Time, Clocks, and the Ordering of Events in a Distributed System, Leslie Lamport, Communications of the ACM 1978",
+   "url": "https://doi.org/10.1145/359545.359563",
+   "kind": "paper"
+  },
+  {
+   "title": "Designing Data-Intensive Applications, 1st ed., ch. 9: Consistency and Consensus",
+   "url": "https://martin.kleppmann.com/",
+   "kind": "book"
+  }
+ ],
+ "chapters": {
+  "1": [
+   9
+  ]
+ },
+ "chapter_checked": [
+  {
+   "by": "main session (owner-delegated 2026-12-03), against the 1st-edition contents pages",
+   "date": "2026-12-04",
+   "edition": "1",
+   "hash": "27f10c054d79e79d4e861f28e1fa8c11513476b9cb6077ffebd851723976546e"
+  }
+ ],
+ "checks": [
+  {
+   "question": "A tower's clock is 120 ms behind. It records an event 30 ms after the message that caused it. How does its stamp compare with the cause's?",
+   "options": [
+    {
+     "text": "Smaller, so the effect sorts first",
+     "correct": true,
+     "why": "The tower reads true time minus 120, so its stamp falls about 90 ms below the cause's stamp."
+    },
+    {
+     "text": "Larger by 30",
+     "correct": false,
+     "why": "That holds only if the two clocks agree. Here one is behind by far more than the 30 ms gap."
+    },
+    {
+     "text": "Equal",
+     "correct": false,
+     "why": "Stamps from two clocks are equal only by coincidence."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "A tower's counter is 3 and a message arrives with counter 10. What stamp does its next event get?",
+   "options": [
+    {
+     "text": "4",
+     "correct": false,
+     "why": "Adding one to its own counter would put the effect below its cause, which has 10."
+    },
+    {
+     "text": "11",
+     "correct": true,
+     "why": "It jumps to the larger of 3 and 10, then adds one for the event."
+    },
+    {
+     "text": "10",
+     "correct": false,
+     "why": "The event needs a number above the cause's, and equal numbers do not separate them."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "A tower's counter is 20 and a message arrives with counter 10. What stamp does its next event get?",
+   "options": [
+    {
+     "text": "21",
+     "correct": true,
+     "why": "Its own counter is already larger, so it keeps it and adds one. A counter never goes backwards."
+    },
+    {
+     "text": "11",
+     "correct": false,
+     "why": "Taking the message's number would move the counter backwards and break its own earlier events."
+    },
+    {
+     "text": "30",
+     "correct": false,
+     "why": "The numbers are not added together. It takes the larger and adds one."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "Event X has stamp 3 and event Y has stamp 5. What follows?",
+   "options": [
+    {
+     "text": "X happened before Y",
+     "correct": false,
+     "why": "They may be concurrent. A smaller number is only a necessary sign of an earlier event."
+    },
+    {
+     "text": "Y did not happen before X",
+     "correct": true,
+     "why": "If Y had happened before X, Y would have the smaller number. X may have caused Y or the two may be unrelated."
+    },
+    {
+     "text": "Y happened two time units after X",
+     "correct": false,
+     "why": "The counters carry order, not time. The gap of 2 means nothing."
+    }
+   ],
+   "level": 3
+  }
+ ],
+ "pitch": {
+  "prompt": "In 60 seconds, explain to a colleague why sorting events by their machines' clocks can put an effect before its cause, and how a counter fixes it.",
+  "rubric": [
+   "Shows that clocks that disagree by more than the message delay reorder a cause and its effect",
+   "Gives the two rules: add one on each event and jump past the number on a message",
+   "Says the guarantee runs one way: cause before effect, but not the reverse",
+   "Names the limits: concurrent events, and causes that travel outside the messages"
+  ]
+ },
+ "predict": {
+  "question": "Which board sorts a cause after its effect?",
+  "options": [
+   {
+    "text": "The one stamped with each tower's own clock",
+    "correct": true,
+    "why": "Tower-2's clock is 120 ms behind, so the boat sent gets a smaller stamp than the alarm that called it."
+   },
+   {
+    "text": "The one stamped with counters",
+    "correct": false,
+    "why": "Each counter jumps past the number on the message, so an effect is always above its cause."
+   },
+   {
+    "text": "Both boards, in the same way",
+    "correct": false,
+    "why": "Only one of them reads the clocks. The other ignores them."
+   }
+  ],
+  "why_prompt": "The counter board put every cause first even though two towers' clocks were wrong. Why?",
+  "why_answer": "A counter never reads a clock. Each tower raised its counter above the number on the message that caused its event, so no clock error can put an effect below its cause."
+ },
+ "example": {
+  "file": "example.go",
+  "run": "go run ./patterns/logical_clocks",
+  "glosses": {
+   "without logical clocks (each tower stamps with its own clock)": "Each tower writes the time its own clock shows, and the clocks disagree.",
+   "with logical clocks (each tower stamps with a Lamport counter)": "Each tower writes a counter that it raises on every event and moves past any number it receives.",
+   "board, lowest stamp first:": "The board shows the events in the order of their stamps.",
+   "111 tower-2: boat sent": "Tower-2's slow clock gave this event a stamp far below the alarm that caused it.",
+   "299 tower-1: alarm closed": "Tower-1 closed the alarm after the swimmer was reached, yet it sorts before that event.",
+   "344 tower-3: swimmer reached": "Tower-3's fast clock gave this event the largest stamp.",
+   "every cause sorts before its effect: no": "At least one event sorts ahead of the event that caused it.",
+   "2 tower-2: boat sent": "Tower-2 jumped past the 1 on the message and used 2.",
+   "every cause sorts before its effect: yes": "Each event has a larger stamp than the event before it in the rescue."
+  },
+  "expect": "Three lifeguard towers record a rescue, each event caused by the one before:\ntower-1 raises an alarm, tower-2 sends a boat, tower-3 reaches the swimmer, tower-1 closes the alarm.\nEach tower tells the next by radio, which takes 1 to 10 ms,\nand the crew records its event 30 ms after the message arrives.\nA board sorts the recorded events by their stamps.\ntower-2's clock is 120 ms behind and tower-3's is 80 ms ahead.\n\nwithout logical clocks (each tower stamps with its own clock)\n  board, lowest stamp first:\n    111 tower-2: boat sent\n    200 tower-1: alarm raised\n    299 tower-1: alarm closed\n    344 tower-3: swimmer reached\n  every cause sorts before its effect: no\n\nwith logical clocks (each tower stamps with a Lamport counter)\n  board, lowest stamp first:\n    1 tower-1: alarm raised\n    2 tower-2: boat sent\n    3 tower-3: swimmer reached\n    4 tower-1: alarm closed\n  every cause sorts before its effect: yes\n\nA clock that is behind stamps its event earlier than the event that caused it.\nA Lamport counter jumps past the stamp on the message it receives,\nso an effect always gets a larger stamp than its cause.\n"
+ },
+ "compare_why": {
+  "prompt": "In 6 of 30 skewed cases the own-clock arm still sorted correctly. What made those cases safe?",
+  "answer": "The skews were small or alike. Clocks that differ by less than the gap between a cause and its effect cannot reorder them. The counter arm needs no such luck, since it never reads a clock."
+ },
+ "reviewed": {
+  "by": "main session (owner-delegated): read prose, sources (DOIs checked on Crossref), comparison",
+  "date": "2026-12-04"
+ },
+ "overlap_checked": {
+  "date": "2026-12-04",
+  "hash": "5e50866ddf2340daca678715a8a25b2889f84b09fa400f7b31467d7195e4cafc",
+  "source": "owner-provided 1st-edition PDF, text extracted outside the repo, scanned by the main session 2026-12-04"
+ }
+}

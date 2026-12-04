@@ -1,0 +1,284 @@
+{
+ "id": "single_leader_failover",
+ "title": "Single-leader failover",
+ "aliases": [
+  "primary-backup",
+  "hot standby promotion",
+  "leader and followers"
+ ],
+ "canonical": "Single-leader failover",
+ "summary": "One replica, the leader, orders every write and copies it to followers. When the leader fails, a monitor promotes a follower. Acknowledge a write only after a follower holds it, and promote the follower with the longest log, so every acknowledged write survives the change of leader.",
+ "problem": "A print shop takes rush jobs at one main desk, which copies each job to two back desks. The main desk confirms a job at once, then crashes before the copies arrive. A manager promotes the first back desk to answer. That desk never saw the job, so a job the customer was promised is gone.",
+ "use_when": "One machine can order all writes, copies serve reads, and you need a standby ready when the leader dies. You can afford a round trip to a follower before confirming a write, and something outside the data nodes can notice that the leader has gone silent.",
+ "not_for": "Writes that must be accepted in several places at once, or setups where nothing can tell a dead leader from a slow one. The pattern does not pick a leader safely by itself: after a partition, two nodes can each believe they lead.",
+ "cost": "Each acknowledgement waits for a follower's reply, so a slow follower slows every write. Failover takes the time to notice silence plus a round of questions to the followers. Followers need numbered logs, and the manager is one more machine that can fail.",
+ "breaks_when": "A crash inside the replication lag loses any write that only the leader held. The manager can also mistake a slow leader for a dead one that still accepts writes, so two nodes lead. Waiting for one follower covers one failure, not two at once.",
+ "flow": [
+  {
+   "tag": "write",
+   "label": "The client sends job 1 to the main desk, which stores it and copies it to the back desks"
+  },
+  {
+   "tag": "leader_lost",
+   "label": "The manager hears no heartbeat and asks each back desk how many jobs it holds"
+  },
+  {
+   "tag": "promoted",
+   "label": "The manager picks a back desk and announces it as the new leader"
+  },
+  {
+   "tag": "verified",
+   "label": "The client asks the new leader for its jobs and checks that every acknowledged job is there"
+  }
+ ],
+ "lanes": [
+  {
+   "name": "client",
+   "kind": "client"
+  },
+  {
+   "name": "manager",
+   "kind": "node"
+  },
+  {
+   "name": "main",
+   "kind": "node"
+  },
+  {
+   "name": "east",
+   "kind": "node"
+  },
+  {
+   "name": "west",
+   "kind": "node"
+  }
+ ],
+ "confused_with": [
+  {
+   "id": "quorum_reads_writes",
+   "difference": "Quorums have no leader: any client coordinates, and read sets overlap write sets. Single-leader failover orders every write at one node, and its hard part is choosing a safe successor when that node dies."
+  },
+  {
+   "id": "leader_election_consensus",
+   "difference": "Here one manager decides who leads, and that manager can fail or err. Consensus lets the nodes agree on a leader by majority vote, with election terms that refuse the old leader."
+  }
+ ],
+ "requires": [],
+ "path": "replication_and_sharding",
+ "level": 1,
+ "plain": "One machine, the leader, takes every write and copies it to followers. If the leader fails, a follower takes over. To lose nothing, confirm a write only after a follower has it. Then promote the follower that holds the most.",
+ "everyday": "A shop takes orders at one front desk. Two back desks copy each order. If the front desk burns down, the owner picks a back desk to take over. Pick the one with the longest list, or promised orders vanish.",
+ "terms": [
+  "acknowledge",
+  "failover",
+  "follower",
+  "leader",
+  "replica",
+  "replication lag"
+ ],
+ "deep_dive": [
+  {
+   "point": "Waiting for one follower covers one failure, not two",
+   "why": "A confirmed job then lives on the leader and one follower. If both fail together, it is gone. Waiting for more followers narrows that risk and slows every write, because the slowest of them sets the pace."
+  },
+  {
+   "point": "A slow leader can look dead",
+   "why": "The manager acts on silence, and silence has other causes: a long pause, a congested link. If the old leader wakes and keeps writing, two nodes lead. An epoch number on each copy lets followers refuse the old leader's copies, as the example does. Clients that still reach the old leader are another matter."
+  },
+  {
+   "point": "Log length is not enough after several failovers",
+   "why": "When logs have diverged across earlier failovers, the longest one need not be the right one. Raft compares the election term of each log's last entry before its length, and only then compares lengths."
+  },
+  {
+   "point": "Unacknowledged writes get no promise",
+   "why": "A write the client sent but never saw confirmed may or may not survive failover. The client must retry it, and the retry must be safe to repeat, or the job can be stored twice."
+  }
+ ],
+ "origin": {
+  "title": "A Principle for Resilient Sharing of Distributed Resources",
+  "authors": "Peter A. Alsberg, John D. Day",
+  "year": 1976,
+  "url": "https://dl.acm.org/doi/10.5555/800253.807732"
+ },
+ "references": [
+  {
+   "title": "A Principle for Resilient Sharing of Distributed Resources, Peter A. Alsberg and John D. Day, ICSE 1976",
+   "url": "https://dl.acm.org/doi/10.5555/800253.807732",
+   "kind": "paper"
+  },
+  {
+   "title": "Viewstamped Replication: A General Primary Copy, Brian M. Oki and Barbara H. Liskov, PODC 1988",
+   "url": "https://doi.org/10.1145/62546.62549",
+   "kind": "paper"
+  },
+  {
+   "title": "Designing Data-Intensive Applications, 1st ed., ch. 5: Replication",
+   "url": "https://martin.kleppmann.com/",
+   "kind": "book"
+  }
+ ],
+ "chapters": {
+  "1": [
+   5
+  ]
+ },
+ "chapter_checked": [
+  {
+   "by": "main session (owner-delegated 2026-12-03), against the 1st-edition contents pages",
+   "date": "2026-12-04",
+   "edition": "1",
+   "hash": "f2bc03c3eead9a168950974c7e44d832c24bd3764dccebdd112af6c40aa185be"
+  }
+ ],
+ "checks": [
+  {
+   "question": "A leader confirms a write at once, then crashes before any follower has it. A follower is promoted. What follows?",
+   "options": [
+    {
+     "text": "The new leader lacks a write the client was told was stored",
+     "correct": true,
+     "why": "Nothing forced a copy to exist anywhere else before the confirmation, so the write died with the leader."
+    },
+    {
+     "text": "The new leader refuses all later writes",
+     "correct": false,
+     "why": "It can accept new writes; the trouble is the old one that vanished."
+    },
+    {
+     "text": "Both leaders keep the write",
+     "correct": false,
+     "why": "The old leader is down and its in-flight copies are ignored, so the write is on no running node."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "Why does the manager ask every follower how many jobs it holds before promoting one?",
+   "options": [
+    {
+     "text": "To promote the one that holds the most, since it has every acknowledged job",
+     "correct": true,
+     "why": "An acknowledged job sits on at least one follower, and every follower's log is a prefix of the same sequence, so the longest log has it."
+    },
+    {
+     "text": "To count votes, because a majority must agree",
+     "correct": false,
+     "why": "The manager decides alone here. A majority vote is what the consensus pattern adds."
+    },
+    {
+     "text": "To make followers delete jobs the leader never confirmed",
+     "correct": false,
+     "why": "Nothing is deleted. The question only finds the most complete copy."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "A leader confirms a write only after one follower holds it, but the manager promotes a random follower. What can still happen?",
+   "options": [
+    {
+     "text": "Nothing, since one follower holds the write",
+     "correct": false,
+     "why": "A follower holds it, but a random pick can land on the other one. Promotion has to find the follower that has it."
+    },
+    {
+     "text": "The write is lost if the pick lands on the follower without it",
+     "correct": true,
+     "why": "Both safeguards are needed: the write must be on a follower, and promotion must find that follower."
+    },
+    {
+     "text": "The crashed leader is promoted again",
+     "correct": false,
+     "why": "A crashed machine cannot lead. The manager can only choose among the followers that answer."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "The old leader was only slow. It wakes after promotion and sends copies. What keeps them out of the new leader's log?",
+   "options": [
+    {
+     "text": "Followers refuse copies that carry an older epoch number",
+     "correct": true,
+     "why": "The manager raised the epoch at promotion, and a copy with a lower number is dropped."
+    },
+    {
+     "text": "Nothing: a follower accepts any copy",
+     "correct": false,
+     "why": "Without an epoch check, the old leader's late copies could land after the new leader took over."
+    },
+    {
+     "text": "The old leader's clock shows it is behind",
+     "correct": false,
+     "why": "Clocks play no part here; the epoch number does the refusing."
+    }
+   ],
+   "level": 3
+  }
+ ],
+ "pitch": {
+  "prompt": "In 60 seconds, explain to a colleague how a promotion can silently lose a write the client was told was stored, and what two changes prevent it.",
+  "rubric": [
+   "Says the leader confirmed the write before any follower had it, using the print shop jobs",
+   "Names the second flaw: promoting a follower that is behind, found by asking before choosing",
+   "States the two fixes: confirm after one follower holds the write, promote the longest log",
+   "Names the cost: each confirmation waits for a follower, and one failure is covered but not two"
+  ]
+ },
+ "predict": {
+  "question": "Without safeguards, how many of the three acknowledged jobs does the new leader hold?",
+  "options": [
+   {
+    "text": "All three: the client was told each was stored",
+    "correct": false,
+    "why": "The main desk alone gave those confirmations. No back desk had a copy yet when it crashed."
+   },
+   {
+    "text": "None: the promoted desk never received them",
+    "correct": true,
+    "why": "East answered the manager first, and its copies from the main desk were still on the way."
+   },
+   {
+    "text": "Only job 3, the newest",
+    "correct": false,
+    "why": "A desk stores jobs in order, so a desk holding job 3 would hold jobs 1 and 2 as well."
+   }
+  ],
+  "why_prompt": "With two changes, the same three jobs all survived. What made the difference?",
+  "why_answer": "The main desk confirmed a job only after west held it, so every confirmed job was on a back desk. The manager then asked both back desks and chose the longer log, which was west's."
+ },
+ "example": {
+  "file": "example.go",
+  "run": "go run ./patterns/single_leader_failover",
+  "expect": "A print shop takes rush jobs at its main desk, which copies each job\nto two back desks, east and west. A client sends jobs 1, 2 and 3.\nThe main desk crashes at 100 ms. A manager hears no more heartbeats from it\nand promotes a back desk. At 300 ms the client asks\nthe desk now in charge which jobs it holds.\nCopies from the main desk reach east late,\nand west is slow to answer the manager.\n\nwithout safeguards (acknowledge at once, promote the first desk to answer)\n  jobs acknowledged: 1 2 3\n  desk promoted: east\n  acknowledged jobs missing from it: 1 2 3\n\nwith safeguards (acknowledge after a back desk has the job, promote the longest log)\n  jobs acknowledged: 1 2 3\n  desk promoted: west\n  acknowledged jobs missing from it: none\n\nThe main desk acknowledged each job before any back desk held it.\nEast answered first, holding no jobs yet, and the manager took the first answer.\nWaiting for a back desk to hold a job before acknowledging it\nand promoting the desk with the longest log keep every acknowledged job.\n",
+  "trace_filter": [
+   "deliver",
+   "drop",
+   "crash",
+   "mark"
+  ],
+  "glosses": {
+   "without safeguards (acknowledge at once, promote the first desk to answer)": "The main desk confirms each job as soon as it stores it, and the manager promotes whichever back desk answers its question first.",
+   "with safeguards (acknowledge after a back desk has the job, promote the longest log)": "The main desk waits until a back desk confirms a copy before telling the client, and the manager waits for both answers before choosing.",
+   "jobs acknowledged: 1 2 3": "The client was told that jobs 1, 2 and 3 were stored. Each job was confirmed before the crash.",
+   "desk promoted: east": "The manager chose east, the first desk to answer its question. East held no jobs when it answered.",
+   "desk promoted: west": "The manager chose west, whose log was the longest of the two.",
+   "acknowledged jobs missing from it: 1 2 3": "The client asked the new leader for its jobs. All three confirmed jobs were missing, so the promise to the client was broken.",
+   "acknowledged jobs missing from it: none": "Every job the client was told was stored is on the new leader."
+  }
+ },
+ "compare_why": {
+  "prompt": "The unsafe arm lost jobs in only some fault cases. What kept it correct in the rest?",
+  "answer": "It is correct when the desk it promotes holds every confirmed job: copies arrive before the manager asks, or the first answer comes from the desk that is up to date. It loses jobs when the first answer comes from a desk whose copies are still late."
+ },
+ "headline_metric": "virtual_ms_per_write",
+ "reviewed": {
+  "by": "main session (owner-delegated): read prose, sources, comparison, outcomes",
+  "date": "2026-12-04"
+ },
+ "overlap_checked": {
+  "date": "2026-12-04",
+  "hash": "88c5525232f06d4885e140ec9107106f9277ff1b6d33a02ce79e8c8ee1c9f03b",
+  "source": "owner-provided 1st-edition PDF, text extracted outside the repo, scanned by the main session 2026-12-04"
+ }
+}

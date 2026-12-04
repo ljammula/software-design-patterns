@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "hash_vs_range_sharding",
+  "scenario": "without",
+  "seed": 7,
+  "example_sha256": "7736054d712f0ad4ae8f213c2e3fb221b5bb4ece7c56905047fefd1c1f654f59",
+  "stdout": "\nwithout hashing (each desk holds a range of numbers)\n  busiest desk recorded 4000 of 4000 check-ins\n  the list of 100 numbers asked 1 of 4 desks\n",
+  "outcome": "busiest desk recorded 4000 of 4000 check-ins",
+  "steps": [
+    {
+      "n": 1,
+      "at": 0,
+      "lane": "gate",
+      "name": "mark check_in"
+    },
+    {
+      "n": 2,
+      "at": 0,
+      "lane": "desk-2",
+      "name": "mark busiest_desk"
+    },
+    {
+      "n": 3,
+      "at": 0,
+      "lane": "gate",
+      "name": "mark scan"
+    },
+    {
+      "n": 4,
+      "at": 0,
+      "lane": "gate",
+      "name": "mark scan_done"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "check_in",
+      "first": 1,
+      "last": 1
+    },
+    {
+      "tag": "busiest_desk",
+      "first": 2,
+      "last": 2
+    },
+    {
+      "tag": "scan",
+      "first": 3,
+      "last": 3
+    },
+    {
+      "tag": "scan_done",
+      "first": 4,
+      "last": 4
+    }
+  ]
+}

@@ -1,0 +1,472 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "atomic_wal_commit",
+  "scenario": "with",
+  "seed": 7,
+  "example_sha256": "9b6da5085ab13fea4a9030e3dca5a8f8dac73b72fa0e3c379df7103f3e0c4877",
+  "stdout": "\nwith a write-ahead log (log, sync, one commit record, sync, then the pages)\n  scenes acknowledged: 1, 3\n  after the restart the records read 2, 2, 2 (recovery redid 2, dropped 0)\n  at the end the records read 3, 3, 3\n  every look found one whole scene: yes\n",
+  "outcome": "every look found one whole scene: yes",
+  "steps": [
+    {
+      "n": 1,
+      "at": 10,
+      "lane": "operator",
+      "name": "send main.setScene",
+      "to": "board",
+      "input": "{1}"
+    },
+    {
+      "n": 2,
+      "at": 11,
+      "lane": "operator",
+      "name": "deliver main.setScene",
+      "to": "board",
+      "input": "{1}"
+    },
+    {
+      "n": 3,
+      "at": 11,
+      "lane": "board",
+      "name": "mark log"
+    },
+    {
+      "n": 4,
+      "at": 11,
+      "lane": "board",
+      "name": "disk write",
+      "input": "page=100 bytes=7"
+    },
+    {
+      "n": 5,
+      "at": 11,
+      "lane": "board",
+      "name": "disk write",
+      "input": "page=101 bytes=7"
+    },
+    {
+      "n": 6,
+      "at": 11,
+      "lane": "board",
+      "name": "disk write",
+      "input": "page=102 bytes=7"
+    },
+    {
+      "n": 7,
+      "at": 11,
+      "lane": "board",
+      "name": "disk sync"
+    },
+    {
+      "n": 8,
+      "at": 11,
+      "lane": "board",
+      "name": "mark commit"
+    },
+    {
+      "n": 9,
+      "at": 11,
+      "lane": "board",
+      "name": "disk write",
+      "input": "page=103 bytes=3"
+    },
+    {
+      "n": 10,
+      "at": 11,
+      "lane": "board",
+      "name": "disk sync"
+    },
+    {
+      "n": 11,
+      "at": 11,
+      "lane": "board",
+      "name": "send main.sceneAck",
+      "to": "operator",
+      "input": "{1}"
+    },
+    {
+      "n": 12,
+      "at": 11,
+      "lane": "board",
+      "name": "mark apply"
+    },
+    {
+      "n": 13,
+      "at": 11,
+      "lane": "board",
+      "name": "disk write",
+      "input": "page=1 bytes=1"
+    },
+    {
+      "n": 14,
+      "at": 11,
+      "lane": "board",
+      "name": "disk write",
+      "input": "page=2 bytes=1"
+    },
+    {
+      "n": 15,
+      "at": 11,
+      "lane": "board",
+      "name": "disk write",
+      "input": "page=3 bytes=1"
+    },
+    {
+      "n": 16,
+      "at": 14,
+      "lane": "board",
+      "name": "deliver main.sceneAck",
+      "to": "operator",
+      "input": "{1}"
+    },
+    {
+      "n": 17,
+      "at": 40,
+      "lane": "operator",
+      "name": "send main.setScene",
+      "to": "board",
+      "input": "{2}"
+    },
+    {
+      "n": 18,
+      "at": 45,
+      "lane": "operator",
+      "name": "deliver main.setScene",
+      "to": "board",
+      "input": "{2}"
+    },
+    {
+      "n": 19,
+      "at": 45,
+      "lane": "board",
+      "name": "mark log"
+    },
+    {
+      "n": 20,
+      "at": 45,
+      "lane": "board",
+      "name": "disk write",
+      "input": "page=104 bytes=7"
+    },
+    {
+      "n": 21,
+      "at": 45,
+      "lane": "board",
+      "name": "disk write",
+      "input": "page=105 bytes=7"
+    },
+    {
+      "n": 22,
+      "at": 45,
+      "lane": "board",
+      "name": "disk write",
+      "input": "page=106 bytes=7"
+    },
+    {
+      "n": 23,
+      "at": 45,
+      "lane": "board",
+      "name": "disk sync"
+    },
+    {
+      "n": 24,
+      "at": 45,
+      "lane": "board",
+      "name": "mark commit"
+    },
+    {
+      "n": 25,
+      "at": 45,
+      "lane": "board",
+      "name": "disk write",
+      "input": "page=107 bytes=3"
+    },
+    {
+      "n": 26,
+      "at": 45,
+      "lane": "board",
+      "name": "crash"
+    },
+    {
+      "n": 27,
+      "at": 46,
+      "lane": "board",
+      "name": "restart"
+    },
+    {
+      "n": 28,
+      "at": 46,
+      "lane": "board",
+      "name": "disk read",
+      "input": "page=100 bytes=7"
+    },
+    {
+      "n": 29,
+      "at": 46,
+      "lane": "board",
+      "name": "disk read",
+      "input": "page=101 bytes=7"
+    },
+    {
+      "n": 30,
+      "at": 46,
+      "lane": "board",
+      "name": "disk read",
+      "input": "page=102 bytes=7"
+    },
+    {
+      "n": 31,
+      "at": 46,
+      "lane": "board",
+      "name": "disk read",
+      "input": "page=103 bytes=3"
+    },
+    {
+      "n": 32,
+      "at": 46,
+      "lane": "board",
+      "name": "disk read",
+      "input": "page=104 bytes=7"
+    },
+    {
+      "n": 33,
+      "at": 46,
+      "lane": "board",
+      "name": "disk read",
+      "input": "page=105 bytes=7"
+    },
+    {
+      "n": 34,
+      "at": 46,
+      "lane": "board",
+      "name": "disk read",
+      "input": "page=106 bytes=7"
+    },
+    {
+      "n": 35,
+      "at": 46,
+      "lane": "board",
+      "name": "disk read",
+      "input": "page=107 bytes=3"
+    },
+    {
+      "n": 36,
+      "at": 46,
+      "lane": "board",
+      "name": "disk read",
+      "input": "page=108 bytes=0"
+    },
+    {
+      "n": 37,
+      "at": 46,
+      "lane": "board",
+      "name": "disk write",
+      "input": "page=1 bytes=1"
+    },
+    {
+      "n": 38,
+      "at": 46,
+      "lane": "board",
+      "name": "disk write",
+      "input": "page=2 bytes=1"
+    },
+    {
+      "n": 39,
+      "at": 46,
+      "lane": "board",
+      "name": "disk write",
+      "input": "page=3 bytes=1"
+    },
+    {
+      "n": 40,
+      "at": 46,
+      "lane": "board",
+      "name": "disk write",
+      "input": "page=1 bytes=1"
+    },
+    {
+      "n": 41,
+      "at": 46,
+      "lane": "board",
+      "name": "disk write",
+      "input": "page=2 bytes=1"
+    },
+    {
+      "n": 42,
+      "at": 46,
+      "lane": "board",
+      "name": "disk write",
+      "input": "page=3 bytes=1"
+    },
+    {
+      "n": 43,
+      "at": 46,
+      "lane": "board",
+      "name": "disk sync"
+    },
+    {
+      "n": 44,
+      "at": 46,
+      "lane": "board",
+      "name": "mark recovered"
+    },
+    {
+      "n": 45,
+      "at": 70,
+      "lane": "operator",
+      "name": "send main.setScene",
+      "to": "board",
+      "input": "{3}"
+    },
+    {
+      "n": 46,
+      "at": 74,
+      "lane": "operator",
+      "name": "deliver main.setScene",
+      "to": "board",
+      "input": "{3}"
+    },
+    {
+      "n": 47,
+      "at": 74,
+      "lane": "board",
+      "name": "mark log"
+    },
+    {
+      "n": 48,
+      "at": 74,
+      "lane": "board",
+      "name": "disk write",
+      "input": "page=108 bytes=7"
+    },
+    {
+      "n": 49,
+      "at": 74,
+      "lane": "board",
+      "name": "disk write",
+      "input": "page=109 bytes=7"
+    },
+    {
+      "n": 50,
+      "at": 74,
+      "lane": "board",
+      "name": "disk write",
+      "input": "page=110 bytes=7"
+    },
+    {
+      "n": 51,
+      "at": 74,
+      "lane": "board",
+      "name": "disk sync"
+    },
+    {
+      "n": 52,
+      "at": 74,
+      "lane": "board",
+      "name": "mark commit"
+    },
+    {
+      "n": 53,
+      "at": 74,
+      "lane": "board",
+      "name": "disk write",
+      "input": "page=111 bytes=3"
+    },
+    {
+      "n": 54,
+      "at": 74,
+      "lane": "board",
+      "name": "disk sync"
+    },
+    {
+      "n": 55,
+      "at": 74,
+      "lane": "board",
+      "name": "send main.sceneAck",
+      "to": "operator",
+      "input": "{3}"
+    },
+    {
+      "n": 56,
+      "at": 74,
+      "lane": "board",
+      "name": "mark apply"
+    },
+    {
+      "n": 57,
+      "at": 74,
+      "lane": "board",
+      "name": "disk write",
+      "input": "page=1 bytes=1"
+    },
+    {
+      "n": 58,
+      "at": 74,
+      "lane": "board",
+      "name": "disk write",
+      "input": "page=2 bytes=1"
+    },
+    {
+      "n": 59,
+      "at": 74,
+      "lane": "board",
+      "name": "disk write",
+      "input": "page=3 bytes=1"
+    },
+    {
+      "n": 60,
+      "at": 80,
+      "lane": "board",
+      "name": "deliver main.sceneAck",
+      "to": "operator",
+      "input": "{3}"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "log",
+      "first": 1,
+      "last": 7
+    },
+    {
+      "tag": "commit",
+      "first": 8,
+      "last": 11
+    },
+    {
+      "tag": "apply",
+      "first": 12,
+      "last": 18
+    },
+    {
+      "tag": "log",
+      "first": 19,
+      "last": 23
+    },
+    {
+      "tag": "commit",
+      "first": 24,
+      "last": 43
+    },
+    {
+      "tag": "recovered",
+      "first": 44,
+      "last": 46
+    },
+    {
+      "tag": "log",
+      "first": 47,
+      "last": 51
+    },
+    {
+      "tag": "commit",
+      "first": 52,
+      "last": 55
+    },
+    {
+      "tag": "apply",
+      "first": 56,
+      "last": 60
+    }
+  ]
+}

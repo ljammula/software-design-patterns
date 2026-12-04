@@ -1,0 +1,166 @@
+{
+ "id": "alpha",
+ "title": "Alpha retry",
+ "aliases": [
+  "retry ladder"
+ ],
+ "canonical": "Alpha retry",
+ "summary": "Resend a failed request after a growing pause, and stop after a fixed number of tries.",
+ "problem": "A sensor gateway drops one message in five. The sender gives up on the first drop, so readings go missing although a second attempt would have arrived.",
+ "use_when": "Failures are brief and a repeated request does no harm.",
+ "not_for": "Requests that change state and cannot be repeated safely.",
+ "cost": "Slow failures take several pauses before the caller hears about them.",
+ "breaks_when": "Every sender retries at once and the pauses line up, which floods a recovering receiver.",
+ "flow": [
+  {
+   "tag": "send",
+   "label": "The sender sends the reading"
+  },
+  {
+   "tag": "wait",
+   "label": "No reply arrives, so the sender waits twice as long"
+  },
+  {
+   "tag": "resend",
+   "label": "The sender sends it again until a reply or the limit"
+  }
+ ],
+ "lanes": [
+  {
+   "name": "sender",
+   "kind": "client"
+  },
+  {
+   "name": "gateway",
+   "kind": "node"
+  }
+ ],
+ "confused_with": [
+  {
+   "id": "beta",
+   "difference": "A cache avoids the second request; a retry repeats it."
+  },
+  {
+   "id": "gamma",
+   "difference": "An unwritten pattern, shown as plain text."
+  }
+ ],
+ "requires": [],
+ "path": "fixtures",
+ "origin": {
+  "title": "A Made-up Retry Note",
+  "authors": "Test Author",
+  "year": 1999,
+  "url": "https://example.org/alpha"
+ },
+ "references": [
+  {
+   "title": "A Made-up Retry Note, Test Author, 1999",
+   "url": "https://example.org/alpha",
+   "kind": "paper"
+  },
+  {
+   "title": "Designing Data-Intensive Applications, 1st ed., ch. 3: Storage",
+   "url": "https://example.org/book",
+   "kind": "book"
+  }
+ ],
+ "chapters": {
+  "1": [
+   3
+  ]
+ },
+ "checks": [
+  {
+   "question": "What ends a retry ladder?",
+   "options": [
+    {
+     "text": "A fixed number of tries",
+     "correct": true,
+     "why": "The limit stops the loop."
+    },
+    {
+     "text": "A reply that never comes",
+     "correct": false,
+     "why": "Silence alone does not stop it."
+    }
+   ]
+  },
+  {
+   "question": "Why does the pause grow?",
+   "options": [
+    {
+     "text": "To avoid flooding the receiver",
+     "correct": true,
+     "why": "Longer gaps spread the load."
+    },
+    {
+     "text": "To save memory",
+     "correct": false,
+     "why": "Memory is not the reason."
+    }
+   ]
+  },
+  {
+   "question": "Which request suits a retry?",
+   "options": [
+    {
+     "text": "One that is safe to repeat",
+     "correct": true,
+     "why": "A repeat changes nothing."
+    },
+    {
+     "text": "One that charges a fee",
+     "correct": false,
+     "why": "A repeat would charge twice."
+    }
+   ]
+  }
+ ],
+ "pitch": {
+  "prompt": "Explain the retry ladder.",
+  "rubric": [
+   "Names the pause",
+   "Names the limit"
+  ]
+ },
+ "example": {
+  "file": "example.go",
+  "run": "go run ./patterns/alpha",
+  "expect": "setup for alpha <ran> & done\n\nwithout the pattern\n  bad: stale\n\nwith the pattern\n  good: fresh\n\nconclusion & end\n"
+ },
+ "reviewed": {
+  "by": "fixture",
+  "date": "2026-12-03"
+ },
+ "chapter_checked": [
+  {
+   "by": "fixture",
+   "date": "2026-12-03",
+   "edition": "1",
+   "hash": "fdaf1857a9c4b39cb4cab41db4ef8f69da2aa225ad78cff6d7adfb912d8d0a22"
+  }
+ ],
+ "predict": {
+  "question": "Does the retry ladder stop?",
+  "options": [
+   {
+    "text": "First <b>&</b> option",
+    "correct": false,
+    "why": "No, <wrong>."
+   },
+   {
+    "text": "Second",
+    "correct": true,
+    "why": "Yes."
+   },
+   {
+    "text": "Third",
+    "correct": false,
+    "why": "No."
+   }
+  ],
+  "why_prompt": "Why so?",
+  "why_answer": "Because & so."
+ }
+}

@@ -1,0 +1,87 @@
+{
+ "paths": [
+  {
+   "id": "foundations",
+   "title": "Foundations",
+   "summary": "Habits for the whole system: where the truth lives, how to keep tail latency and overload in check, and when to do work early or late.",
+   "patterns": [
+    "system_of_record_and_derived_data",
+    "load_shedding",
+    "storage_compute_separation",
+    "tail_latency_hedging",
+    "fan_out_on_write"
+   ]
+  },
+  {
+   "id": "storage_and_encoding",
+   "title": "Storage and encoding",
+   "summary": "How data sits on disk and travels between versions: indexes, logs, column layouts, event histories and formats that survive change.",
+   "patterns": [
+    "normalised_vs_denormalised",
+    "hash_index_log",
+    "bloom_filter",
+    "lsm_tree",
+    "b_tree_wal",
+    "column_storage",
+    "event_sourcing",
+    "graph_traversal",
+    "schema_evolution",
+    "rolling_upgrade_compatibility"
+   ]
+  },
+  {
+   "id": "replication_and_sharding",
+   "title": "Replication and sharding",
+   "summary": "Keeping copies in step and spreading data across machines: leaders, quorums, session guarantees, mergeable values, hashing and routing.",
+   "patterns": [
+    "single_leader_failover",
+    "hash_vs_range_sharding",
+    "quorum_reads_writes",
+    "read_your_writes",
+    "monotonic_reads",
+    "consistent_hashing",
+    "local_vs_global_index",
+    "request_routing",
+    "version_vectors",
+    "crdt_merge"
+   ]
+  },
+  {
+   "id": "transactions_and_consensus",
+   "title": "Transactions and consensus",
+   "summary": "Doing several things safely when machines fail and clocks disagree: isolation, atomic commit, time and failure detection, agreement and ordered logs.",
+   "patterns": [
+    "idempotent_retries",
+    "lost_update_guard",
+    "timeout_failure_detection",
+    "snapshot_isolation",
+    "two_phase_commit",
+    "atomic_wal_commit",
+    "logical_clocks",
+    "leases",
+    "fencing_tokens",
+    "write_skew_serializable",
+    "leader_election_consensus",
+    "linearizable_register",
+    "total_order_log"
+   ]
+  },
+  {
+   "id": "derived_data",
+   "title": "Derived data",
+   "summary": "Building one dataset from another: batch joins, event streams, change feeds, views kept current, and ways to stay correct when work repeats.",
+   "patterns": [
+    "log_broker_offsets",
+    "immutable_rerunnable_output",
+    "shuffle_sort_merge_join",
+    "change_data_capture",
+    "stream_table_join",
+    "materialised_view_maintenance",
+    "end_to_end_idempotency",
+    "skewed_join",
+    "event_time_watermarks",
+    "uniqueness_via_log"
+   ]
+  }
+ ]
+}

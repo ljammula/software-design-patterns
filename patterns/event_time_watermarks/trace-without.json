@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "event_time_watermarks",
+  "scenario": "without",
+  "seed": 7,
+  "example_sha256": "18c3bc8638d0a7b9b63e3f4b4bfb205238410ca5d956579178c62cf733903b58",
+  "stdout": "\nwithout event time\n  window 0 emitted at 100 ms: counted 9, true 9\n  window 1 emitted at 200 ms: counted 5, true 7: wrong\n  window 2 emitted at 300 ms: counted 6, true 8: wrong\n  window 3 emitted at 400 ms: counted 6, true 8: wrong\n  window 4 emitted at 500 ms: counted 14, true 11: wrong\n  window 5 emitted at 600 ms: counted 13, true 10: wrong\n  windows with the true count: 1 of 6 emitted\n",
+  "outcome": "windows with the true count: 1 of 6 emitted",
+  "steps": [
+    {
+      "n": 1,
+      "at": 0,
+      "lane": "hut-1",
+      "name": "mark reading"
+    },
+    {
+      "n": 2,
+      "at": 100,
+      "lane": "hut-2",
+      "name": "fault-start delay",
+      "to": "desk"
+    },
+    {
+      "n": 3,
+      "at": 100,
+      "lane": "desk",
+      "name": "mark emit"
+    },
+    {
+      "n": 4,
+      "at": 100,
+      "lane": "desk",
+      "name": "result window 0",
+      "input": "count=9"
+    },
+    {
+      "n": 5,
+      "at": 200,
+      "lane": "desk",
+      "name": "result window 1",
+      "input": "count=5"
+    },
+    {
+      "n": 6,
+      "at": 292,
+      "lane": "desk",
+      "name": "mark lag"
+    },
+    {
+      "n": 7,
+      "at": 300,
+      "lane": "desk",
+      "name": "result window 2",
+      "input": "count=6"
+    },
+    {
+      "n": 8,
+      "at": 400,
+      "lane": "hut-2",
+      "name": "fault-end delay",
+      "to": "desk"
+    },
+    {
+      "n": 9,
+      "at": 400,
+      "lane": "desk",
+      "name": "result window 3",
+      "input": "count=6"
+    },
+    {
+      "n": 10,
+      "at": 500,
+      "lane": "desk",
+      "name": "result window 4",
+      "input": "count=14"
+    },
+    {
+      "n": 11,
+      "at": 600,
+      "lane": "desk",
+      "name": "result window 5",
+      "input": "count=13"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "reading",
+      "first": 1,
+      "last": 2
+    },
+    {
+      "tag": "emit",
+      "first": 3,
+      "last": 5
+    },
+    {
+      "tag": "lag",
+      "first": 6,
+      "last": 11
+    }
+  ]
+}

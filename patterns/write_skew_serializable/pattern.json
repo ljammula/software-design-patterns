@@ -1,0 +1,279 @@
+{
+ "id": "write_skew_serializable",
+ "title": "Serializable snapshot isolation",
+ "aliases": [
+  "SSI",
+  "preventing write skew",
+  "serializable snapshot"
+ ],
+ "canonical": "Serializable snapshot isolation",
+ "summary": "Snapshot isolation lets two concurrent transactions each read a shared condition and write different rows, so both commit and the condition breaks: write skew. Serializable snapshot isolation also records what each transaction read, and aborts a commit that sits between two read-write conflicts, the shape every such anomaly contains.",
+ "problem": "A canal office allows 100 units of water a day. Orchard holds 45 and Paddock 35. Each farm reads both allotments, sees that a raise of 15 fits, and writes only its own row. Snapshot isolation refuses only two writes to one row, so both commits succeed and 110 units are allotted. Each decision was sound when it was made.",
+ "use_when": "Transactions check a condition over several rows and then change some of them, the rule must always hold, and you can accept an occasional abort and retry. The database already keeps snapshots, and you want serializable results without locking every read.",
+ "not_for": "Rules that a unique key, a foreign key or a single-row check can enforce, which are cheaper. Also not for workloads of very long read-heavy transactions, where tracking every read and aborting on a suspected conflict wastes more work than it saves.",
+ "cost": "The database keeps each transaction's reads until the transactions that overlapped it finish, and spends work checking them. It aborts some transactions that were in no real conflict, so the application needs a retry loop. Long transactions overlap more and abort more.",
+ "breaks_when": "Some reads are not recorded, such as a range read that tracks only the rows it found, so an insert that would change its answer slips past the check. Clients that never retry an aborted transaction turn a safety guarantee into lost work.",
+ "flow": [
+  {
+   "tag": "read",
+   "label": "Each farm reads every allotment from its snapshot"
+  },
+  {
+   "tag": "commit",
+   "label": "The farm writes its own row and asks to commit"
+  },
+  {
+   "tag": "abort",
+   "label": "The register aborts a commit whose read was overtaken and whose write was read"
+  },
+  {
+   "tag": "finished",
+   "label": "The farm gets its answer: granted or declined"
+  }
+ ],
+ "lanes": [
+  {
+   "name": "orchard",
+   "kind": "client"
+  },
+  {
+   "name": "paddock",
+   "kind": "client"
+  },
+  {
+   "name": "register",
+   "kind": "storage"
+  }
+ ],
+ "confused_with": [
+  {
+   "id": "snapshot_isolation",
+   "difference": "Snapshot isolation gives each transaction a consistent view and stops two writers to one row. It does not stop write skew. Serializable snapshot isolation adds read tracking on top of it."
+  },
+  {
+   "id": "lost_update_guard",
+   "difference": "A version check protects one item from two writers. Write skew has writers on different items, so no version moves and the check stays silent; only recording what was read can see it."
+  }
+ ],
+ "requires": [
+  "snapshot_isolation"
+ ],
+ "path": "transactions_and_consensus",
+ "level": 3,
+ "plain": "Two people each check a rule that covers two rows, then each change a different row. Both checks passed, yet together they break the rule. The database must notice that each one read what the other changed. It aborts one of them, and that one tries again.",
+ "everyday": "Two stewards each count the boats on a lake that allows 20. Each sees 19 and sends one more out. Neither saw the other's boat leave, so 21 are out. Noting who looked at what would have stopped one.",
+ "terms": [
+  "retry",
+  "serializable",
+  "snapshot",
+  "transaction",
+  "write skew"
+ ],
+ "deep_dive": [
+  {
+   "point": "The danger is two read-write conflicts in a row",
+   "why": "Fekete and colleagues showed that every non-serializable run under snapshot isolation has a transaction that read something a concurrent one changed and wrote something another concurrent one read. Aborting that middle transaction is enough to stop the anomaly."
+  },
+  {
+   "point": "Some aborts are unnecessary",
+   "why": "The check looks for the risky shape, not for a proven cycle. It aborts some transactions whose conflicts would have been harmless, so the application must retry. The rate of false aborts grows with transaction length and overlap."
+  },
+  {
+   "point": "Only recorded reads can be checked",
+   "why": "A read of a range must be recorded as the range, or an insert that would change its answer escapes. Real systems record reads in coarse units to save memory, and coarser records raise the false abort rate."
+  },
+  {
+   "point": "A read-only transaction can still cause an abort",
+   "why": "In the register a transaction that writes nothing never aborts, but its reads still count: a writer that overlapped it can become the middle of the risky pair and be aborted in its place."
+  },
+  {
+   "point": "Read records outlive their transaction",
+   "why": "A finished transaction's reads still matter until every transaction that overlapped it has ended. Memory use therefore depends on the longest-running transaction, not on the number of reads alone."
+  }
+ ],
+ "origin": {
+  "title": "Serializable Isolation for Snapshot Databases",
+  "authors": "Michael J. Cahill, Uwe Röhm and Alan D. Fekete",
+  "year": 2008,
+  "url": "https://doi.org/10.1145/1376616.1376690"
+ },
+ "references": [
+  {
+   "title": "Serializable Isolation for Snapshot Databases, Cahill, Röhm and Fekete, SIGMOD 2008",
+   "url": "https://doi.org/10.1145/1376616.1376690",
+   "kind": "paper"
+  },
+  {
+   "title": "Making Snapshot Isolation Serializable, Fekete, Liarokapis, O'Neil, O'Neil and Shasha, ACM TODS 2005",
+   "url": "https://doi.org/10.1145/1071610.1071615",
+   "kind": "paper"
+  },
+  {
+   "title": "Serializable Snapshot Isolation in PostgreSQL, Ports and Grittner, VLDB 2012",
+   "url": "https://arxiv.org/abs/1208.4179",
+   "kind": "paper"
+  },
+  {
+   "title": "Designing Data-Intensive Applications, 1st ed., ch. 7: Transactions",
+   "url": "https://martin.kleppmann.com/",
+   "kind": "book"
+  }
+ ],
+ "chapters": {
+  "1": [
+   7
+  ]
+ },
+ "chapter_checked": [
+  {
+   "by": "main session (owner-delegated 2026-12-03), against the 1st-edition contents pages",
+   "date": "2026-12-04",
+   "edition": "1",
+   "hash": "c79653a5f5b70d7a08141e16d1eec120e57f64364e04a47f46903560ab670f4c"
+  }
+ ],
+ "checks": [
+  {
+   "question": "Two transactions read a shared total, then write different rows. Why can snapshot isolation commit both?",
+   "options": [
+    {
+     "text": "It only refuses two writes to the same row",
+     "correct": true,
+     "why": "The writes touched different rows, so nothing clashed, even though each decision rested on a read the other changed."
+    },
+    {
+     "text": "It runs them one after the other",
+     "correct": false,
+     "why": "They overlapped in time; that is how both read the same old total."
+    },
+    {
+     "text": "It locks every row they read",
+     "correct": false,
+     "why": "Snapshot reads take no locks, which is why neither transaction waits for the other."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "What does serializable snapshot isolation record that plain snapshot isolation does not?",
+   "options": [
+    {
+     "text": "The rows each transaction read",
+     "correct": true,
+     "why": "With the read sets it can see that one transaction read a row another wrote."
+    },
+    {
+     "text": "Every old version of every row",
+     "correct": false,
+     "why": "Plain snapshot isolation already keeps old versions so that readers can use their snapshot."
+    },
+    {
+     "text": "The time each message was sent",
+     "correct": false,
+     "why": "Message times play no part in the check."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "A farm's commit is aborted. What does it do next?",
+   "options": [
+    {
+     "text": "Starts again, reads the new total and declines if there is no room",
+     "correct": true,
+     "why": "The new attempt begins after the other commit, so it sees 95 and finds no room."
+    },
+    {
+     "text": "Waits and commits the same write",
+     "correct": false,
+     "why": "The same write would break the limit; the point of the abort is that it must not be applied."
+    },
+    {
+     "text": "Asks the other farm to give back its raise",
+     "correct": false,
+     "why": "A transaction cannot undo another one that already committed."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "Why can this method abort a transaction that would have caused no harm?",
+   "options": [
+    {
+     "text": "It looks for a risky pair of conflicts, not for a proven cycle",
+     "correct": true,
+     "why": "Some risky pairs never close into a cycle, but the check cannot tell, so it aborts to be safe."
+    },
+    {
+     "text": "It aborts a random share of transactions",
+     "correct": false,
+     "why": "The rule is fixed: both conflicts must be present."
+    },
+    {
+     "text": "It aborts any transaction that read an old row",
+     "correct": false,
+     "why": "Every snapshot read is old by design; both conflicts are needed, not one."
+    }
+   ],
+   "level": 3
+  }
+ ],
+ "pitch": {
+  "prompt": "In 60 seconds, explain why two correct checks can still break a rule under snapshot isolation, and what serializable snapshot isolation adds.",
+  "rubric": [
+   "Uses the canal example: each farm sees room and writes only its own row",
+   "Says the writes touch different rows, so snapshot isolation sees no clash",
+   "Explains that reads are recorded and a commit between two read-write conflicts is aborted",
+   "Names the cost: extra bookkeeping, unneeded aborts and a retry loop"
+  ]
+ },
+ "predict": {
+  "question": "Both farms read 80 and see room. What is the final total?",
+  "options": [
+   {
+    "text": "95: only one raise commits",
+    "correct": false,
+    "why": "Snapshot isolation refuses only two writes to one row. These farms wrote different rows, so nothing was refused."
+   },
+   {
+    "text": "110: both raises commit, over the limit",
+    "correct": true,
+    "why": "Each farm read 80 and wrote its own row. The writes never clash, so both commit and 80 plus 30 is 110."
+   },
+   {
+    "text": "100: the office trims each raise to fit",
+    "correct": false,
+    "why": "The office never looks at the total. It only compares row versions."
+   }
+  ],
+  "why_prompt": "With read tracking the total stayed at 95. Why did the second farm's commit abort?",
+  "why_answer": "It had read the row the first farm wrote, and the first farm had read the row it was about to write. That pair of read-write conflicts is the shape the register refuses."
+ },
+ "example": {
+  "file": "example.go",
+  "run": "go run ./patterns/write_skew_serializable",
+  "expect": "A canal office lets the farms draw at most 100 units of water a day.\nOrchard has 45 units and Paddock has 35: 80 in all.\nEach farm reads both allotments. If its own raise of 15 still fits,\nit writes only its own row. The two farms start 2 ms apart.\n\nwithout read tracking (snapshot isolation alone)\n  orchard: granted +15 (read a total of 80)\n  paddock: granted +15 (read a total of 80)\n  total allotted: 110 of 100: the limit was broken\n\nwith read tracking (serializable snapshot isolation)\n  orchard: granted +15 (read a total of 80)\n  paddock: declined (read a total of 95), aborted 1 time\n  total allotted: 95 of 100: the limit held after every commit\n\nEach farm read the total and changed a different row,\nso the two writes never touched the same row.\nSnapshot isolation only refuses two writes to one row, so it let both commit.\nRead tracking noticed that each farm had read the row the other wrote.\nIt aborted the later commit; that farm started again, saw 95 and declined.\nThe cost is the aborted attempt and the read sets the office keeps.\n",
+  "glosses": {
+   "without read tracking (snapshot isolation alone)": "The register keeps old versions so each farm reads a snapshot. It refuses a commit only when a newer write to the same row exists.",
+   "with read tracking (serializable snapshot isolation)": "The register also remembers which rows each transaction read, and checks them when a transaction commits.",
+   "orchard: granted +15 (read a total of 80)": "The farm saw 80 of 100 allotted, found room for 15 more and wrote only its own row.",
+   "paddock: granted +15 (read a total of 80)": "This farm read the same snapshot, so it also saw 80 and found room.",
+   "paddock: declined (read a total of 95), aborted 1 time": "Its first commit was aborted. It started again, read 95, and found no room for 15 more.",
+   "total allotted: 110 of 100: the limit was broken": "Two raises of 15 on top of 80. Each read an old total, so neither knew about the other.",
+   "total allotted: 95 of 100: the limit held after every commit": "Only one raise went through, so the total never passed 100."
+  }
+ },
+ "compare_why": {
+  "prompt": "Snapshot isolation alone broke the limit in only some fault cases. What decides whether it breaks?",
+  "answer": "It breaks when two farms read before either commits and both see room. Slow links and long waits widen that overlap. Farms that start far apart see each other's raise, so the later one declines and the limit holds."
+ },
+ "reviewed": {
+  "by": "main session (owner-delegated): read prose, sources (DOIs checked on Crossref), comparison",
+  "date": "2026-12-04"
+ },
+ "overlap_checked": {
+  "date": "2026-12-04",
+  "hash": "eeeeaa806398d40d09ac450f5ba960bb1b82f90bd90954e6bb2c28046d9a30c5",
+  "source": "owner-provided 1st-edition PDF, text extracted outside the repo, scanned by the main session 2026-12-04"
+ }
+}

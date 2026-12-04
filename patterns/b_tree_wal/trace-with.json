@@ -1,0 +1,510 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "b_tree_wal",
+  "scenario": "with",
+  "seed": 23,
+  "window": [
+    30,
+    60
+  ],
+  "example_sha256": "f96472bdbd65489391c8f55ed35a4537c92f4a52f06958f3cc38693edd15f260",
+  "stdout": "\nwith a write-ahead log\n  parcels acknowledged: 35\n  found after restart: 35 of 35\n  pages no parent points to: 0\n",
+  "outcome": "found after restart: 35 of 35",
+  "steps": [
+    {
+      "n": 1,
+      "at": 31,
+      "lane": "client",
+      "name": "deliver main.put",
+      "to": "db",
+      "input": "{76}",
+      "note": "window start"
+    },
+    {
+      "n": 2,
+      "at": 31,
+      "lane": "db",
+      "name": "mark intent_logged"
+    },
+    {
+      "n": 3,
+      "at": 31,
+      "lane": "db",
+      "name": "mark pages_written"
+    },
+    {
+      "n": 4,
+      "at": 31,
+      "lane": "db",
+      "name": "send main.putAck",
+      "to": "client",
+      "input": "{76}"
+    },
+    {
+      "n": 5,
+      "at": 31,
+      "lane": "db",
+      "name": "deliver main.putAck",
+      "to": "client",
+      "input": "{170}"
+    },
+    {
+      "n": 6,
+      "at": 33,
+      "lane": "client",
+      "name": "mark put"
+    },
+    {
+      "n": 7,
+      "at": 33,
+      "lane": "client",
+      "name": "send main.put",
+      "to": "db",
+      "input": "{106}"
+    },
+    {
+      "n": 8,
+      "at": 37,
+      "lane": "client",
+      "name": "mark put"
+    },
+    {
+      "n": 9,
+      "at": 37,
+      "lane": "client",
+      "name": "send main.put",
+      "to": "db",
+      "input": "{97}"
+    },
+    {
+      "n": 10,
+      "at": 37,
+      "lane": "client",
+      "name": "deliver main.put",
+      "to": "db",
+      "input": "{154}"
+    },
+    {
+      "n": 11,
+      "at": 37,
+      "lane": "db",
+      "name": "crash"
+    },
+    {
+      "n": 12,
+      "at": 38,
+      "lane": "db",
+      "name": "restart"
+    },
+    {
+      "n": 13,
+      "at": 38,
+      "lane": "db",
+      "name": "mark replayed"
+    },
+    {
+      "n": 14,
+      "at": 39,
+      "lane": "db",
+      "name": "deliver main.putAck",
+      "to": "client",
+      "input": "{76}"
+    },
+    {
+      "n": 15,
+      "at": 39,
+      "lane": "client",
+      "name": "deliver main.put",
+      "to": "db",
+      "input": "{106}"
+    },
+    {
+      "n": 16,
+      "at": 39,
+      "lane": "db",
+      "name": "mark intent_logged"
+    },
+    {
+      "n": 17,
+      "at": 39,
+      "lane": "db",
+      "name": "mark pages_written"
+    },
+    {
+      "n": 18,
+      "at": 39,
+      "lane": "db",
+      "name": "send main.putAck",
+      "to": "client",
+      "input": "{106}"
+    },
+    {
+      "n": 19,
+      "at": 41,
+      "lane": "client",
+      "name": "mark put"
+    },
+    {
+      "n": 20,
+      "at": 41,
+      "lane": "client",
+      "name": "send main.put",
+      "to": "db",
+      "input": "{52}"
+    },
+    {
+      "n": 21,
+      "at": 42,
+      "lane": "db",
+      "name": "deliver main.putAck",
+      "to": "client",
+      "input": "{106}"
+    },
+    {
+      "n": 22,
+      "at": 43,
+      "lane": "client",
+      "name": "deliver main.put",
+      "to": "db",
+      "input": "{52}"
+    },
+    {
+      "n": 23,
+      "at": 43,
+      "lane": "db",
+      "name": "mark intent_logged"
+    },
+    {
+      "n": 24,
+      "at": 43,
+      "lane": "db",
+      "name": "mark pages_written"
+    },
+    {
+      "n": 25,
+      "at": 43,
+      "lane": "db",
+      "name": "send main.putAck",
+      "to": "client",
+      "input": "{52}"
+    },
+    {
+      "n": 26,
+      "at": 45,
+      "lane": "client",
+      "name": "mark put"
+    },
+    {
+      "n": 27,
+      "at": 45,
+      "lane": "client",
+      "name": "send main.put",
+      "to": "db",
+      "input": "{101}"
+    },
+    {
+      "n": 28,
+      "at": 46,
+      "lane": "client",
+      "name": "deliver main.put",
+      "to": "db",
+      "input": "{101}"
+    },
+    {
+      "n": 29,
+      "at": 46,
+      "lane": "db",
+      "name": "mark intent_logged"
+    },
+    {
+      "n": 30,
+      "at": 46,
+      "lane": "db",
+      "name": "mark pages_written"
+    },
+    {
+      "n": 31,
+      "at": 46,
+      "lane": "db",
+      "name": "send main.putAck",
+      "to": "client",
+      "input": "{101}"
+    },
+    {
+      "n": 32,
+      "at": 47,
+      "lane": "client",
+      "name": "deliver main.put",
+      "to": "db",
+      "input": "{97}"
+    },
+    {
+      "n": 33,
+      "at": 47,
+      "lane": "db",
+      "name": "mark intent_logged"
+    },
+    {
+      "n": 34,
+      "at": 47,
+      "lane": "db",
+      "name": "mark pages_written"
+    },
+    {
+      "n": 35,
+      "at": 47,
+      "lane": "db",
+      "name": "send main.putAck",
+      "to": "client",
+      "input": "{97}"
+    },
+    {
+      "n": 36,
+      "at": 49,
+      "lane": "client",
+      "name": "mark put"
+    },
+    {
+      "n": 37,
+      "at": 49,
+      "lane": "client",
+      "name": "send main.put",
+      "to": "db",
+      "input": "{181}"
+    },
+    {
+      "n": 38,
+      "at": 50,
+      "lane": "db",
+      "name": "deliver main.putAck",
+      "to": "client",
+      "input": "{52}"
+    },
+    {
+      "n": 39,
+      "at": 52,
+      "lane": "client",
+      "name": "deliver main.put",
+      "to": "db",
+      "input": "{181}"
+    },
+    {
+      "n": 40,
+      "at": 52,
+      "lane": "db",
+      "name": "mark intent_logged"
+    },
+    {
+      "n": 41,
+      "at": 52,
+      "lane": "db",
+      "name": "mark pages_written"
+    },
+    {
+      "n": 42,
+      "at": 52,
+      "lane": "db",
+      "name": "send main.putAck",
+      "to": "client",
+      "input": "{181}"
+    },
+    {
+      "n": 43,
+      "at": 53,
+      "lane": "client",
+      "name": "mark put"
+    },
+    {
+      "n": 44,
+      "at": 53,
+      "lane": "client",
+      "name": "send main.put",
+      "to": "db",
+      "input": "{59}"
+    },
+    {
+      "n": 45,
+      "at": 53,
+      "lane": "db",
+      "name": "deliver main.putAck",
+      "to": "client",
+      "input": "{101}"
+    },
+    {
+      "n": 46,
+      "at": 53,
+      "lane": "db",
+      "name": "deliver main.putAck",
+      "to": "client",
+      "input": "{97}"
+    },
+    {
+      "n": 47,
+      "at": 56,
+      "lane": "db",
+      "name": "deliver main.putAck",
+      "to": "client",
+      "input": "{181}"
+    },
+    {
+      "n": 48,
+      "at": 57,
+      "lane": "client",
+      "name": "mark put"
+    },
+    {
+      "n": 49,
+      "at": 57,
+      "lane": "client",
+      "name": "send main.put",
+      "to": "db",
+      "input": "{49}"
+    },
+    {
+      "n": 50,
+      "at": 57,
+      "lane": "client",
+      "name": "deliver main.put",
+      "to": "db",
+      "input": "{59}"
+    },
+    {
+      "n": 51,
+      "at": 57,
+      "lane": "db",
+      "name": "mark intent_logged"
+    },
+    {
+      "n": 52,
+      "at": 57,
+      "lane": "db",
+      "name": "mark pages_written"
+    },
+    {
+      "n": 53,
+      "at": 57,
+      "lane": "db",
+      "name": "send main.putAck",
+      "to": "client",
+      "input": "{59}"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "put",
+      "first": 1,
+      "last": 1
+    },
+    {
+      "tag": "intent_logged",
+      "first": 2,
+      "last": 2
+    },
+    {
+      "tag": "pages_written",
+      "first": 3,
+      "last": 5
+    },
+    {
+      "tag": "put",
+      "first": 6,
+      "last": 7
+    },
+    {
+      "tag": "put",
+      "first": 8,
+      "last": 12
+    },
+    {
+      "tag": "replayed",
+      "first": 13,
+      "last": 15
+    },
+    {
+      "tag": "intent_logged",
+      "first": 16,
+      "last": 16
+    },
+    {
+      "tag": "pages_written",
+      "first": 17,
+      "last": 18
+    },
+    {
+      "tag": "put",
+      "first": 19,
+      "last": 22
+    },
+    {
+      "tag": "intent_logged",
+      "first": 23,
+      "last": 23
+    },
+    {
+      "tag": "pages_written",
+      "first": 24,
+      "last": 25
+    },
+    {
+      "tag": "put",
+      "first": 26,
+      "last": 28
+    },
+    {
+      "tag": "intent_logged",
+      "first": 29,
+      "last": 29
+    },
+    {
+      "tag": "pages_written",
+      "first": 30,
+      "last": 32
+    },
+    {
+      "tag": "intent_logged",
+      "first": 33,
+      "last": 33
+    },
+    {
+      "tag": "pages_written",
+      "first": 34,
+      "last": 35
+    },
+    {
+      "tag": "put",
+      "first": 36,
+      "last": 39
+    },
+    {
+      "tag": "intent_logged",
+      "first": 40,
+      "last": 40
+    },
+    {
+      "tag": "pages_written",
+      "first": 41,
+      "last": 42
+    },
+    {
+      "tag": "put",
+      "first": 43,
+      "last": 47
+    },
+    {
+      "tag": "put",
+      "first": 48,
+      "last": 50
+    },
+    {
+      "tag": "intent_logged",
+      "first": 51,
+      "last": 51
+    },
+    {
+      "tag": "pages_written",
+      "first": 52,
+      "last": 53
+    }
+  ]
+}

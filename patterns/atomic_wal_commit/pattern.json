@@ -1,0 +1,272 @@
+{
+ "id": "atomic_wal_commit",
+ "title": "Atomic commit with a write-ahead log",
+ "aliases": [
+  "WAL commit",
+  "redo logging",
+  "commit record"
+ ],
+ "canonical": "Atomic commit with a write-ahead log",
+ "summary": "Before changing any record in place, write the whole update to a log and sync it. Then write one commit record and sync again: that single record decides. After a crash, recovery redoes every update that has a commit record and drops the rest, so an update is either fully visible or not at all.",
+ "problem": "A stage lighting board keeps a scene in three records. Changing scenes rewrites each record in turn. The disk fails after the first record has reached disk and before the others do. After the restart the board shows a mix of two scenes, and nothing on disk says an update was in progress.",
+ "use_when": "An update must change several records, pages or files on one machine so that readers never see part of it, and a crash at any moment must leave a whole state. You can afford to write each change twice and wait for log syncs.",
+ "not_for": "Changes spread over several machines, where each machine can keep a log and still disagree about the outcome; that needs a commit protocol across them. Also not a way to make a single page write atomic, since a half-written log page needs checks of its own.",
+ "cost": "Every change is written twice, once to the log and once to its page. Each commit waits for two syncs, one for the records and one for the commit record. The log grows until old entries are cleaned up, and recovery must read it after a crash.",
+ "breaks_when": "The commit record can reach disk before the records it covers, or a log page is only partly written and still read as valid. Either makes recovery redo something incomplete. A disk that reports a sync done before the data is safe breaks the whole scheme.",
+ "flow": [
+  {
+   "tag": "log",
+   "label": "The board writes the three records to the log and syncs"
+  },
+  {
+   "tag": "commit",
+   "label": "It writes one commit record and syncs; this record decides the update"
+  },
+  {
+   "tag": "apply",
+   "label": "The board writes the records to their own pages without waiting"
+  },
+  {
+   "tag": "recovered",
+   "label": "After a crash, recovery redoes updates that have a commit record and drops the others"
+  }
+ ],
+ "lanes": [
+  {
+   "name": "operator",
+   "kind": "client"
+  },
+  {
+   "name": "board",
+   "kind": "storage"
+  }
+ ],
+ "confused_with": [
+  {
+   "id": "two_phase_commit",
+   "difference": "Two-phase commit gets several machines to agree on one outcome. A write-ahead log makes one machine's own records appear together, and each machine in a two-phase commit uses such a log for its part."
+  },
+  {
+   "id": "b_tree_wal",
+   "difference": "The B-tree log protects the shape of one index across a page split. Here the same tool protects one update of several records, so the invariant differs even though the log works alike."
+  }
+ ],
+ "requires": [],
+ "path": "transactions_and_consensus",
+ "level": 2,
+ "plain": "Changing several records one by one is risky, because a crash can stop halfway. Instead, write the whole change to a log and force it to disk. Then write one commit record. After a crash, finish every change that has a commit record and forget the rest.",
+ "everyday": "A stage manager writes a whole scene change on a cue card and ticks it as final. Then the crew moves the set. If the lights fail midway, the ticked cards show which changes to finish. Unticked cards are ignored.",
+ "terms": [
+  "acknowledge",
+  "commit record",
+  "log",
+  "page",
+  "sync",
+  "torn page"
+ ],
+ "deep_dive": [
+  {
+   "point": "The commit record must follow the records it covers",
+   "why": "If the commit record could reach disk before the update records, recovery would see a commit with records missing and redo something incomplete. Syncing the records first, then writing the commit record, keeps that order. Some systems put a checksum over the group so one sync is enough."
+  },
+  {
+   "point": "A torn log page must not be read as valid",
+   "why": "A crash can leave a page half written. Real logs put a checksum on each record and stop the scan at the first one that fails. This example never tears pages, so it only checks that a record parses."
+  },
+  {
+   "point": "The pages need not be synced at commit",
+   "why": "Once the commit record is on disk, the log can rebuild the pages, so writing them can wait. This saves syncs. The log must be kept until the pages are safely on disk, which is what a checkpoint is for."
+  },
+  {
+   "point": "Redo must give the same result when repeated",
+   "why": "A crash can hit during recovery, so it may run twice. Setting record 1 to scene 3 gives the same result every time; adding one would not. ARIES numbers pages to skip finished work. Here every restart replays all committed updates, trading speed for simplicity."
+  },
+  {
+   "point": "ARIES logs more than redo",
+   "why": "ARIES also logs undo information, so changes of unfinished work that already reached disk can be rolled back. This example writes pages only after the commit record, so it needs redo alone."
+  }
+ ],
+ "origin": {
+  "title": "ARIES: A Transaction Recovery Method Supporting Fine-Granularity Locking and Partial Rollbacks Using Write-Ahead Logging",
+  "authors": "C. Mohan, Don Haderle, Bruce Lindsay, Hamid Pirahesh and Peter Schwarz",
+  "year": 1992,
+  "url": "https://doi.org/10.1145/128765.128770"
+ },
+ "references": [
+  {
+   "title": "ARIES: A Transaction Recovery Method Supporting Fine-Granularity Locking and Partial Rollbacks Using Write-Ahead Logging, Mohan et al., ACM TODS 1992",
+   "url": "https://doi.org/10.1145/128765.128770",
+   "kind": "paper"
+  },
+  {
+   "title": "The Recovery Manager of the System R Database Manager, Gray et al., ACM Computing Surveys 1981",
+   "url": "https://doi.org/10.1145/356842.356847",
+   "kind": "paper"
+  },
+  {
+   "title": "Designing Data-Intensive Applications, 1st ed., ch. 7: Transactions",
+   "url": "https://martin.kleppmann.com/",
+   "kind": "book"
+  }
+ ],
+ "chapters": {
+  "1": [
+   7
+  ]
+ },
+ "chapter_checked": [
+  {
+   "by": "main session (owner-delegated 2026-12-03), against the 1st-edition contents pages",
+   "date": "2026-12-04",
+   "edition": "1",
+   "hash": "c79653a5f5b70d7a08141e16d1eec120e57f64364e04a47f46903560ab670f4c"
+  }
+ ],
+ "checks": [
+  {
+   "question": "A board rewrites three records in turn and the power cuts after the first. What can a restart find?",
+   "options": [
+    {
+     "text": "A mix of the new scene and the old one",
+     "correct": true,
+     "why": "The first record is already on disk with the new scene; the other two still hold the old one."
+    },
+    {
+     "text": "Always the old scene",
+     "correct": false,
+     "why": "The first record reached disk before the cut, so it already shows the new scene."
+    },
+    {
+     "text": "Always the new scene",
+     "correct": false,
+     "why": "The other two records were never written, so they cannot show it."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "With a write-ahead log, what decides that an update happened?",
+   "options": [
+    {
+     "text": "Its commit record reaching the disk",
+     "correct": true,
+     "why": "Recovery redoes exactly the updates with a commit record, so that record is the decision."
+    },
+    {
+     "text": "All its records reaching their own pages",
+     "correct": false,
+     "why": "The pages may be written late, or lost in a crash. The log can rebuild them."
+    },
+    {
+     "text": "The client receiving an answer",
+     "correct": false,
+     "why": "The answer is sent after the commit record is safe. It reports the decision and does not make it."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "Why does recovery drop an update whose records are in the log but has no commit record?",
+   "options": [
+    {
+     "text": "It never counted as done, and the pages were not touched",
+     "correct": true,
+     "why": "The board acknowledges only after the commit record is synced, and writes pages only after that, so dropping it loses nothing."
+    },
+    {
+     "text": "Its records are probably damaged",
+     "correct": false,
+     "why": "The records may be perfect; only the commit record is missing."
+    },
+    {
+     "text": "A log holds only one update at a time",
+     "correct": false,
+     "why": "A log holds many updates in order, and recovery handles each on its own."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "Why must redo give the same result if it runs twice?",
+   "options": [
+    {
+     "text": "A crash can happen during recovery, so recovery may restart",
+     "correct": true,
+     "why": "The second run starts again from the log and must leave the same state as one clean run."
+    },
+    {
+     "text": "Every update is applied twice on purpose",
+     "correct": false,
+     "why": "Each update is applied once in normal running; only recovery may repeat work."
+    },
+    {
+     "text": "The log holds each update twice",
+     "correct": false,
+     "why": "Each update is logged once; repeating it is a matter of running recovery again."
+    }
+   ],
+   "level": 3
+  }
+ ],
+ "pitch": {
+  "prompt": "In 60 seconds, explain how a write-ahead log makes a multi-record update all-or-nothing after a crash, and what it costs.",
+  "rubric": [
+   "Uses the lighting board: a crash between record writes leaves a mix of two scenes",
+   "Says the records go to the log and are synced, then one commit record is written and synced",
+   "Says recovery redoes updates with a commit record and drops the rest",
+   "Names the cost: every change written twice and two syncs per commit"
+  ]
+ },
+ "predict": {
+  "question": "The disk fails mid-update on the unlogged board. What do the three records show?",
+  "options": [
+   {
+    "text": "All three show the old scene",
+    "correct": false,
+    "why": "Each record was synced as it was written, so the first one is already on disk with the new scene."
+   },
+   {
+    "text": "A mix: the first record is new, the others old",
+    "correct": true,
+    "why": "The failure came after the first record was synced and before the second was written, so two scenes sit side by side."
+   },
+   {
+    "text": "All three show the new scene",
+    "correct": false,
+    "why": "The failure came before the last two writes, so they never reached the disk."
+   }
+  ],
+  "why_prompt": "With the log, the three records agreed after the restart. What made that so?",
+  "why_answer": "The pages are touched only after the commit record is on disk. Recovery redoes updates that have one and drops the others, so the records come out all new or all old."
+ },
+ "example": {
+  "file": "example.go",
+  "run": "go run ./patterns/atomic_wal_commit",
+  "expect": "A stage lighting board stores a scene in three records: left, centre and right.\nAn operator sets scenes 1, 2 and 3, 30 ms apart.\nEach change rewrites all three records and is acknowledged when it is durable.\nThe board's disk fails during its 15th operation, and the board restarts.\n\nwithout a log (each record is written to its page and synced in turn)\n  scenes acknowledged: 1, 2\n  after the restart the records read 3, 2, 2\n  at the end the records read 3, 2, 2\n  every look found one whole scene: no\n\nwith a write-ahead log (log, sync, one commit record, sync, then the pages)\n  scenes acknowledged: 1, 3\n  after the restart the records read 2, 2, 2 (recovery redid 2, dropped 0)\n  at the end the records read 3, 3, 3\n  every look found one whole scene: yes\n\nWithout a log the failure came between two of the three record writes.\nThe first was on disk and the others were not,\nand nothing marked the update unfinished.\nWith a log the update counts only once its commit record is on disk.\nRecovery redid the updates that had a commit record and dropped the rest.\nThe cost is every record written twice,\nonce to the log and once to its page.\n",
+  "glosses": {
+   "without a log (each record is written to its page and synced in turn)": "Each record goes to its own page and is forced to disk before the next one is written. Nothing marks the three as one update.",
+   "with a write-ahead log (log, sync, one commit record, sync, then the pages)": "The three records go to the log first, then one commit record. The pages are written only after the commit record is safe.",
+   "scenes acknowledged: 1, 2": "Scenes 1 and 2 were on disk when the operator was told. Scene 3 was cut off and never acknowledged.",
+   "scenes acknowledged: 1, 3": "Scene 2 was never acknowledged: the disk failed while its commit record was being synced.",
+   "after the restart the records read 3, 2, 2": "Scene 3 reached the first record's page before the failure. The other two pages still hold scene 2.",
+   "after the restart the records read 2, 2, 2 (recovery redid 2, dropped 0)": "Recovery found commit records for scenes 1 and 2, rewrote their records and found nothing unfinished.",
+   "at the end the records read 3, 2, 2": "Nothing wrote the update again, so the mixed state is still there.",
+   "at the end the records read 3, 3, 3": "Scene 3 ran after the restart. Its commit record is in the log, so another crash would be repaired too.",
+   "every look found one whole scene: no": "At least once, the records showed parts of two scenes at the same time.",
+   "every look found one whole scene: yes": "Every time the records were looked at, they showed one whole scene."
+  }
+ },
+ "compare_why": {
+  "prompt": "In-place writes tore an update in most fault cases but not all. What decides whether one tears?",
+  "answer": "A tear needs the failure to fall between two of the three record writes, after the first is durable and before the last. A failure just before the first write or after the last leaves a whole scene. The log removes that gap."
+ },
+ "reviewed": {
+  "by": "main session (owner-delegated): read prose, sources (DOIs checked on Crossref), comparison",
+  "date": "2026-12-04"
+ },
+ "overlap_checked": {
+  "date": "2026-12-04",
+  "hash": "06b2f7e3059e846ef8ecbebd39076f6727d8095aeff831d01b430da54e9eb4f6",
+  "source": "owner-provided 1st-edition PDF, text extracted outside the repo, scanned by the main session 2026-12-04"
+ }
+}

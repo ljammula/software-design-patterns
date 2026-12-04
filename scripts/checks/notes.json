@@ -1,0 +1,10 @@
+[
+  {"expectText": {"selector": ".topbar", "includes": "Notes"}},
+  {"expectText": {"selector": "#notes-h", "includes": "Notes"}},
+  {"expectTextMatches": {"selector": "#notes .muted", "regex": "^\\d+ short lessons, newest first"}},
+  {"expectText": {"selector": "#n-how-this-site-teaches", "includes": "How this site teaches"}},
+  {"expectTextNotMatches": {"selector": "#n-how-this-site-teaches", "regex": "\\[unverified\\]"}},
+  {"expectText": {"selector": "#n-erasure-meets-append-only-logs", "includes": "Article 17"}},
+  {"expectTextMatches": {"selector": "#n-erasure-meets-append-only-logs a[href^='https://eur-lex']", "regex": "Article 17"}},
+  {"expectTextNotMatches": {"selector": "#n-erasure-meets-append-only-logs", "regex": "\\[unverified\\]"}}
+]

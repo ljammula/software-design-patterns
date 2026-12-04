@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "graph_traversal",
+  "scenario": "with",
+  "seed": 2,
+  "example_sha256": "f6c76ac0b16989014e9d5f78d4e163700fcb3211adeb0082add9083cf9336167",
+  "stdout": "\nwith a traversal query (the server follows the references)\n  requests sent, each a round trip: 1\n  courses found: 44\n  virtual ms until the client has the answer: 26\n  course lists read by the server: 16\n  longest single request on the server: 16 ms\n  answers that differed from the true set: 0\n",
+  "outcome": "answers that differed from the true set: 0",
+  "steps": [
+    {
+      "n": 1,
+      "at": 0,
+      "lane": "client",
+      "name": "mark query_sent"
+    },
+    {
+      "n": 2,
+      "at": 0,
+      "lane": "client",
+      "name": "send main.walkReq",
+      "to": "server",
+      "input": "{399 3}"
+    },
+    {
+      "n": 3,
+      "at": 3,
+      "lane": "server",
+      "name": "mark server_walk"
+    },
+    {
+      "n": 4,
+      "at": 19,
+      "lane": "server",
+      "name": "send main.walkResp",
+      "to": "client",
+      "input": "{[0 1 2 3 4 5 6 7 8 9 15 18 24 28 31 32 33 34 37 42 47 48 51 54 59 61 62 63 65 72 75 76 77 85 90 94 95 103 126 229 284 307 329 333]}"
+    },
+    {
+      "n": 5,
+      "at": 26,
+      "lane": "client",
+      "name": "mark answer_ready"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "query_sent",
+      "first": 1,
+      "last": 2
+    },
+    {
+      "tag": "server_walk",
+      "first": 3,
+      "last": 4
+    },
+    {
+      "tag": "answer_ready",
+      "first": 5,
+      "last": 5
+    }
+  ]
+}

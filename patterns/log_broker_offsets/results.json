@@ -1,0 +1,209 @@
+{
+  "kind": "safety",
+  "without": "broker hands out each reading once and forgets it",
+  "with": "broker keeps a log; the consumer commits its offset after storing",
+  "distribution": "Each fault case crashes the consumer at a time drawn evenly from 20 to 220 ms, and restarts it 30 to 120 ms later. With probability 0.4 it crashes a second time, 30 to 150 ms after the first restart, and stays down 30 to 120 ms. The sensor sends 10 readings, one every 40 ms, in every case. A crash while the consumer is idle, or before the first reading is handed out, loses nothing, so some fault cases cannot fail. The ten no-fault cases have no crash.",
+  "metrics": [
+    {
+      "name": "messages",
+      "unit": "messages",
+      "better": "lower"
+    },
+    {
+      "name": "virtual_ms_to_all_stored",
+      "unit": "ms",
+      "better": "lower"
+    },
+    {
+      "name": "repeat_stores",
+      "unit": "stores",
+      "better": "lower"
+    }
+  ],
+  "arms": {
+    "without": {
+      "all": {
+        "cases": 40,
+        "correct": 14,
+        "errors": 0,
+        "acked": 367,
+        "attempted": 400,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 128,
+            "n": 40,
+            "median": 142,
+            "max": 152
+          },
+          {
+            "name": "virtual_ms_to_all_stored",
+            "min": 392,
+            "n": 14,
+            "median": 405,
+            "max": 480
+          },
+          {
+            "name": "repeat_stores",
+            "min": 0,
+            "n": 40,
+            "median": 0,
+            "max": 0
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 4,
+        "errors": 0,
+        "acked": 267,
+        "attempted": 300,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 128,
+            "n": 30,
+            "median": 140,
+            "max": 150
+          },
+          {
+            "name": "virtual_ms_to_all_stored",
+            "min": 453,
+            "n": 4,
+            "median": 460,
+            "max": 480
+          },
+          {
+            "name": "repeat_stores",
+            "min": 0,
+            "n": 30,
+            "median": 0,
+            "max": 0
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 100,
+        "attempted": 100,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 146,
+            "n": 10,
+            "median": 148,
+            "max": 152
+          },
+          {
+            "name": "virtual_ms_to_all_stored",
+            "min": 392,
+            "n": 10,
+            "median": 395,
+            "max": 414
+          },
+          {
+            "name": "repeat_stores",
+            "min": 0,
+            "n": 10,
+            "median": 0,
+            "max": 0
+          }
+        ]
+      }
+    },
+    "with": {
+      "all": {
+        "cases": 40,
+        "correct": 40,
+        "errors": 0,
+        "acked": 400,
+        "attempted": 400,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 133,
+            "n": 40,
+            "median": 146,
+            "max": 158
+          },
+          {
+            "name": "virtual_ms_to_all_stored",
+            "min": 417,
+            "n": 40,
+            "median": 517,
+            "max": 672
+          },
+          {
+            "name": "repeat_stores",
+            "min": 0,
+            "n": 40,
+            "median": 0,
+            "max": 2
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 30,
+        "errors": 0,
+        "acked": 300,
+        "attempted": 300,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 133,
+            "n": 30,
+            "median": 145,
+            "max": 158
+          },
+          {
+            "name": "virtual_ms_to_all_stored",
+            "min": 472,
+            "n": 30,
+            "median": 545,
+            "max": 672
+          },
+          {
+            "name": "repeat_stores",
+            "min": 0,
+            "n": 30,
+            "median": 0,
+            "max": 2
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 100,
+        "attempted": 100,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 150,
+            "n": 10,
+            "median": 152,
+            "max": 154
+          },
+          {
+            "name": "virtual_ms_to_all_stored",
+            "min": 417,
+            "n": 10,
+            "median": 428,
+            "max": 445
+          },
+          {
+            "name": "repeat_stores",
+            "min": 0,
+            "n": 10,
+            "median": 0,
+            "max": 0
+          }
+        ]
+      }
+    }
+  }
+}

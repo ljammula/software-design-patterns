@@ -1,0 +1,162 @@
+{
+  "kind": "safety",
+  "without": "each record is written to its page and synced in turn",
+  "with": "write-ahead log: log, sync, one commit record, sync, then the pages",
+  "distribution": "Each fault case crashes the board after a uniform 0 to 30 disk operations, and with probability 0.5 crashes it a second time 1 to 25 operations after the first. Unsynced writes survive a crash one by one, each with probability 0.5. The ten no-fault cases never crash.",
+  "metrics": [
+    {
+      "name": "disk_bytes_written",
+      "unit": "bytes",
+      "better": "lower"
+    },
+    {
+      "name": "disk_syncs",
+      "unit": "syncs",
+      "better": "lower"
+    }
+  ],
+  "arms": {
+    "without": {
+      "all": {
+        "cases": 40,
+        "correct": 16,
+        "errors": 0,
+        "acked": 195,
+        "attempted": 240,
+        "metrics": [
+          {
+            "name": "disk_bytes_written",
+            "min": 13,
+            "n": 40,
+            "median": 17,
+            "max": 18
+          },
+          {
+            "name": "disk_syncs",
+            "min": 13,
+            "n": 40,
+            "median": 16,
+            "max": 18
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 6,
+        "errors": 0,
+        "acked": 135,
+        "attempted": 180,
+        "metrics": [
+          {
+            "name": "disk_bytes_written",
+            "min": 13,
+            "n": 30,
+            "median": 16,
+            "max": 18
+          },
+          {
+            "name": "disk_syncs",
+            "min": 13,
+            "n": 30,
+            "median": 15,
+            "max": 17
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 60,
+        "attempted": 60,
+        "metrics": [
+          {
+            "name": "disk_bytes_written",
+            "min": 18,
+            "n": 10,
+            "median": 18,
+            "max": 18
+          },
+          {
+            "name": "disk_syncs",
+            "min": 18,
+            "n": 10,
+            "median": 18,
+            "max": 18
+          }
+        ]
+      }
+    },
+    "with": {
+      "all": {
+        "cases": 40,
+        "correct": 40,
+        "errors": 0,
+        "acked": 214,
+        "attempted": 240,
+        "metrics": [
+          {
+            "name": "disk_bytes_written",
+            "min": 114,
+            "n": 40,
+            "median": 162,
+            "max": 177
+          },
+          {
+            "name": "disk_syncs",
+            "min": 9,
+            "n": 40,
+            "median": 12,
+            "max": 13
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 30,
+        "errors": 0,
+        "acked": 154,
+        "attempted": 180,
+        "metrics": [
+          {
+            "name": "disk_bytes_written",
+            "min": 114,
+            "n": 30,
+            "median": 159,
+            "max": 177
+          },
+          {
+            "name": "disk_syncs",
+            "min": 9,
+            "n": 30,
+            "median": 11,
+            "max": 13
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 60,
+        "attempted": 60,
+        "metrics": [
+          {
+            "name": "disk_bytes_written",
+            "min": 162,
+            "n": 10,
+            "median": 162,
+            "max": 162
+          },
+          {
+            "name": "disk_syncs",
+            "min": 12,
+            "n": 10,
+            "median": 12,
+            "max": 12
+          }
+        ]
+      }
+    }
+  }
+}

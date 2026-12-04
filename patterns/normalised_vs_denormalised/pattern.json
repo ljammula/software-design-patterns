@@ -1,0 +1,267 @@
+{
+ "id": "normalised_vs_denormalised",
+ "title": "Normalised versus denormalised data",
+ "aliases": [
+  "denormalisation",
+  "copying a fact into records",
+  "embedding"
+ ],
+ "canonical": "Normalised versus denormalised data",
+ "summary": "Store a fact once and let records refer to it by id, or copy it into every record that shows it. The reference costs one extra read for each distinct entity a page shows. The copy removes those reads but makes every change rewrite all the copies.",
+ "problem": "A choir keeps a register of attendance entries, each naming a singer by number. To print a page of four entries, the server also reads the page of every different singer shown, to get the name. Every view re-reads those singer pages: the example has no cache. When pages are shown far more often than names change, those extra reads dominate.",
+ "use_when": "Reads far outnumber changes to the shared fact, and each read must show that fact beside a record. A change can find every copy, for example through an index, and a short time with old and new copies side by side is acceptable.",
+ "not_for": "Facts that change often, or that must read the same everywhere at every instant. Also facts a read seldom shows: the lookup then costs little, and keeping one source of truth is simpler and safer.",
+ "cost": "A change reads and rewrites every record that holds the copy, and needs an index to find them. Copies take more space. While the rewrite runs, a reader can see old and new names together, and one missed copy stays wrong.",
+ "breaks_when": "Changes become frequent enough that rewriting the copies costs more than the lookups saved, as the comparison shows at 10 pages per rename. Or a rewrite stops partway or misses a record, and some pages show a name that no longer exists.",
+ "flow": [
+  {
+   "tag": "entries_read",
+   "label": "A view reads the four entries on a register page"
+  },
+  {
+   "tag": "names_looked_up",
+   "label": "Without the copy, it reads one singer page for each distinct singer shown"
+  },
+  {
+   "tag": "renamed",
+   "label": "A singer changes name and the singer's own page is rewritten"
+  },
+  {
+   "tag": "copies_rewritten",
+   "label": "With the copy, every entry that holds the old name is read and rewritten too"
+  }
+ ],
+ "lanes": [
+  {
+   "name": "client",
+   "kind": "client"
+  },
+  {
+   "name": "register",
+   "kind": "node"
+  },
+  {
+   "name": "disk",
+   "kind": "storage"
+  }
+ ],
+ "confused_with": [
+  {
+   "id": "materialised_view_maintenance",
+   "difference": "A materialised view is a derived copy that the system keeps current from its source. Here the copy lives inside each record, and the rename code must find and rewrite it."
+  },
+  {
+   "id": "fan_out_on_write",
+   "difference": "Fan-out on write pushes each new item into many readers' stores ahead of reads. Copying a name into entries trades the same way, but the copy is a field of one record, not a list of items."
+  }
+ ],
+ "requires": [],
+ "path": "storage_and_encoding",
+ "level": 1,
+ "plain": "A normalised entry holds only a singer number, so each view must look the name up. A denormalised entry holds a copy of the name. Views read faster, but a rename must find and rewrite every copy.",
+ "everyday": "A club keeps each member's phone number on one card. Posters list members by card number only, so printing one means fetching cards. Copying numbers onto the posters saves trips, but a change means redoing every poster.",
+ "terms": [
+  "denormalised",
+  "normalised"
+ ],
+ "deep_dive": [
+  {
+   "point": "A cache moves the break-even",
+   "why": "With recent singers kept in memory, most lookups cost no disk read, so far more pages per rename are needed before the copy repays its rewrite. The example has no cache and counts every lookup against the disk. A cache must also be emptied or updated when a name changes."
+  },
+  {
+   "point": "The break-even follows the shape of the data",
+   "why": "A rename costs about twice the entries a singer owns, in reads and writes. Each page saves one read per distinct singer it shows. The copy wins once pages shown per rename exceed that cost divided by the distinct names per page."
+  },
+  {
+   "point": "Normal forms exist so that a change is made once",
+   "why": "Codd's rules keep each fact in one place, so copies cannot disagree. A copy gives that up on purpose. The rewrite must find every copy through an index and finish before the old name stops being served."
+  },
+  {
+   "point": "A rewrite in progress is visible",
+   "why": "The rename writes entries one at a time, so a page shown midway can mix old and new names. The example shows no page during the rename. A real system needs a transaction or must accept the mix."
+  }
+ ],
+ "origin": {
+  "title": "A Relational Model of Data for Large Shared Data Banks",
+  "authors": "E. F. Codd",
+  "year": 1970,
+  "url": "https://doi.org/10.1145/362384.362685"
+ },
+ "references": [
+  {
+   "title": "A Relational Model of Data for Large Shared Data Banks, E. F. Codd, CACM 1970",
+   "url": "https://doi.org/10.1145/362384.362685",
+   "kind": "paper"
+  },
+  {
+   "title": "Life beyond Distributed Transactions: an Apostate's Opinion, Pat Helland, CIDR 2007",
+   "url": "https://www.ics.uci.edu/~cs223/papers/cidr07p15.pdf",
+   "kind": "paper"
+  },
+  {
+   "title": "Designing Data-Intensive Applications, 1st ed., ch. 2: Data Models and Query Languages",
+   "url": "https://martin.kleppmann.com/",
+   "kind": "book"
+  }
+ ],
+ "chapters": {
+  "1": [
+   2
+  ]
+ },
+ "chapter_checked": [
+  {
+   "by": "main session (owner-delegated 2026-12-03), against the 1st-edition contents pages",
+   "date": "2026-12-04",
+   "edition": "1",
+   "hash": "d82438eb1f965237c2e020de6f56ca2fa8865fac1cec98006b1d70f6a58321c4"
+  }
+ ],
+ "checks": [
+  {
+   "question": "A register page shows four entries by four different singers. Without the copy, how many singer pages does it read?",
+   "options": [
+    {
+     "text": "Four, one for each different singer",
+     "correct": true,
+     "why": "The entry holds only a number, so the name comes from that singer's own page, once per distinct singer."
+    },
+    {
+     "text": "None: the names are in the entries",
+     "correct": false,
+     "why": "That is the copied design. Here the entries hold only the singer number."
+    },
+    {
+     "text": "One: all four singers share a page",
+     "correct": false,
+     "why": "Each singer has a page of their own."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "A singer changes name. With the copy, what must the rename do?",
+   "options": [
+    {
+     "text": "Rewrite the singer's page and every entry that holds the old name",
+     "correct": true,
+     "why": "The copies are separate stored values, so each one needs its own write."
+    },
+    {
+     "text": "Rewrite only the singer's page",
+     "correct": false,
+     "why": "Entries would keep showing the old name."
+    },
+    {
+     "text": "Nothing: pages look the name up",
+     "correct": false,
+     "why": "Pages read the copy in the entry, not the singer's page."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "Which workload favours the copy?",
+   "options": [
+    {
+     "text": "A thousand page views for each rename",
+     "correct": true,
+     "why": "Each view saves reads, and the cost of the rename is paid once."
+    },
+    {
+     "text": "Ten page views for each rename",
+     "correct": false,
+     "why": "The rewrite of all the copies costs more than the few lookups saved."
+    },
+    {
+     "text": "A rename after every view",
+     "correct": false,
+     "why": "Every view would be followed by a full rewrite of the copies."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "A rename rewrites 49 of a singer's 50 entries and then fails. What does a reader see?",
+   "options": [
+    {
+     "text": "One entry still shows the old name beside 49 that show the new",
+     "correct": true,
+     "why": "Nothing links the copies, so a partial rewrite leaves them disagreeing."
+    },
+    {
+     "text": "All 50 entries show the old name",
+     "correct": false,
+     "why": "The 49 rewritten entries already hold the new name."
+    },
+    {
+     "text": "The database rolls the 49 back by itself",
+     "correct": false,
+     "why": "Only a transaction around the whole rename would do that."
+    }
+   ],
+   "level": 3
+  }
+ ],
+ "pitch": {
+  "prompt": "In 60 seconds, explain to a colleague when copying a name into each record beats looking it up, and when it does not.",
+  "rubric": [
+   "Says that without the copy each page reads one extra row for each distinct entity it shows",
+   "Says that with the copy a rename must find and rewrite every record that holds the name",
+   "Gives the rule of thumb: the copy wins when views per change are high, and loses when they are low",
+   "Names the risk of a missed or half-finished rewrite"
+  ]
+ },
+ "predict": {
+  "question": "Without the copy, what does a register page cost beyond reading its four entries?",
+  "options": [
+   {
+    "text": "Nothing: the names are stored in the entries",
+    "correct": false,
+    "why": "The entries hold only a singer number in this arm, so the name must come from elsewhere."
+   },
+   {
+    "text": "One more read for each different singer on the page",
+    "correct": true,
+    "why": "Each distinct singer's page is read once, so the extra is between one and four reads."
+   },
+   {
+    "text": "Exactly four more reads on every page",
+    "correct": false,
+    "why": "Two entries by the same singer need only one lookup, so the extra reads vary by page."
+   }
+  ],
+  "why_prompt": "With the copy, the thousand pages needed fewer reads, yet the run's total was not always lower. Why?",
+  "why_answer": "Copying spends operations at the rename: every entry holding the name is read and written. That cost is fixed, while the saving grows with each page shown, so many pages per rename are needed to come out ahead."
+ },
+ "compare_why": {
+  "prompt": "At 10 pages per rename the copy cost more in total, and at 1000 it cost less. What moved?",
+  "answer": "The rewrite costs the same fixed number of operations at every point: about twice the entries the singer owns. The saving is a few reads per page and grows with the pages shown, so only enough pages per rename repay the rewrite."
+ },
+ "headline_metric": "total_storage_ops",
+ "example": {
+  "file": "example.go",
+  "run": "go run ./patterns/normalised_vs_denormalised",
+  "trace_filter": [
+   "mark"
+  ],
+  "expect": "A choir keeps a register of 300 attendance entries for 6 singers.\nEach register page shows 4 entries, with the singer's name beside each.\nWe show 1000 pages. After the 500th one, a singer changes name.\n\nwithout a copy (each entry holds a singer number)\n  disk reads by the 1000 pages: 7149\n  disk operations for the rename: 1\n  disk operations in all: 7150\n  names shown wrong: 0\n\nwith the name copied into each entry\n  disk reads by the 1000 pages: 4000\n  disk operations for the rename: 102\n  disk operations in all: 4102\n  names shown wrong: 0\n\nEvery page needs one read per entry, with or without the copy.\nWithout the copy, each page also reads the page of every different singer it shows.\nWith the copy, a rename must find and rewrite every entry that holds the old name.\nThe copy pays once per rename and saves on every page shown.\n",
+  "glosses": {
+   "without a copy (each entry holds a singer number)": "Each entry stores only which singer it belongs to. The name is read from the singer's own page whenever a page is shown.",
+   "with the name copied into each entry": "Each entry also stores the singer's name, so a page can print names from the entries alone.",
+   "disk operations for the rename: 1": "The rename wrote the singer's own page and nothing else. Entries refer to it by number, so none of them changes.",
+   "disk operations for the rename: 102": "The rename wrote the singer's page, then read the list of entries, then read and rewrote each entry that held the old name.",
+   "names shown wrong: 0": "Every name printed on every page matched the true name at that moment, before and after the rename."
+  }
+ },
+ "reviewed": {
+  "by": "main session (owner-delegated): read prose, sources, deep dive, comparison",
+  "date": "2026-12-04"
+ },
+ "overlap_checked": {
+  "date": "2026-12-04",
+  "hash": "967f1b1ce13c805d97b343d5ff063e65c15f27164750f70d33e6a1d75416e93d",
+  "source": "owner-provided 1st-edition PDF, text extracted outside the repo, scanned by the main session 2026-12-04"
+ }
+}

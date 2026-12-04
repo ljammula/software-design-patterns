@@ -1,0 +1,431 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "storage_compute_separation",
+  "scenario": "with",
+  "seed": 7,
+  "example_sha256": "187dbffc05e9ff8a4db135d35f9eb4f0e9bd7bf9f1f830df9e366272781857ed",
+  "stdout": "\nwith shared storage (every collection lives in one store that all machines read)\n  data copied between machines: 0 MB\n  new machines ready to answer for their share: 10 ms after they were added\n  mean time to answer a read: 29 ms\n",
+  "outcome": "mean time to answer a read: 29 ms",
+  "steps": [
+    {
+      "n": 1,
+      "at": 20,
+      "lane": "ops",
+      "name": "mark scale_out"
+    },
+    {
+      "n": 2,
+      "at": 30,
+      "lane": "analysers",
+      "name": "mark ready"
+    },
+    {
+      "n": 3,
+      "at": 40,
+      "lane": "clients",
+      "name": "send main.readReq",
+      "to": "analysers",
+      "input": "{0 1 true}"
+    },
+    {
+      "n": 4,
+      "at": 43,
+      "lane": "analysers",
+      "name": "send main.fetchReq",
+      "to": "store",
+      "input": "{0 1 true}"
+    },
+    {
+      "n": 5,
+      "at": 60,
+      "lane": "clients",
+      "name": "send main.readReq",
+      "to": "analysers",
+      "input": "{1 2 false}"
+    },
+    {
+      "n": 6,
+      "at": 67,
+      "lane": "analysers",
+      "name": "send main.fetchReq",
+      "to": "store",
+      "input": "{1 2 false}"
+    },
+    {
+      "n": 7,
+      "at": 72,
+      "lane": "store",
+      "name": "send main.fetchResp",
+      "to": "analysers",
+      "input": "{1 2}"
+    },
+    {
+      "n": 8,
+      "at": 78,
+      "lane": "analysers",
+      "name": "send main.readResp",
+      "to": "clients",
+      "input": "{1 2}"
+    },
+    {
+      "n": 9,
+      "at": 80,
+      "lane": "clients",
+      "name": "send main.readReq",
+      "to": "analysers",
+      "input": "{2 3 false}"
+    },
+    {
+      "n": 10,
+      "at": 89,
+      "lane": "analysers",
+      "name": "send main.fetchReq",
+      "to": "store",
+      "input": "{2 3 false}"
+    },
+    {
+      "n": 11,
+      "at": 92,
+      "lane": "store",
+      "name": "send main.fetchResp",
+      "to": "analysers",
+      "input": "{2 3}"
+    },
+    {
+      "n": 12,
+      "at": 95,
+      "lane": "analysers",
+      "name": "send main.readResp",
+      "to": "clients",
+      "input": "{2 3}"
+    },
+    {
+      "n": 13,
+      "at": 96,
+      "lane": "store",
+      "name": "send main.fetchResp",
+      "to": "analysers",
+      "input": "{0 1}"
+    },
+    {
+      "n": 14,
+      "at": 97,
+      "lane": "analysers",
+      "name": "send main.readResp",
+      "to": "clients",
+      "input": "{0 1}"
+    },
+    {
+      "n": 15,
+      "at": 100,
+      "lane": "clients",
+      "name": "send main.readReq",
+      "to": "analysers",
+      "input": "{3 4 false}"
+    },
+    {
+      "n": 16,
+      "at": 111,
+      "lane": "analysers",
+      "name": "send main.fetchReq",
+      "to": "store",
+      "input": "{3 4 false}"
+    },
+    {
+      "n": 17,
+      "at": 118,
+      "lane": "store",
+      "name": "send main.fetchResp",
+      "to": "analysers",
+      "input": "{3 4}"
+    },
+    {
+      "n": 18,
+      "at": 120,
+      "lane": "clients",
+      "name": "send main.readReq",
+      "to": "analysers",
+      "input": "{4 5 false}"
+    },
+    {
+      "n": 19,
+      "at": 127,
+      "lane": "analysers",
+      "name": "send main.readResp",
+      "to": "clients",
+      "input": "{3 4}"
+    },
+    {
+      "n": 20,
+      "at": 129,
+      "lane": "analysers",
+      "name": "send main.fetchReq",
+      "to": "store",
+      "input": "{4 5 false}"
+    },
+    {
+      "n": 21,
+      "at": 136,
+      "lane": "store",
+      "name": "send main.fetchResp",
+      "to": "analysers",
+      "input": "{4 5}"
+    },
+    {
+      "n": 22,
+      "at": 140,
+      "lane": "clients",
+      "name": "send main.readReq",
+      "to": "analysers",
+      "input": "{5 6 false}"
+    },
+    {
+      "n": 23,
+      "at": 146,
+      "lane": "analysers",
+      "name": "send main.readResp",
+      "to": "clients",
+      "input": "{4 5}"
+    },
+    {
+      "n": 24,
+      "at": 149,
+      "lane": "analysers",
+      "name": "send main.fetchReq",
+      "to": "store",
+      "input": "{5 6 false}"
+    },
+    {
+      "n": 25,
+      "at": 151,
+      "lane": "store",
+      "name": "send main.fetchResp",
+      "to": "analysers",
+      "input": "{5 6}"
+    },
+    {
+      "n": 26,
+      "at": 155,
+      "lane": "analysers",
+      "name": "send main.readResp",
+      "to": "clients",
+      "input": "{5 6}"
+    },
+    {
+      "n": 27,
+      "at": 160,
+      "lane": "clients",
+      "name": "send main.readReq",
+      "to": "analysers",
+      "input": "{6 1 false}"
+    },
+    {
+      "n": 28,
+      "at": 166,
+      "lane": "analysers",
+      "name": "send main.fetchReq",
+      "to": "store",
+      "input": "{6 1 false}"
+    },
+    {
+      "n": 29,
+      "at": 169,
+      "lane": "store",
+      "name": "send main.fetchResp",
+      "to": "analysers",
+      "input": "{6 1}"
+    },
+    {
+      "n": 30,
+      "at": 179,
+      "lane": "analysers",
+      "name": "send main.readResp",
+      "to": "clients",
+      "input": "{6 1}"
+    },
+    {
+      "n": 31,
+      "at": 180,
+      "lane": "clients",
+      "name": "send main.readReq",
+      "to": "analysers",
+      "input": "{7 2 false}"
+    },
+    {
+      "n": 32,
+      "at": 188,
+      "lane": "analysers",
+      "name": "send main.fetchReq",
+      "to": "store",
+      "input": "{7 2 false}"
+    },
+    {
+      "n": 33,
+      "at": 194,
+      "lane": "store",
+      "name": "send main.fetchResp",
+      "to": "analysers",
+      "input": "{7 2}"
+    },
+    {
+      "n": 34,
+      "at": 198,
+      "lane": "analysers",
+      "name": "send main.readResp",
+      "to": "clients",
+      "input": "{7 2}"
+    },
+    {
+      "n": 35,
+      "at": 200,
+      "lane": "clients",
+      "name": "send main.readReq",
+      "to": "analysers",
+      "input": "{8 3 false}"
+    },
+    {
+      "n": 36,
+      "at": 211,
+      "lane": "analysers",
+      "name": "send main.fetchReq",
+      "to": "store",
+      "input": "{8 3 false}"
+    },
+    {
+      "n": 37,
+      "at": 214,
+      "lane": "store",
+      "name": "send main.fetchResp",
+      "to": "analysers",
+      "input": "{8 3}"
+    },
+    {
+      "n": 38,
+      "at": 220,
+      "lane": "clients",
+      "name": "send main.readReq",
+      "to": "analysers",
+      "input": "{9 4 false}"
+    },
+    {
+      "n": 39,
+      "at": 223,
+      "lane": "analysers",
+      "name": "send main.readResp",
+      "to": "clients",
+      "input": "{8 3}"
+    },
+    {
+      "n": 40,
+      "at": 232,
+      "lane": "analysers",
+      "name": "send main.fetchReq",
+      "to": "store",
+      "input": "{9 4 false}"
+    },
+    {
+      "n": 41,
+      "at": 238,
+      "lane": "store",
+      "name": "send main.fetchResp",
+      "to": "analysers",
+      "input": "{9 4}"
+    },
+    {
+      "n": 42,
+      "at": 240,
+      "lane": "clients",
+      "name": "send main.readReq",
+      "to": "analysers",
+      "input": "{10 5 false}"
+    },
+    {
+      "n": 43,
+      "at": 248,
+      "lane": "analysers",
+      "name": "send main.readResp",
+      "to": "clients",
+      "input": "{9 4}"
+    },
+    {
+      "n": 44,
+      "at": 250,
+      "lane": "analysers",
+      "name": "send main.fetchReq",
+      "to": "store",
+      "input": "{10 5 false}"
+    },
+    {
+      "n": 45,
+      "at": 258,
+      "lane": "store",
+      "name": "send main.fetchResp",
+      "to": "analysers",
+      "input": "{10 5}"
+    },
+    {
+      "n": 46,
+      "at": 260,
+      "lane": "clients",
+      "name": "send main.readReq",
+      "to": "analysers",
+      "input": "{11 6 false}"
+    },
+    {
+      "n": 47,
+      "at": 264,
+      "lane": "analysers",
+      "name": "send main.fetchReq",
+      "to": "store",
+      "input": "{11 6 false}"
+    },
+    {
+      "n": 48,
+      "at": 267,
+      "lane": "analysers",
+      "name": "send main.readResp",
+      "to": "clients",
+      "input": "{10 5}"
+    },
+    {
+      "n": 49,
+      "at": 268,
+      "lane": "store",
+      "name": "send main.fetchResp",
+      "to": "analysers",
+      "input": "{11 6}"
+    },
+    {
+      "n": 50,
+      "at": 275,
+      "lane": "analysers",
+      "name": "send main.readResp",
+      "to": "clients",
+      "input": "{11 6}"
+    },
+    {
+      "n": 51,
+      "at": 279,
+      "lane": "clients",
+      "name": "mark reads_done"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "scale_out",
+      "first": 1,
+      "last": 1
+    },
+    {
+      "tag": "ready",
+      "first": 2,
+      "last": 50
+    },
+    {
+      "tag": "reads_done",
+      "first": 51,
+      "last": 51
+    }
+  ]
+}

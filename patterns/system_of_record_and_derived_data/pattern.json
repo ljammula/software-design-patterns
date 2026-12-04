@@ -1,0 +1,265 @@
+{
+ "id": "system_of_record_and_derived_data",
+ "title": "System of record and derived data",
+ "aliases": [
+  "source of truth",
+  "change data capture",
+  "derived index"
+ ],
+ "canonical": "System of record and derived data",
+ "summary": "Keep one store, the system of record, as the only place where data is written. Build all derived data, such as a search index, from that store's log of changes. A copy that falls behind or is lost is repaired by reading the log again.",
+ "problem": "A lost-property office logs each found item in a database, and its app then updates a search index as a separate step. The app crashes between the two writes. The item is in the database but not in search, and nothing remembers that the index write was owed, so the two stay different for good.",
+ "use_when": "The same data must be read in more than one shape, such as a table and a search index, and the copies must agree. You can read the primary store's changes in order, and a copy may lag by a short time.",
+ "not_for": "Reads that must see every write at once, since a derived copy lags. It also does not fix two stores that each accept writes: the log has one owner. A system with a single store needs no derived copy.",
+ "cost": "An extra moving part: a log reader, its saved position and its polling traffic, which is more messages than two direct writes. Copies lag the record by about the polling interval, a rebuild reads the whole log, and the log must be kept long enough.",
+ "breaks_when": "The log is trimmed before a slow copy has read it, so the copy cannot catch up. A second writer can change the record without the log seeing it. A copy that applies a change twice, or out of order, ends up wrong.",
+ "flow": [
+  {
+   "tag": "edit_stored",
+   "label": "The app stores an edit in the database, the system of record"
+  },
+  {
+   "tag": "index_updated",
+   "label": "The search index is updated, by the app or from the database's log"
+  },
+  {
+   "tag": "audit",
+   "label": "At the end, the index is compared with what the database holds"
+  }
+ ],
+ "lanes": [
+  {
+   "name": "editor",
+   "kind": "client"
+  },
+  {
+   "name": "app",
+   "kind": "node"
+  },
+  {
+   "name": "db",
+   "kind": "storage"
+  },
+  {
+   "name": "index",
+   "kind": "node"
+  }
+ ],
+ "confused_with": [
+  {
+   "id": "log_broker_offsets",
+   "difference": "Offsets let a reader resume its place in a log. This pattern is about where the truth lives, and the offset is one tool for keeping a derived copy in step."
+  },
+  {
+   "id": "normalised_vs_denormalised",
+   "difference": "That pattern copies a fact into many records inside one store. Here the copies live in other stores and can be rebuilt from the record at any time."
+  }
+ ],
+ "requires": [],
+ "path": "foundations",
+ "level": 1,
+ "plain": "Keep one store as the single source of truth. Build every other copy, such as a search index, from its log of changes. If a copy is lost or wrong, read the log again and rebuild it. Never write the copies on their own.",
+ "everyday": "A town hall keeps the electoral roll. The notice board outside lists names copied from it. If the board loses a name, nobody patches the board. They copy the roll again.",
+ "terms": [
+  "system of record",
+  "derived data",
+  "log",
+  "offset",
+  "idempotent"
+ ],
+ "deep_dive": [
+  {
+   "point": "The index must apply changes in log order",
+   "why": "If changes reach the index out of order, an old description can overwrite a newer one. Reading the log by position keeps the order, and the index saves the offset of the last change it applied."
+  },
+  {
+   "point": "Applying a change twice must do no harm",
+   "why": "After a crash the index may not know which change it applied last, so it reads some again. Setting a key to a value is idempotent, so a repeat is harmless. Adding one to a counter is not, so the offset must be saved with it."
+  },
+  {
+   "point": "The log must outlive the slowest copy",
+   "why": "A log trimmed past a copy's offset cannot bring that copy up to date. Keep it long enough, or keep a snapshot to start from and read the log after it."
+  },
+  {
+   "point": "Writing both stores from the app usually looks fine",
+   "why": "Most of the time both writes land, so tests pass. The fault is a crash in a short gap, and it shows later as one missing item. The comparison below draws crash times across the whole run for this reason."
+  }
+ ],
+ "origin": {
+  "title": "All aboard the Databus! LinkedIn's scalable consistent change data capture platform",
+  "authors": "Shirshanka Das et al.",
+  "year": 2012,
+  "url": "https://doi.org/10.1145/2391229.2391247"
+ },
+ "references": [
+  {
+   "title": "All Aboard the Databus!, Das et al., SoCC 2012",
+   "url": "https://doi.org/10.1145/2391229.2391247",
+   "kind": "paper"
+  },
+  {
+   "title": "Designing Data-Intensive Applications, 1st ed., ch. 12: The Future of Data Systems",
+   "url": "https://martin.kleppmann.com/",
+   "kind": "book"
+  }
+ ],
+ "chapters": {
+  "1": [
+   12
+  ]
+ },
+ "chapter_checked": [
+  {
+   "by": "main session (owner-delegated 2026-12-03), against the 1st-edition contents pages",
+   "date": "2026-12-04",
+   "edition": "1",
+   "hash": "7efc926145491899d586b4bb7693aa8a92ededad5be98a0abd604ba8eb83eec2"
+  }
+ ],
+ "checks": [
+  {
+   "question": "The app writes the database, then the index, and crashes between the two writes. What is wrong afterwards?",
+   "options": [
+    {
+     "text": "The item is in the database but not in the index, and nothing will add it",
+     "correct": true,
+     "why": "The index write existed only in the app's memory, which the crash erased."
+    },
+    {
+     "text": "The item is in neither store",
+     "correct": false,
+     "why": "The database write was done before the crash, so the database holds it."
+    },
+    {
+     "text": "The item is in the index but not in the database",
+     "correct": false,
+     "why": "In this order the database is written first, so the gap leaves the index short."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "What makes a store the system of record?",
+   "options": [
+    {
+     "text": "Every other copy can be rebuilt from it",
+     "correct": true,
+     "why": "Its log is the truth. A derived copy can be thrown away and made again."
+    },
+    {
+     "text": "It answers queries fastest",
+     "correct": false,
+     "why": "Speed is a reason to derive a copy, such as an index, not what makes a store the truth."
+    },
+    {
+     "text": "It was written to last",
+     "correct": false,
+     "why": "Write order does not decide which store is true. The design does."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "The search index is deleted. What does the log-based design do?",
+   "options": [
+    {
+     "text": "The index reads the log from the start and rebuilds itself",
+     "correct": true,
+     "why": "The log holds every change, so replaying it gives back the same index."
+    },
+    {
+     "text": "The app writes every item to the index again",
+     "correct": false,
+     "why": "The app keeps no list of what the index should hold. The database and its log do."
+    },
+    {
+     "text": "It cannot recover until editors re-enter the items",
+     "correct": false,
+     "why": "That is the two-write design, which has no log to replay."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "After a crash the index re-reads its last three changes. When is that harmless?",
+   "options": [
+    {
+     "text": "When applying a change twice gives the same result, as setting a key does",
+     "correct": true,
+     "why": "Such a change is idempotent, so reading it again leaves the index as it was."
+    },
+    {
+     "text": "Always, because the log is ordered",
+     "correct": false,
+     "why": "Order does not stop a change that adds one to a counter from counting twice."
+    },
+    {
+     "text": "Never, because an index cannot repeat a write",
+     "correct": false,
+     "why": "Many index writes can repeat safely. Setting a key to a value is one."
+    }
+   ],
+   "level": 3
+  }
+ ],
+ "pitch": {
+  "prompt": "In 60 seconds, explain to a colleague why writing a database and a search index from the same app can leave them different for good, and how a change log fixes it.",
+  "rubric": [
+   "Names the gap: a crash between the two writes loses the second one",
+   "Says nothing remembers that the index write was owed, so the difference never heals",
+   "Explains that the database is the system of record and the index is derived from its log",
+   "Says a lost or lagging index is repaired by reading the log again"
+  ]
+ },
+ "predict": {
+  "question": "The app crashes after storing i2. Is i2 in the search index afterwards?",
+  "options": [
+   {
+    "text": "No, and nothing will ever add it",
+    "correct": true,
+    "why": "The index write was only in the app's memory, and a restarted app does not remember it."
+   },
+   {
+    "text": "Yes: the app updates the index first",
+    "correct": false,
+    "why": "This app writes the database first, and the index only after the database confirms."
+   },
+   {
+    "text": "Yes: the next edit to the index fixes it",
+    "correct": false,
+    "why": "A later edit repairs only the item it names. No edit names i2 again, so it stays missing."
+   }
+  ],
+  "why_prompt": "With a change log, the same crash leaves the index complete. What did the log add?",
+  "why_answer": "The index reads every stored change from the database's log, so no change can be skipped because the app crashed. The database holds the only copy of the truth, and the index follows it."
+ },
+ "example": {
+  "file": "example.go",
+  "run": "go run ./patterns/system_of_record_and_derived_data",
+  "expect": "A lost-property office logs each found item in a database.\nA search index holds each item's description in lower case.\nSix edits arrive, one every 50 ms from 20 ms. The app that applies them\ncrashes at 83 ms and is restarted at 140 ms. Every message takes 5 ms.\nAt 360 ms the index is compared with the database.\n\nwithout a change log (the app writes the database, then the search index)\n  edits confirmed to the editor: 4 of 6\n  database holds 3 items: i1 i2 i4\n  search index holds 2 entries: i1 i4\n  index matches the database: no\n\nwith a change log (the search index is built from the database's log)\n  edits confirmed to the editor: 4 of 6\n  database holds 3 items: i1 i2 i4\n  search index holds 3 entries: i1 i2 i4\n  index matches the database: yes\n\nIn both runs the app stored i2, then crashed before the database's reply arrived.\nWithout a log, nothing remembers that the index write was owed.\nSo i2 stays out of search.\nWith a log, the app never writes the index.\nThe index reads each change from the log, in order, and keeps its place.\nSo the lost reply costs nothing: the change is in the log.\n",
+  "glosses": {
+   "without a change log (the app writes the database, then the search index)": "The app writes the database, waits for its reply, then writes the search index itself.",
+   "with a change log (the search index is built from the database's log)": "The app writes only the database. The index asks the database for its recent changes at regular intervals.",
+   "edits confirmed to the editor: 4 of 6": "How many edits the app confirmed to the person who made them. Edits sent while the app was down are not confirmed.",
+   "database holds 3 items: i1 i2 i4": "The items stored in the database, the system of record.",
+   "search index holds 2 entries: i1 i4": "The items the search index can find.",
+   "search index holds 3 entries: i1 i2 i4": "The items the search index can find.",
+   "index matches the database: no": "The index lacks an item the database holds, so a search will not find it.",
+   "index matches the database: yes": "Every item in the database is in the index, with its description in lower case."
+  },
+  "trace_filter": [
+   "send",
+   "crash",
+   "restart"
+  ]
+ },
+ "reviewed": {
+  "by": "main session (owner-delegated): read prose, sources (DOIs and links checked), comparison",
+  "date": "2026-12-04"
+ },
+ "overlap_checked": {
+  "date": "2026-12-04",
+  "hash": "ba6b16819ef63e64c728d813d5d96047eba0e44ca388f4b471f7fb3d59394590",
+  "source": "owner-provided 1st-edition PDF, text extracted outside the repo, scanned by the main session 2026-12-04"
+ }
+}

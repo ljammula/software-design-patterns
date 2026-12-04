@@ -1,0 +1,162 @@
+{
+  "kind": "safety",
+  "without": "the later wall-clock stamp wins",
+  "with": "version vectors keep edits that did not see each other",
+  "distribution": "Every case has the aunt edit r1 at 0 ms and the cousin edit r2 at 60 to 150 ms, and the copies swap state every 50 ms. Each fault case cuts the link between the copies from 0 ms until 40 to 220 ms with probability 0.85, and sets r1's clock 20 to 400 ms ahead with probability 0.5; the 0.85 is 0.7 plus 0.3 x 0.5, because a fault case that draws neither gets the cut, so there is at least one fault per fault case; the ten no-fault cases have neither.",
+  "metrics": [
+    {
+      "name": "messages",
+      "unit": "messages",
+      "better": "lower"
+    },
+    {
+      "name": "bytes_sent",
+      "unit": "bytes",
+      "better": "lower"
+    }
+  ],
+  "arms": {
+    "without": {
+      "all": {
+        "cases": 40,
+        "correct": 13,
+        "errors": 0,
+        "acked": 80,
+        "attempted": 80,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 18,
+            "n": 40,
+            "median": 18,
+            "max": 18
+          },
+          {
+            "name": "bytes_sent",
+            "min": 195,
+            "n": 40,
+            "median": 199,
+            "max": 223
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 3,
+        "errors": 0,
+        "acked": 60,
+        "attempted": 60,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 18,
+            "n": 30,
+            "median": 18,
+            "max": 18
+          },
+          {
+            "name": "bytes_sent",
+            "min": 195,
+            "n": 30,
+            "median": 198,
+            "max": 223
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 20,
+        "attempted": 20,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 18,
+            "n": 10,
+            "median": 18,
+            "max": 18
+          },
+          {
+            "name": "bytes_sent",
+            "min": 199,
+            "n": 10,
+            "median": 199,
+            "max": 212
+          }
+        ]
+      }
+    },
+    "with": {
+      "all": {
+        "cases": 40,
+        "correct": 40,
+        "errors": 0,
+        "acked": 80,
+        "attempted": 80,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 18,
+            "n": 40,
+            "median": 18,
+            "max": 18
+          },
+          {
+            "name": "bytes_sent",
+            "min": 214,
+            "n": 40,
+            "median": 226,
+            "max": 350
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 30,
+        "errors": 0,
+        "acked": 60,
+        "attempted": 60,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 18,
+            "n": 30,
+            "median": 18,
+            "max": 18
+          },
+          {
+            "name": "bytes_sent",
+            "min": 214,
+            "n": 30,
+            "median": 289,
+            "max": 350
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 20,
+        "attempted": 20,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 18,
+            "n": 10,
+            "median": 18,
+            "max": 18
+          },
+          {
+            "name": "bytes_sent",
+            "min": 224,
+            "n": 10,
+            "median": 224,
+            "max": 226
+          }
+        ]
+      }
+    }
+  }
+}

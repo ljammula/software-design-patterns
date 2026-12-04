@@ -1,0 +1,466 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "crdt_merge",
+  "scenario": "without",
+  "seed": 7,
+  "example_sha256": "de3ceba01e29eab7241e3cc81bb00cfcddf2a67795c3ca06eed71d04cc008f2a",
+  "stdout": "\nwithout a count per point (one number, the larger kept)\n  tins handed in: 14\n  r1 reports: 5\n  r2 reports: 5\n  r3 reports: 5\n  every point reports the total handed in: false\n  messages sent: 21\n",
+  "outcome": "every point reports the total handed in: false",
+  "steps": [
+    {
+      "n": 1,
+      "at": 50,
+      "lane": "r1",
+      "name": "send main.gossip",
+      "to": "r2",
+      "input": "{0}"
+    },
+    {
+      "n": 2,
+      "at": 50,
+      "lane": "r2",
+      "name": "send main.gossip",
+      "to": "r3",
+      "input": "{0}"
+    },
+    {
+      "n": 3,
+      "at": 50,
+      "lane": "r3",
+      "name": "send main.gossip",
+      "to": "r1",
+      "input": "{0}"
+    },
+    {
+      "n": 4,
+      "at": 51,
+      "lane": "r1",
+      "name": "deliver main.gossip",
+      "to": "r2",
+      "input": "{0}"
+    },
+    {
+      "n": 5,
+      "at": 53,
+      "lane": "r2",
+      "name": "deliver main.gossip",
+      "to": "r3",
+      "input": "{0}"
+    },
+    {
+      "n": 6,
+      "at": 55,
+      "lane": "r3",
+      "name": "deliver main.gossip",
+      "to": "r1",
+      "input": "{0}"
+    },
+    {
+      "n": 7,
+      "at": 60,
+      "lane": "r1",
+      "name": "mark add"
+    },
+    {
+      "n": 8,
+      "at": 100,
+      "lane": "r2",
+      "name": "fault-start partition",
+      "to": "r1"
+    },
+    {
+      "n": 9,
+      "at": 100,
+      "lane": "r2",
+      "name": "fault-start partition",
+      "to": "r3"
+    },
+    {
+      "n": 10,
+      "at": 100,
+      "lane": "r1",
+      "name": "send main.gossip",
+      "to": "r2",
+      "input": "{4}"
+    },
+    {
+      "n": 11,
+      "at": 100,
+      "lane": "r1",
+      "name": "drop partition",
+      "to": "r2",
+      "input": "{4}"
+    },
+    {
+      "n": 12,
+      "at": 100,
+      "lane": "r2",
+      "name": "send main.gossip",
+      "to": "r3",
+      "input": "{0}"
+    },
+    {
+      "n": 13,
+      "at": 100,
+      "lane": "r2",
+      "name": "drop partition",
+      "to": "r3",
+      "input": "{0}"
+    },
+    {
+      "n": 14,
+      "at": 100,
+      "lane": "r3",
+      "name": "send main.gossip",
+      "to": "r1",
+      "input": "{0}"
+    },
+    {
+      "n": 15,
+      "at": 108,
+      "lane": "r3",
+      "name": "deliver main.gossip",
+      "to": "r1",
+      "input": "{0}"
+    },
+    {
+      "n": 16,
+      "at": 110,
+      "lane": "r2",
+      "name": "mark add"
+    },
+    {
+      "n": 17,
+      "at": 150,
+      "lane": "r1",
+      "name": "send main.gossip",
+      "to": "r2",
+      "input": "{4}"
+    },
+    {
+      "n": 18,
+      "at": 150,
+      "lane": "r1",
+      "name": "drop partition",
+      "to": "r2",
+      "input": "{4}"
+    },
+    {
+      "n": 19,
+      "at": 150,
+      "lane": "r2",
+      "name": "send main.gossip",
+      "to": "r3",
+      "input": "{3}"
+    },
+    {
+      "n": 20,
+      "at": 150,
+      "lane": "r2",
+      "name": "drop partition",
+      "to": "r3",
+      "input": "{3}"
+    },
+    {
+      "n": 21,
+      "at": 150,
+      "lane": "r3",
+      "name": "send main.gossip",
+      "to": "r1",
+      "input": "{0}"
+    },
+    {
+      "n": 22,
+      "at": 153,
+      "lane": "r3",
+      "name": "deliver main.gossip",
+      "to": "r1",
+      "input": "{0}"
+    },
+    {
+      "n": 23,
+      "at": 160,
+      "lane": "r3",
+      "name": "mark add"
+    },
+    {
+      "n": 24,
+      "at": 200,
+      "lane": "r1",
+      "name": "send main.gossip",
+      "to": "r2",
+      "input": "{4}"
+    },
+    {
+      "n": 25,
+      "at": 200,
+      "lane": "r1",
+      "name": "drop partition",
+      "to": "r2",
+      "input": "{4}"
+    },
+    {
+      "n": 26,
+      "at": 200,
+      "lane": "r2",
+      "name": "send main.gossip",
+      "to": "r3",
+      "input": "{3}"
+    },
+    {
+      "n": 27,
+      "at": 200,
+      "lane": "r2",
+      "name": "drop partition",
+      "to": "r3",
+      "input": "{3}"
+    },
+    {
+      "n": 28,
+      "at": 200,
+      "lane": "r3",
+      "name": "send main.gossip",
+      "to": "r1",
+      "input": "{5}"
+    },
+    {
+      "n": 29,
+      "at": 206,
+      "lane": "r3",
+      "name": "deliver main.gossip",
+      "to": "r1",
+      "input": "{5}"
+    },
+    {
+      "n": 30,
+      "at": 206,
+      "lane": "r1",
+      "name": "mark merge"
+    },
+    {
+      "n": 31,
+      "at": 210,
+      "lane": "r2",
+      "name": "mark add"
+    },
+    {
+      "n": 32,
+      "at": 220,
+      "lane": "r2",
+      "name": "fault-end partition",
+      "to": "r1"
+    },
+    {
+      "n": 33,
+      "at": 220,
+      "lane": "r2",
+      "name": "fault-end partition",
+      "to": "r3"
+    },
+    {
+      "n": 34,
+      "at": 250,
+      "lane": "r1",
+      "name": "send main.gossip",
+      "to": "r2",
+      "input": "{5}"
+    },
+    {
+      "n": 35,
+      "at": 250,
+      "lane": "r2",
+      "name": "send main.gossip",
+      "to": "r3",
+      "input": "{5}"
+    },
+    {
+      "n": 36,
+      "at": 250,
+      "lane": "r3",
+      "name": "send main.gossip",
+      "to": "r1",
+      "input": "{5}"
+    },
+    {
+      "n": 37,
+      "at": 256,
+      "lane": "r2",
+      "name": "deliver main.gossip",
+      "to": "r3",
+      "input": "{5}"
+    },
+    {
+      "n": 38,
+      "at": 259,
+      "lane": "r1",
+      "name": "deliver main.gossip",
+      "to": "r2",
+      "input": "{5}"
+    },
+    {
+      "n": 39,
+      "at": 259,
+      "lane": "r3",
+      "name": "deliver main.gossip",
+      "to": "r1",
+      "input": "{5}"
+    },
+    {
+      "n": 40,
+      "at": 300,
+      "lane": "r1",
+      "name": "send main.gossip",
+      "to": "r2",
+      "input": "{5}"
+    },
+    {
+      "n": 41,
+      "at": 300,
+      "lane": "r2",
+      "name": "send main.gossip",
+      "to": "r3",
+      "input": "{5}"
+    },
+    {
+      "n": 42,
+      "at": 300,
+      "lane": "r3",
+      "name": "send main.gossip",
+      "to": "r1",
+      "input": "{5}"
+    },
+    {
+      "n": 43,
+      "at": 302,
+      "lane": "r2",
+      "name": "deliver main.gossip",
+      "to": "r3",
+      "input": "{5}"
+    },
+    {
+      "n": 44,
+      "at": 306,
+      "lane": "r3",
+      "name": "deliver main.gossip",
+      "to": "r1",
+      "input": "{5}"
+    },
+    {
+      "n": 45,
+      "at": 307,
+      "lane": "r1",
+      "name": "deliver main.gossip",
+      "to": "r2",
+      "input": "{5}"
+    },
+    {
+      "n": 46,
+      "at": 350,
+      "lane": "r1",
+      "name": "send main.gossip",
+      "to": "r2",
+      "input": "{5}"
+    },
+    {
+      "n": 47,
+      "at": 350,
+      "lane": "r2",
+      "name": "send main.gossip",
+      "to": "r3",
+      "input": "{5}"
+    },
+    {
+      "n": 48,
+      "at": 350,
+      "lane": "r3",
+      "name": "send main.gossip",
+      "to": "r1",
+      "input": "{5}"
+    },
+    {
+      "n": 49,
+      "at": 354,
+      "lane": "r3",
+      "name": "deliver main.gossip",
+      "to": "r1",
+      "input": "{5}"
+    },
+    {
+      "n": 50,
+      "at": 357,
+      "lane": "r2",
+      "name": "deliver main.gossip",
+      "to": "r3",
+      "input": "{5}"
+    },
+    {
+      "n": 51,
+      "at": 360,
+      "lane": "r1",
+      "name": "deliver main.gossip",
+      "to": "r2",
+      "input": "{5}"
+    },
+    {
+      "n": 52,
+      "at": 400,
+      "lane": "r1",
+      "name": "mark settled"
+    },
+    {
+      "n": 53,
+      "at": 400,
+      "lane": "r2",
+      "name": "mark settled"
+    },
+    {
+      "n": 54,
+      "at": 400,
+      "lane": "r3",
+      "name": "mark settled"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "add",
+      "first": 1,
+      "last": 15
+    },
+    {
+      "tag": "add",
+      "first": 16,
+      "last": 22
+    },
+    {
+      "tag": "add",
+      "first": 23,
+      "last": 29
+    },
+    {
+      "tag": "merge",
+      "first": 30,
+      "last": 30
+    },
+    {
+      "tag": "add",
+      "first": 31,
+      "last": 51
+    },
+    {
+      "tag": "settled",
+      "first": 52,
+      "last": 52
+    },
+    {
+      "tag": "settled",
+      "first": 53,
+      "last": 53
+    },
+    {
+      "tag": "settled",
+      "first": 54,
+      "last": 54
+    }
+  ]
+}

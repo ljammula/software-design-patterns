@@ -1,0 +1,346 @@
+{
+  "kind": "cost",
+  "without": "when an inbox opens, ask each channel its owner subscribes to",
+  "with": "copy each notice into every subscriber's inbox when it is posted",
+  "distribution": "No faults. 200 residents each subscribe to 3 of 10 alert channels. 30 notices are posted, one every 200 ms, three to each channel in an order shifted by a random amount. Channel 0 has 10, 50 or all 200 residents subscribed to it, and the other residents are shared evenly among the nine other channels. After each notice, 1, 10 or 100 residents drawn evenly from the 200 open their inbox, one every ms starting 30 ms later. An inbox shows the 5 newest notices of the channels its owner subscribes to, and both arms must show the same five. Each message takes 1 to 10 ms. All nine pairs run with four seeds; the store operations counted are lookups of a channel or an inbox and appends to one.",
+  "metrics": [
+    {
+      "name": "lookups_per_view",
+      "unit": "lookups",
+      "better": "lower"
+    },
+    {
+      "name": "writes_per_notice",
+      "unit": "writes",
+      "better": "lower"
+    },
+    {
+      "name": "store_operations",
+      "unit": "operations",
+      "better": "lower"
+    },
+    {
+      "name": "largest_burst",
+      "unit": "writes",
+      "better": "lower"
+    }
+  ],
+  "arms": {
+    "without": {
+      "all": {
+        "cases": 36,
+        "correct": 36,
+        "errors": 0,
+        "acked": 39960,
+        "attempted": 39960,
+        "metrics": [
+          {
+            "name": "lookups_per_view",
+            "min": 3,
+            "n": 36,
+            "median": 3,
+            "max": 3
+          },
+          {
+            "name": "writes_per_notice",
+            "min": 1,
+            "n": 36,
+            "median": 1,
+            "max": 1
+          },
+          {
+            "name": "store_operations",
+            "min": 120,
+            "n": 36,
+            "median": 930,
+            "max": 9030
+          },
+          {
+            "name": "largest_burst",
+            "min": 1,
+            "n": 36,
+            "median": 1,
+            "max": 1
+          }
+        ]
+      },
+      "fault": {
+        "cases": 0,
+        "correct": 0,
+        "errors": 0,
+        "acked": 0,
+        "attempted": 0,
+        "metrics": [
+          {
+            "name": "lookups_per_view",
+            "n": 0
+          },
+          {
+            "name": "writes_per_notice",
+            "n": 0
+          },
+          {
+            "name": "store_operations",
+            "n": 0
+          },
+          {
+            "name": "largest_burst",
+            "n": 0
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 36,
+        "correct": 36,
+        "errors": 0,
+        "acked": 39960,
+        "attempted": 39960,
+        "metrics": [
+          {
+            "name": "lookups_per_view",
+            "min": 3,
+            "n": 36,
+            "median": 3,
+            "max": 3
+          },
+          {
+            "name": "writes_per_notice",
+            "min": 1,
+            "n": 36,
+            "median": 1,
+            "max": 1
+          },
+          {
+            "name": "store_operations",
+            "min": 120,
+            "n": 36,
+            "median": 930,
+            "max": 9030
+          },
+          {
+            "name": "largest_burst",
+            "min": 1,
+            "n": 36,
+            "median": 1,
+            "max": 1
+          }
+        ]
+      }
+    },
+    "with": {
+      "all": {
+        "cases": 36,
+        "correct": 36,
+        "errors": 0,
+        "acked": 39960,
+        "attempted": 39960,
+        "metrics": [
+          {
+            "name": "lookups_per_view",
+            "min": 1,
+            "n": 36,
+            "median": 1,
+            "max": 1
+          },
+          {
+            "name": "writes_per_notice",
+            "min": 61,
+            "n": 36,
+            "median": 61,
+            "max": 61
+          },
+          {
+            "name": "store_operations",
+            "min": 1860,
+            "n": 36,
+            "median": 2130,
+            "max": 4830
+          },
+          {
+            "name": "largest_burst",
+            "min": 64,
+            "n": 36,
+            "median": 68,
+            "max": 201
+          }
+        ]
+      },
+      "fault": {
+        "cases": 0,
+        "correct": 0,
+        "errors": 0,
+        "acked": 0,
+        "attempted": 0,
+        "metrics": [
+          {
+            "name": "lookups_per_view",
+            "n": 0
+          },
+          {
+            "name": "writes_per_notice",
+            "n": 0
+          },
+          {
+            "name": "store_operations",
+            "n": 0
+          },
+          {
+            "name": "largest_burst",
+            "n": 0
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 36,
+        "correct": 36,
+        "errors": 0,
+        "acked": 39960,
+        "attempted": 39960,
+        "metrics": [
+          {
+            "name": "lookups_per_view",
+            "min": 1,
+            "n": 36,
+            "median": 1,
+            "max": 1
+          },
+          {
+            "name": "writes_per_notice",
+            "min": 61,
+            "n": 36,
+            "median": 61,
+            "max": 61
+          },
+          {
+            "name": "store_operations",
+            "min": 1860,
+            "n": 36,
+            "median": 2130,
+            "max": 4830
+          },
+          {
+            "name": "largest_burst",
+            "min": 64,
+            "n": 36,
+            "median": 68,
+            "max": 201
+          }
+        ]
+      }
+    }
+  },
+  "claim": {
+    "ok": true,
+    "statement": "Copying cut an inbox view from 3 lookups to 1 in 36 of 36 cases. It used fewer store operations in 12 cases. The break-even rule, copies written below 2 times the views, picks 12 cases and matched the result in 36 of 36. Per channel, the hybrid point is the same rule: copy only to a channel with fewer subscribers than 2 times the views per notice. In every case one notice could cause more writes with copying: up to 201, against 1 without it."
+  },
+  "params": [
+    {
+      "name": "subscribers_of_channel_0",
+      "rows": [
+        {
+          "value": 10,
+          "without": [
+            3,
+            1,
+            930,
+            1
+          ],
+          "with": [
+            1,
+            61,
+            2130,
+            68
+          ],
+          "loses": true
+        },
+        {
+          "value": 50,
+          "without": [
+            3,
+            1,
+            930,
+            1
+          ],
+          "with": [
+            1,
+            61,
+            2130,
+            64
+          ],
+          "loses": true
+        },
+        {
+          "value": 200,
+          "without": [
+            3,
+            1,
+            930,
+            1
+          ],
+          "with": [
+            1,
+            61,
+            2130,
+            201
+          ],
+          "loses": true
+        }
+      ],
+      "claim_metric": "largest_burst"
+    },
+    {
+      "name": "reads_per_notice",
+      "rows": [
+        {
+          "value": 1,
+          "without": [
+            3,
+            1,
+            120,
+            1
+          ],
+          "with": [
+            1,
+            61,
+            1860,
+            68
+          ],
+          "loses": true
+        },
+        {
+          "value": 10,
+          "without": [
+            3,
+            1,
+            930,
+            1
+          ],
+          "with": [
+            1,
+            61,
+            2130,
+            68
+          ],
+          "loses": true
+        },
+        {
+          "value": 100,
+          "without": [
+            3,
+            1,
+            9030,
+            1
+          ],
+          "with": [
+            1,
+            61,
+            4830,
+            68
+          ],
+          "loses": false
+        }
+      ],
+      "claim_metric": "store_operations"
+    }
+  ]
+}

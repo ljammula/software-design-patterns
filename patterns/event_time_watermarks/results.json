@@ -1,0 +1,162 @@
+{
+  "kind": "safety",
+  "without": "windows by arrival time",
+  "with": "windows by event time, watermark, 400 ms allowed lateness",
+  "distribution": "Three huts read every 20 ms in the first 80 ms of each 100 ms window, with probability 0.7 at each tick, for 8 windows. Each fault case slows one hut's link to the desk: the hut is drawn uniformly from the three, the start time from 0 to 380 ms in steps of 20, the length from 100 to 400 ms in steps of 20, the shortest delay from 150, 200, 250 or 300 ms, and the longest from the shortest up to 100 ms more, every value equally likely; so no delay passes 400 ms and every fault case has the slow link. The ten no-fault cases leave every link at 1 to 10 ms.",
+  "metrics": [
+    {
+      "name": "virtual_ms_from_window_end_to_emit",
+      "unit": "ms",
+      "better": "lower"
+    },
+    {
+      "name": "peak_readings_held",
+      "unit": "readings",
+      "better": "lower"
+    }
+  ],
+  "arms": {
+    "without": {
+      "all": {
+        "cases": 40,
+        "correct": 10,
+        "errors": 0,
+        "acked": 320,
+        "attempted": 320,
+        "metrics": [
+          {
+            "name": "virtual_ms_from_window_end_to_emit",
+            "min": 0,
+            "n": 40,
+            "median": 0,
+            "max": 0
+          },
+          {
+            "name": "peak_readings_held",
+            "min": 9,
+            "n": 40,
+            "median": 11,
+            "max": 15
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 0,
+        "errors": 0,
+        "acked": 240,
+        "attempted": 240,
+        "metrics": [
+          {
+            "name": "virtual_ms_from_window_end_to_emit",
+            "min": 0,
+            "n": 30,
+            "median": 0,
+            "max": 0
+          },
+          {
+            "name": "peak_readings_held",
+            "min": 10,
+            "n": 30,
+            "median": 11,
+            "max": 15
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 80,
+        "attempted": 80,
+        "metrics": [
+          {
+            "name": "virtual_ms_from_window_end_to_emit",
+            "min": 0,
+            "n": 10,
+            "median": 0,
+            "max": 0
+          },
+          {
+            "name": "peak_readings_held",
+            "min": 9,
+            "n": 10,
+            "median": 11,
+            "max": 11
+          }
+        ]
+      }
+    },
+    "with": {
+      "all": {
+        "cases": 40,
+        "correct": 40,
+        "errors": 0,
+        "acked": 320,
+        "attempted": 320,
+        "metrics": [
+          {
+            "name": "virtual_ms_from_window_end_to_emit",
+            "min": 409,
+            "n": 40,
+            "median": 410,
+            "max": 622
+          },
+          {
+            "name": "peak_readings_held",
+            "min": 39,
+            "n": 40,
+            "median": 46,
+            "max": 60
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 30,
+        "errors": 0,
+        "acked": 240,
+        "attempted": 240,
+        "metrics": [
+          {
+            "name": "virtual_ms_from_window_end_to_emit",
+            "min": 409,
+            "n": 30,
+            "median": 410,
+            "max": 622
+          },
+          {
+            "name": "peak_readings_held",
+            "min": 40,
+            "n": 30,
+            "median": 46,
+            "max": 60
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 80,
+        "attempted": 80,
+        "metrics": [
+          {
+            "name": "virtual_ms_from_window_end_to_emit",
+            "min": 410,
+            "n": 10,
+            "median": 410,
+            "max": 410
+          },
+          {
+            "name": "peak_readings_held",
+            "min": 39,
+            "n": 10,
+            "median": 46,
+            "max": 51
+          }
+        ]
+      }
+    }
+  }
+}

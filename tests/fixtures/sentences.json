@@ -1,0 +1,136 @@
+{
+ "stages": [
+  {
+   "tag": "put",
+   "label": "A client puts a value"
+  },
+  {
+   "tag": "read",
+   "label": "A client reads it back"
+  }
+ ],
+ "cases": [
+  {
+   "step": {
+    "lane": "a",
+    "name": "send main.putReq",
+    "to": "b",
+    "input": "{1}"
+   },
+   "text": "a sends put request to b, input {1}."
+  },
+  {
+   "step": {
+    "lane": "a",
+    "name": "send main.ack",
+    "to": "b"
+   },
+   "text": "a sends acknowledgement to b."
+  },
+  {
+   "step": {
+    "lane": "a",
+    "name": "deliver main.getResp",
+    "to": "b",
+    "input": "{}",
+    "note": "late"
+   },
+   "text": "b receives get response from a, input {}. Note: late."
+  },
+  {
+   "step": {
+    "lane": "b",
+    "name": "drop main.putResp",
+    "to": "a"
+   },
+   "text": "b's put response to a is lost."
+  },
+  {
+   "step": {
+    "lane": "a",
+    "name": "fault-start pause"
+   },
+   "text": "Pause starts on a."
+  },
+  {
+   "step": {
+    "lane": "a",
+    "name": "fault-start partition",
+    "to": "b"
+   },
+   "text": "Partition starts between a and b."
+  },
+  {
+   "step": {
+    "lane": "a",
+    "name": "fault-end partition",
+    "to": "b"
+   },
+   "text": "Partition ends between a and b."
+  },
+  {
+   "step": {
+    "lane": "a",
+    "name": "fault-end pause"
+   },
+   "text": "Pause ends on a."
+  },
+  {
+   "step": {
+    "lane": "c",
+    "name": "crash"
+   },
+   "text": "c crashes."
+  },
+  {
+   "step": {
+    "lane": "c",
+    "name": "restart"
+   },
+   "text": "c restarts."
+  },
+  {
+   "step": {
+    "lane": "b",
+    "name": "mark read"
+   },
+   "text": "Stage begins: A client reads it back"
+  },
+  {
+   "step": {
+    "lane": "b",
+    "name": "mark read",
+    "note": "window start"
+   },
+   "text": "Stage begins: A client reads it back. The recording starts here."
+  },
+  {
+   "step": {
+    "lane": "b",
+    "name": "mark other"
+   },
+   "text": "Stage begins: other"
+  },
+  {
+   "step": {
+    "lane": "d",
+    "name": "disk sync"
+   },
+   "text": "d touches its disk (sync)."
+  },
+  {
+   "step": {
+    "lane": "d",
+    "name": "result ok"
+   },
+   "text": "d reports a result (ok)."
+  },
+  {
+   "step": {
+    "lane": "d",
+    "name": "weird"
+   },
+   "text": "d: weird."
+  }
+ ]
+}

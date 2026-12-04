@@ -1,0 +1,734 @@
+{
+ "acknowledge": {
+  "definition": "To confirm back to the sender that a message arrived and its effect was stored. A write counts as done only when enough replicas acknowledge it.",
+  "see": [
+   "quorum_reads_writes",
+   "single_leader_failover",
+   "end_to_end_idempotency",
+   "lost_update_guard",
+   "two_phase_commit",
+   "atomic_wal_commit",
+   "idempotent_retries",
+   "leases"
+  ]
+ },
+ "admission control": {
+  "definition": "A check made when a request arrives. It accepts the request only if the server can finish it in time, and refuses it at once if not.",
+  "see": [
+   "load_shedding"
+  ]
+ },
+ "allowed lateness": {
+  "definition": "How long a window stays open after the watermark passes its end, so late readings can still be counted. Longer lateness is safer but delays the result.",
+  "see": [
+   "event_time_watermarks"
+  ]
+ },
+ "at least once": {
+  "definition": "A delivery promise: every message is handled one or more times, never zero. After a crash a message may be handled again.",
+  "see": [
+   "log_broker_offsets"
+  ]
+ },
+ "atomic commit": {
+  "definition": "A rule that every machine in a transaction applies it or none does, even when some crash partway through.",
+  "see": [
+   "two_phase_commit"
+  ]
+ },
+ "bloom filter": {
+  "definition": "A small bit array in memory built from a set of keys. It answers certainly not present or maybe present, and never says no for a key it holds.",
+  "see": [
+   "bloom_filter"
+  ]
+ },
+ "broker": {
+  "definition": "The server that receives messages from senders, stores them, and hands them to readers.",
+  "see": [
+   "log_broker_offsets"
+  ]
+ },
+ "cache": {
+  "definition": "A fast copy of some data kept close to the readers, so most reads skip the slower database. It can fall behind the data it copies.",
+  "see": [
+   "change_data_capture"
+  ]
+ },
+ "change log": {
+  "definition": "An ordered list of every change a database commits, in commit order, so another system can replay the changes and reach the same state.",
+  "see": [
+   "change_data_capture"
+  ]
+ },
+ "clock drift": {
+  "definition": "A clock running a little fast or slow, so its error grows with time. A holder on a slow clock keeps its copy longer than the server expects.",
+  "see": [
+   "leases"
+  ]
+ },
+ "clock skew": {
+  "definition": "The gap between two machines' clocks. When versions are timestamps, skew can make an older write look newer than a later one.",
+  "see": [
+   "quorum_reads_writes",
+   "fencing_tokens",
+   "version_vectors",
+   "logical_clocks"
+  ]
+ },
+ "column store": {
+  "definition": "A table kept one column at a time: all the values of a column sit together, so a query reads only the columns it names.",
+  "see": [
+   "column_storage"
+  ]
+ },
+ "commit record": {
+  "definition": "A log entry saying an update is complete. Recovery counts an update as done only if its commit record reached the disk.",
+  "see": [
+   "atomic_wal_commit"
+  ]
+ },
+ "compaction": {
+  "definition": "Merging several sorted runs into one larger run, keeping only the newest value for each key and dropping the rest.",
+  "see": [
+   "lsm_tree",
+   "hash_index_log"
+  ]
+ },
+ "compare and set": {
+  "definition": "A write that names the version it expects and takes effect only if the item still has it. Otherwise nothing changes and the writer is told.",
+  "see": [
+   "lost_update_guard"
+  ]
+ },
+ "consensus": {
+  "definition": "Agreement among machines on one value, even when some crash or messages are lost. Once a value is decided, it never changes.",
+  "see": [
+   "leader_election_consensus",
+   "total_order_log"
+  ]
+ },
+ "coordinator": {
+  "definition": "The node that runs a step shared by several machines: it asks the others, collects their answers and tells them what was decided.",
+  "see": [
+   "two_phase_commit"
+  ]
+ },
+ "crdt": {
+  "definition": "A replicated data type built so replicas that swap state always converge, with no coordination. Its merge gives the same result in any order and when repeated.",
+  "see": [
+   "crdt_merge"
+  ]
+ },
+ "data skew": {
+  "definition": "Uneven spread of records over keys: a few keys carry most of them, so the workers that own those keys do most of the work.",
+  "see": [
+   "skewed_join"
+  ]
+ },
+ "deadline": {
+  "definition": "The moment after which an answer is no use to the caller, who has given up or moved on. Work finished after it is wasted.",
+  "see": [
+   "load_shedding"
+  ]
+ },
+ "denormalised": {
+  "definition": "Data where a fact is copied into every record that shows it, so a reader finds it in place. A change must rewrite every copy.",
+  "see": [
+   "normalised_vs_denormalised"
+  ]
+ },
+ "derived data": {
+  "definition": "A copy of data built from the system of record by a fixed rule, such as a search index. It can be thrown away and rebuilt.",
+  "see": [
+   "system_of_record_and_derived_data"
+  ]
+ },
+ "dual write": {
+  "definition": "Updating two separate stores, such as a database and a cache, with two separate writes. Nothing makes both stores see the writes in the same order.",
+  "see": [
+   "change_data_capture"
+  ]
+ },
+ "election term": {
+  "definition": "A number that rises each time a node starts an election. A node refuses any message that carries a lower number than its own.",
+  "see": [
+   "leader_election_consensus"
+  ]
+ },
+ "event time": {
+  "definition": "The time a reading was taken at its source, not the time it reached the machine that counts it. Windows built on event time ignore network delay.",
+  "see": [
+   "event_time_watermarks"
+  ]
+ },
+ "failover": {
+  "definition": "Handing the leader's job to a follower after the leader fails, so the service keeps running with the data it already holds.",
+  "see": [
+   "single_leader_failover"
+  ]
+ },
+ "false positive": {
+  "definition": "A wrong yes: the filter says a key may be present, so the lookup reads the disk, and the key is not there.",
+  "see": [
+   "bloom_filter"
+  ]
+ },
+ "false suspicion": {
+  "definition": "A monitor deciding a working machine has failed because a message was late. It is taken back when the next message arrives.",
+  "see": [
+   "timeout_failure_detection"
+  ]
+ },
+ "fan out": {
+  "definition": "The number of places one item is sent or copied to. A notice with 200 subscribers has a fan out of 200.",
+  "see": [
+   "fan_out_on_write"
+  ]
+ },
+ "fencing token": {
+  "definition": "A number that rises with each grant of a lock. Storage refuses a write whose number is lower than one it has already seen.",
+  "see": [
+   "fencing_tokens"
+  ]
+ },
+ "field tag": {
+  "definition": "A number written beside each value that names its field. A reader finds fields by tag, not by position.",
+  "see": [
+   "schema_evolution"
+  ]
+ },
+ "fold": {
+  "definition": "Combine a list of events into one state: start from an initial state and, event by event, work out the next state from the one so far.",
+  "see": [
+   "event_sourcing"
+  ]
+ },
+ "follower": {
+  "definition": "A machine that copies the leader's writes in order, may serve reads, and takes over as leader if the leader fails.",
+  "see": [
+   "single_leader_failover",
+   "leader_election_consensus"
+  ]
+ },
+ "goodput": {
+  "definition": "The rate of useful work: answers that arrive in time to be used, not merely answers sent. A busy server can have almost none.",
+  "see": [
+   "load_shedding"
+  ]
+ },
+ "happened before": {
+  "definition": "Event a happened before event b if a came earlier on one machine, or a sent a message that b received, or a chain of such steps links them.",
+  "see": [
+   "logical_clocks"
+  ]
+ },
+ "hash": {
+  "definition": "A fixed rule that turns any key into a number that looks random. The same key always gives the same number.",
+  "see": [
+   "consistent_hashing",
+   "shuffle_sort_merge_join",
+   "hash_vs_range_sharding"
+  ]
+ },
+ "hash index": {
+  "definition": "A table in memory that maps each key to where its newest record sits on disk, so a lookup goes straight there.",
+  "see": [
+   "hash_index_log"
+  ]
+ },
+ "hash ring": {
+  "definition": "The circle of hash values on which each server and each key has a spot. A key belongs to the first server found going clockwise.",
+  "see": [
+   "consistent_hashing",
+   "hash_vs_range_sharding"
+  ]
+ },
+ "heartbeat": {
+  "definition": "A short message a machine sends at a steady rate to show it is still running. A monitor that stops hearing it begins to suspect the machine.",
+  "see": [
+   "timeout_failure_detection"
+  ]
+ },
+ "hedged request": {
+  "definition": "A second copy of a slow request, sent to another server. The first reply to arrive is used and the other is ignored.",
+  "see": [
+   "tail_latency_hedging"
+  ]
+ },
+ "hinted handoff": {
+  "definition": "A stand-in node keeps a write meant for an unreachable replica, tagged with a hint, and passes it on when that replica returns.",
+  "see": [
+   "quorum_reads_writes"
+  ]
+ },
+ "hot key": {
+  "definition": "A key carried by far more records than the average key. The one worker that owns it receives most of the load.",
+  "see": [
+   "skewed_join"
+  ]
+ },
+ "hot spot": {
+  "definition": "A shard or key that gets far more traffic than the others, so it limits the whole system while other machines sit idle.",
+  "see": [
+   "hash_vs_range_sharding"
+  ]
+ },
+ "hybrid": {
+  "definition": "A mix of two strategies, chosen per case. Here, copy notices to small channels' subscribers and ask big channels at read time.",
+  "see": [
+   "fan_out_on_write"
+  ]
+ },
+ "idempotent": {
+  "definition": "Safe to repeat: doing the same request twice leaves the same result as doing it once. A request id makes a changing request behave this way.",
+  "see": [
+   "end_to_end_idempotency",
+   "idempotent_retries",
+   "immutable_rerunnable_output",
+   "system_of_record_and_derived_data"
+  ]
+ },
+ "join": {
+  "definition": "Pairing records from two inputs that share a key, such as an entry and a finish time with the same bib number.",
+  "see": [
+   "shuffle_sort_merge_join",
+   "skewed_join"
+  ]
+ },
+ "last writer wins": {
+  "definition": "A rule that keeps the value with the later timestamp and drops the other. Clock skew can make an earlier edit look later, and concurrent edits are lost silently.",
+  "see": [
+   "version_vectors"
+  ]
+ },
+ "latency": {
+  "definition": "How long one request takes, from sending it until its answer arrives.",
+  "see": [
+   "tail_latency_hedging",
+   "storage_compute_separation"
+  ]
+ },
+ "leader": {
+  "definition": "The one machine that accepts writes and puts them in order. Other machines copy what it stores.",
+  "see": [
+   "single_leader_failover",
+   "leader_election_consensus",
+   "read_your_writes"
+  ]
+ },
+ "lease": {
+  "definition": "Permission to act on a shared resource until a set time. When the time runs out the lock service may give the resource to someone else.",
+  "see": [
+   "fencing_tokens",
+   "leases"
+  ]
+ },
+ "linearizability": {
+  "definition": "Every operation appears to take effect at one instant between its start and finish, in one order that all clients agree on.",
+  "see": [
+   "quorum_reads_writes",
+   "linearizable_register"
+  ]
+ },
+ "log": {
+  "definition": "A file of records added only at the end, in order. A write-ahead log records each change before the change is made.",
+  "see": [
+   "b_tree_wal",
+   "leader_election_consensus",
+   "two_phase_commit",
+   "atomic_wal_commit",
+   "total_order_log",
+   "log_broker_offsets",
+   "system_of_record_and_derived_data"
+  ]
+ },
+ "logical clock": {
+  "definition": "A counter, not a time of day. A machine adds one on each event and jumps past any larger number it receives on a message.",
+  "see": [
+   "logical_clocks"
+  ]
+ },
+ "lost update": {
+  "definition": "A write that is replaced by a later write built from the same old value, so its effect vanishes. Neither writer gets an error.",
+  "see": [
+   "lost_update_guard"
+  ]
+ },
+ "materialised view": {
+  "definition": "A stored result computed from other data, such as a total per category. It is kept up to date as the data changes, so reads need no recomputing.",
+  "see": [
+   "materialised_view_maintenance"
+  ]
+ },
+ "memtable": {
+  "definition": "A sorted table of recent writes held in memory. When it fills, it is written to disk as one sorted run.",
+  "see": [
+   "lsm_tree"
+  ]
+ },
+ "normalised": {
+  "definition": "Data kept with each fact stored once. Other records refer to it by an id, and a reader looks the fact up when it needs it.",
+  "see": [
+   "normalised_vs_denormalised"
+  ]
+ },
+ "offset": {
+  "definition": "A message's position in a log. A reader that saved the offset of the last message it finished can resume from the next one.",
+  "see": [
+   "log_broker_offsets",
+   "system_of_record_and_derived_data"
+  ]
+ },
+ "overload": {
+  "definition": "A state in which requests arrive faster than the server can serve them for long enough that its queue keeps growing.",
+  "see": [
+   "load_shedding"
+  ]
+ },
+ "page": {
+  "definition": "A fixed-size block of a file, the unit a disk reads and writes. Each node of a B-tree is stored in one page.",
+  "see": [
+   "b_tree_wal",
+   "lsm_tree",
+   "atomic_wal_commit"
+  ]
+ },
+ "partition": {
+  "definition": "A network fault that splits machines into groups that cannot reach each other, although each group keeps running.",
+  "see": [
+   "quorum_reads_writes",
+   "leader_election_consensus"
+  ]
+ },
+ "percentile": {
+  "definition": "The value that a stated share of measurements stay under. The 95th percentile is a time that 95 of every 100 requests beat.",
+  "see": [
+   "tail_latency_hedging"
+  ]
+ },
+ "pointer swap": {
+  "definition": "Changing one small reference in a single step, so readers move from the old output to the new with no half-changed state between.",
+  "see": [
+   "immutable_rerunnable_output"
+  ]
+ },
+ "quorum": {
+  "definition": "The smallest group of replicas whose answer counts for an operation. Two quorums that must share a member make reads see writes.",
+  "see": [
+   "quorum_reads_writes",
+   "leader_election_consensus",
+   "linearizable_register"
+  ]
+ },
+ "range scan": {
+  "definition": "A read of every key between two bounds, such as all numbers from 400 to 499 in order.",
+  "see": [
+   "hash_vs_range_sharding"
+  ]
+ },
+ "read repair": {
+  "definition": "When a read finds replicas holding different versions, the reader sends the newest version back to the ones that were behind.",
+  "see": [
+   "quorum_reads_writes",
+   "linearizable_register"
+  ]
+ },
+ "read skew": {
+  "definition": "A read that sees one item before a change and another item after it, so the values it returns never existed together.",
+  "see": [
+   "snapshot_isolation"
+  ]
+ },
+ "rebalance": {
+  "definition": "Moving shards between machines to even out load or to use a new machine, while requests keep arriving.",
+  "see": [
+   "request_routing",
+   "storage_compute_separation"
+  ]
+ },
+ "redirect": {
+  "definition": "A reply that refuses a request and names where to send it instead, often with newer routing information.",
+  "see": [
+   "request_routing"
+  ]
+ },
+ "register": {
+  "definition": "One value that clients can read and write, treated as a single cell. A read returns what the latest write stored.",
+  "see": [
+   "linearizable_register"
+  ]
+ },
+ "replay": {
+  "definition": "Run stored events again, in order, through the current rules to rebuild a state, for example after a bug fix.",
+  "see": [
+   "event_sourcing"
+  ]
+ },
+ "replica": {
+  "definition": "One of several machines that each hold a copy of the same data, so it survives a failure and can be read from more places.",
+  "see": [
+   "quorum_reads_writes",
+   "single_leader_failover",
+   "read_your_writes",
+   "monotonic_reads",
+   "version_vectors",
+   "crdt_merge",
+   "linearizable_register",
+   "total_order_log"
+  ]
+ },
+ "replication lag": {
+  "definition": "The delay between a write reaching the leader and reaching a follower. A leader crash inside that gap can lose the write.",
+  "see": [
+   "single_leader_failover"
+  ]
+ },
+ "request id": {
+  "definition": "A unique number the client puts on a request and reuses on every resend, so the server can tell a repeat from a new request.",
+  "see": [
+   "end_to_end_idempotency"
+  ]
+ },
+ "retry": {
+  "definition": "Sending a request again because no answer came. The sender cannot tell whether the request or the answer was lost.",
+  "see": [
+   "end_to_end_idempotency",
+   "lost_update_guard",
+   "write_skew_serializable",
+   "idempotent_retries"
+  ]
+ },
+ "rolling upgrade": {
+  "definition": "Replacing old code with new code a few machines at a time, so both releases run together and read each other's data.",
+  "see": [
+   "schema_evolution"
+  ]
+ },
+ "round trip": {
+  "definition": "One request to a server and its reply. Each costs the network delay twice, however little work the server does.",
+  "see": [
+   "graph_traversal",
+   "storage_compute_separation"
+  ]
+ },
+ "run length encoding": {
+  "definition": "Storing a repeated value once with a count of repeats, so a column that repeats shrinks to a few value and count pairs.",
+  "see": [
+   "column_storage"
+  ]
+ },
+ "scale out": {
+  "definition": "To add more machines to take on more work, rather than making one machine bigger.",
+  "see": [
+   "storage_compute_separation"
+  ]
+ },
+ "scatter gather": {
+  "definition": "Sending one request to every shard and merging the replies. A lookup by a field that no shard can answer alone has to work this way.",
+  "see": [
+   "local_vs_global_index"
+  ]
+ },
+ "secondary index": {
+  "definition": "A lookup structure that finds records by a field other than their primary key, such as species instead of packet number.",
+  "see": [
+   "local_vs_global_index"
+  ]
+ },
+ "sequencer": {
+  "definition": "A node that gives each update the next number in line. Replicas apply updates in number order, so they all see one order.",
+  "see": [
+   "total_order_log"
+  ]
+ },
+ "serializable": {
+  "definition": "Giving the same results as if the transactions had run one at a time in some order, even though they actually overlapped.",
+  "see": [
+   "write_skew_serializable"
+  ]
+ },
+ "session guarantee": {
+  "definition": "A promise about what one client sees across its own reads and writes, such as never losing sight of its own change, even while replicas disagree.",
+  "see": [
+   "read_your_writes"
+  ]
+ },
+ "shard": {
+  "definition": "One slice of a data set too large for one machine, held by one machine or group. Each key belongs to exactly one shard.",
+  "see": [
+   "hash_vs_range_sharding",
+   "request_routing",
+   "local_vs_global_index"
+  ]
+ },
+ "shard map": {
+  "definition": "A table that says which machine holds each shard, with a version number so a newer table can be told from an older one.",
+  "see": [
+   "request_routing"
+  ]
+ },
+ "shared storage": {
+  "definition": "A store that every compute machine reads over the network, instead of each machine holding its own share of the data. Machines can start and stop without moving data.",
+  "see": [
+   "storage_compute_separation"
+  ]
+ },
+ "shuffle": {
+  "definition": "Sending each record to the worker chosen by its key, so that all records with one key end up on the same machine.",
+  "see": [
+   "shuffle_sort_merge_join"
+  ]
+ },
+ "sibling": {
+  "definition": "One of several values kept for the same item because the edits that wrote them did not see each other. A reader or a merge rule must settle them.",
+  "see": [
+   "version_vectors"
+  ]
+ },
+ "sloppy quorum": {
+  "definition": "A quorum filled with the first reachable nodes instead of the replicas that own the data. Writes keep succeeding, but reads may miss them.",
+  "see": [
+   "quorum_reads_writes"
+  ]
+ },
+ "snapshot": {
+  "definition": "A frozen view of the data as it was at one moment. A transaction that reads from one sees nothing committed after it began.",
+  "see": [
+   "snapshot_isolation",
+   "write_skew_serializable"
+  ]
+ },
+ "sorted run": {
+  "definition": "A file of entries in key order that is written once and never changed. Newer runs hold newer values for the same key.",
+  "see": [
+   "lsm_tree",
+   "bloom_filter"
+  ]
+ },
+ "stream processor": {
+  "definition": "A program that handles events one by one as they arrive, instead of waiting for a complete batch of data to work on.",
+  "see": [
+   "stream_table_join"
+  ]
+ },
+ "sync": {
+  "definition": "To force buffered writes onto the disk. A write survives a crash only after the sync that follows it.",
+  "see": [
+   "b_tree_wal",
+   "two_phase_commit",
+   "atomic_wal_commit"
+  ]
+ },
+ "system of record": {
+  "definition": "The one store that holds the true copy of some data. Every other copy is made from it, and a disagreement is settled in its favour.",
+  "see": [
+   "system_of_record_and_derived_data"
+  ]
+ },
+ "tail latency": {
+  "definition": "The slowest few requests out of many, such as the slowest one in a hundred. A system that waits for many calls is only as fast as its tail.",
+  "see": [
+   "tail_latency_hedging"
+  ]
+ },
+ "timeout": {
+  "definition": "How long a machine waits for a reply or a message before it acts as if none is coming. It is a guess: a slow reply can arrive just after.",
+  "see": [
+   "timeout_failure_detection"
+  ]
+ },
+ "tolerant reader": {
+  "definition": "A reader that skips fields it does not know and fills in a default for fields it did not get, so it can read old and new shapes.",
+  "see": [
+   "rolling_upgrade_compatibility"
+  ]
+ },
+ "torn page": {
+  "definition": "A page that was only partly written when a crash hit, so one part is new and the rest is old.",
+  "see": [
+   "b_tree_wal",
+   "atomic_wal_commit"
+  ]
+ },
+ "total order": {
+  "definition": "One sequence of updates that every replica follows. For any two updates, all replicas agree which one comes first.",
+  "see": [
+   "total_order_log"
+  ]
+ },
+ "transaction": {
+  "definition": "A group of reads and writes that the database treats as one unit: its writes take effect together at one commit, or not at all.",
+  "see": [
+   "snapshot_isolation",
+   "lost_update_guard",
+   "write_skew_serializable",
+   "two_phase_commit"
+  ]
+ },
+ "traversal": {
+  "definition": "Following references from a start record, hop by hop, to find every record reachable within some number of steps.",
+  "see": [
+   "graph_traversal"
+  ]
+ },
+ "unknown field": {
+  "definition": "A field in a record that the reading code does not list, usually because a newer release added it.",
+  "see": [
+   "schema_evolution"
+  ]
+ },
+ "version": {
+  "definition": "A number or stamp attached to each value that says which write is newer, so a reader can pick the latest of several answers.",
+  "see": [
+   "quorum_reads_writes",
+   "snapshot_isolation",
+   "read_your_writes",
+   "monotonic_reads",
+   "version_vectors",
+   "lost_update_guard",
+   "linearizable_register"
+  ]
+ },
+ "version vector": {
+  "definition": "A list of counters, one per replica, saying how many edits from each replica a copy has seen. Comparing two lists shows which is newer, or that edits were concurrent.",
+  "see": [
+   "version_vectors"
+  ]
+ },
+ "virtual node": {
+  "definition": "One of many points on the hash ring that stand for the same real server. More points per server spread keys more evenly.",
+  "see": [
+   "consistent_hashing"
+  ]
+ },
+ "watermark": {
+  "definition": "A claim that no reading older than a given event time is still to come. A counter closes a window once the watermark passes its end.",
+  "see": [
+   "event_time_watermarks"
+  ]
+ },
+ "window": {
+  "definition": "A fixed span of event time, such as 100 ms, in which readings are counted together.",
+  "see": [
+   "event_time_watermarks"
+  ]
+ },
+ "write amplification": {
+  "definition": "The bytes written to disk for each byte the client stored. A page rewritten for a small change, or data merged again, raises it.",
+  "see": [
+   "lsm_tree"
+  ]
+ },
+ "write back": {
+  "definition": "A step in which a read stores the newest value it found on a majority of replicas before it returns, so no later read can see an older one.",
+  "see": [
+   "linearizable_register"
+  ]
+ },
+ "write skew": {
+  "definition": "Two concurrent transactions each read the same rows, then write different ones, so both commit although together they break a rule that spans those rows.",
+  "see": [
+   "write_skew_serializable"
+  ]
+ }
+}

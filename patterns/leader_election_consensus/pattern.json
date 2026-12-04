@@ -1,0 +1,294 @@
+{
+ "id": "leader_election_consensus",
+ "title": "Leader election by consensus",
+ "aliases": [
+  "Raft leader election",
+  "majority-vote election",
+  "terms and votes"
+ ],
+ "canonical": "Leader election by consensus",
+ "summary": "Nodes elect a leader by majority vote. Each election has a term number, a node votes at most once per term, and a node refuses any message from a lower term. A leader commits a log entry only once a majority stores it, so two leaders can never commit different values at one position.",
+ "problem": "Five nodes keep a log of values, and a node that hears no leader for a timeout names itself leader. The network splits two from three, and each side hears no leader from the other, so each names one. Each leader commits its own client's value at the same log position, and the two values differ.",
+ "use_when": "Several nodes must reach consensus on one ordered log, or on who leads it, and any minority of them may fail or be cut off. You can afford a majority round trip for each committed value and a pause while a new leader is elected.",
+ "not_for": "Clusters of one or two nodes, where no majority survives a failure, or systems that must keep accepting writes on both sides of a partition. It also does not fix a client that reads from a deposed leader: reads need their own check.",
+ "cost": "Every commit waits for a majority round trip, and an election leaves no leader for at least one timeout, 150 to 300 ms in the example. Real nodes must save the term, the vote and the log before replying. A split vote wastes a round, which is why timeouts are random.",
+ "breaks_when": "Fewer than a majority of nodes can reach each other, so no leader can be elected or commit. A node that restarts and forgets its vote or term can vote twice in a term. A stale leader that has not heard the new term can still answer reads.",
+ "flow": [
+  {
+   "tag": "leader_elected",
+   "label": "A node wins a majority vote and becomes leader; the others follow it"
+  },
+  {
+   "tag": "second_leader",
+   "label": "After the split, the far side also has a leader"
+  },
+  {
+   "tag": "committed",
+   "label": "A leader commits a client's value in a slot of the log"
+  },
+  {
+   "tag": "stepped_down",
+   "label": "When the network heals, a leader hears another leader and steps down"
+  }
+ ],
+ "lanes": [
+  {
+   "name": "n1",
+   "kind": "node"
+  },
+  {
+   "name": "n2",
+   "kind": "node"
+  },
+  {
+   "name": "n3",
+   "kind": "node"
+  },
+  {
+   "name": "n4",
+   "kind": "node"
+  },
+  {
+   "name": "n5",
+   "kind": "node"
+  },
+  {
+   "name": "client-a",
+   "kind": "client"
+  },
+  {
+   "name": "client-b",
+   "kind": "client"
+  }
+ ],
+ "confused_with": [
+  {
+   "id": "fencing_tokens",
+   "difference": "A token numbers each grant of a lock so that storage can refuse an old holder. An election term does the same job inside the cluster: it names the current leader and makes every node refuse the old one."
+  },
+  {
+   "id": "single_leader_failover",
+   "difference": "Failover lets a separate manager pick the new leader, and that manager can fail or err. Here the nodes pick the leader by majority vote, so no extra machine decides."
+  }
+ ],
+ "requires": [
+  "single_leader_failover"
+ ],
+ "path": "transactions_and_consensus",
+ "level": 3,
+ "plain": "Nodes pick a leader by vote. Each vote belongs to an election term, and a node refuses anything from an older term. A leader needs a majority to win and to commit a value. After a partition, only the side with a majority can lead.",
+ "everyday": "Five neighbours choose who holds the spare key. A person needs three votes to win. If the street splits two against three, only the three can choose, so there is never a second key holder.",
+ "terms": [
+  "consensus",
+  "election term",
+  "follower",
+  "leader",
+  "log",
+  "partition",
+  "quorum"
+ ],
+ "deep_dive": [
+  {
+   "point": "Random timeouts keep elections short",
+   "why": "If every node timed out together, each would vote for itself and nobody would win. Raft draws each node's timeout at random, 150 to 300 ms in its paper. One node usually wakes first, wins before the others stir, and its heartbeats hold them back."
+  },
+  {
+   "point": "A leader commits only entries of its own term by counting copies",
+   "why": "A new leader may find an older entry on a majority and still see a later leader overwrite it. So it first commits an entry of its own term, a no-op in the example, and the earlier entries commit behind it."
+  },
+  {
+   "point": "The voter's log decides who may win",
+   "why": "A node refuses a candidate whose last entry has an older term, or the same term and a shorter log. A committed entry sits on a quorum, and a winning quorum must overlap it, so every winner's log holds every committed entry."
+  },
+  {
+   "point": "A deposed leader can be wrong for a while",
+   "why": "A leader cut off from the majority keeps the role until it hears a higher term. It cannot commit, but a client that reads from it may see old data. Reads need a check with a majority, or a lease."
+  }
+ ],
+ "origin": {
+  "title": "In Search of an Understandable Consensus Algorithm",
+  "authors": "Diego Ongaro, John Ousterhout",
+  "year": 2014,
+  "url": "https://www.usenix.org/conference/atc14/technical-sessions/presentation/ongaro"
+ },
+ "references": [
+  {
+   "title": "In Search of an Understandable Consensus Algorithm, Diego Ongaro and John Ousterhout, USENIX ATC 2014",
+   "url": "https://www.usenix.org/conference/atc14/technical-sessions/presentation/ongaro",
+   "kind": "paper"
+  },
+  {
+   "title": "In Search of an Understandable Consensus Algorithm (Extended Version), Ongaro and Ousterhout",
+   "url": "https://raft.github.io/raft.pdf",
+   "kind": "paper"
+  },
+  {
+   "title": "Designing Data-Intensive Applications, 1st ed., ch. 9: Consistency and Consensus",
+   "url": "https://martin.kleppmann.com/",
+   "kind": "book"
+  }
+ ],
+ "chapters": {
+  "1": [
+   9
+  ]
+ },
+ "chapter_checked": [
+  {
+   "by": "main session (owner-delegated 2026-12-03), against the 1st-edition contents pages",
+   "date": "2026-12-04",
+   "edition": "1",
+   "hash": "27f10c054d79e79d4e861f28e1fa8c11513476b9cb6077ffebd851723976546e"
+  }
+ ],
+ "checks": [
+  {
+   "question": "The network splits five nodes into two and three. Without terms and votes, what can happen?",
+   "options": [
+    {
+     "text": "Each side names its own leader, and each commits a value at the same slot",
+     "correct": true,
+     "why": "A node that hears no leader names itself, and each leader commits once the nodes it can hear have stored the value."
+    },
+    {
+     "text": "Only the side of three names a leader",
+     "correct": false,
+     "why": "Without votes nothing stops the side of two from naming one."
+    },
+    {
+     "text": "Neither side names a leader until the network heals",
+     "correct": false,
+     "why": "A silent node names itself leader at once, with no vote to wait for."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "Why does a candidate need three votes of five?",
+   "options": [
+    {
+     "text": "Any two groups of three share a node, and a node votes once per term, so two leaders cannot win one term",
+     "correct": true,
+     "why": "The shared node would have to vote twice, and the rules forbid it."
+    },
+    {
+     "text": "Three is the number of nodes that may fail",
+     "correct": false,
+     "why": "At most two of five may fail. Three is the number that must agree."
+    },
+    {
+     "text": "Votes cost less than other messages",
+     "correct": false,
+     "why": "The count protects safety; cost does not enter into it."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "A node in term 5 receives an append from a leader in term 4. What does it do?",
+   "options": [
+    {
+     "text": "It accepts the entries, since leaders outrank followers",
+     "correct": false,
+     "why": "A term 4 leader has been replaced, so its entries must not reach this node's log."
+    },
+    {
+     "text": "It refuses and answers with its own term",
+     "correct": true,
+     "why": "The refusal tells the old leader a newer term exists, and it steps down."
+    },
+    {
+     "text": "It drops back to term 4",
+     "correct": false,
+     "why": "A node never lowers its term."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "A new leader finds an entry from an earlier term on three of five nodes. Why not commit it by counting copies?",
+   "options": [
+    {
+     "text": "A later leader could still overwrite it, so the leader commits an entry of its own term first",
+     "correct": true,
+     "why": "Once an entry of the leader's own term is on a majority, no node without it can win, and the earlier entries are safe behind it."
+    },
+    {
+     "text": "Entries from earlier terms are always invalid",
+     "correct": false,
+     "why": "They are valid; they just cannot be committed by counting alone."
+    },
+    {
+     "text": "Counting needs all five nodes",
+     "correct": false,
+     "why": "A majority is enough, once the entry is of the leader's own term."
+    }
+   ],
+   "level": 3
+  }
+ ],
+ "pitch": {
+  "prompt": "In 60 seconds, explain to a colleague why two leaders can commit different values after a network split, and how terms and majority votes prevent it.",
+  "rubric": [
+   "Describes the split and the two leaders, each committing its own client's value at the same slot",
+   "Says a node refuses messages from an older term and votes at most once per term",
+   "States that a candidate needs a majority, and that any two majorities share a node",
+   "Names the cost: the minority side cannot commit, and an election leaves a pause with no leader"
+  ]
+ },
+ "predict": {
+  "question": "Without terms and votes, how many different values are committed at slot 1?",
+  "options": [
+   {
+    "text": "One: the side of three wins",
+    "correct": false,
+    "why": "Nothing in this design lets the larger side win. Each side acts on what it hears."
+   },
+   {
+    "text": "Two: each side commits its own client's value",
+    "correct": true,
+    "why": "Each side has a leader, and each leader commits once the nodes it hears from have stored the value."
+   },
+   {
+    "text": "None: both sides wait for the split to heal",
+    "correct": false,
+    "why": "Neither leader needs to hear from the other side, so neither waits."
+   }
+  ],
+  "why_prompt": "With votes, red was committed at slot 4 and blue at slot 3. Why could n1's side not commit red earlier?",
+  "why_answer": "A leader commits only when three of the five nodes store an entry. n1 and n2 are two, so red waited until the network healed. n3's side held a leader with three nodes and committed blue first."
+ },
+ "example": {
+  "file": "example.go",
+  "run": "go run ./patterns/leader_election_consensus",
+  "expect": "Five nodes, n1 to n5, keep one log of values. Client-a wants to store red\nand client-b wants to store blue. Each sends its value to every node,\nand asks again every 100 ms until a leader says it is committed.\nFrom 500 ms to 1300 ms the network splits\nn1 and n2 from n3, n4 and n5.\nClient-a can reach only n1 and n2, client-b only n3, n4 and n5.\n\nwithout terms and votes (a node that hears no leader names itself leader)\n  red: committed at slot 1 by n1\n  blue: committed at slot 1 by n3\n  two different values at one slot: yes, slot 1\n\nwith terms and majority votes (Raft-style election and replication)\n  red: committed at slot 4 by n3\n  blue: committed at slot 3 by n3\n  two different values at one slot: no\n\nWhen the split began, n3, n4 and n5 heard no leader and timed out.\nWithout votes, n3 named itself leader, so each side had a leader\nthat committed once everyone it could hear had stored the value.\nWith votes, only the side of three could win, and only a leader\nwith a majority could commit. The side of two could not commit,\nand when the network healed its entry was replaced.\n",
+  "trace_filter": [
+   "fault-start",
+   "result"
+  ],
+  "glosses": {
+   "without terms and votes (a node that hears no leader names itself leader)": "A node that has heard nothing from a leader for a timeout takes the role at once. A leader commits when every node it hears from has stored the value.",
+   "with terms and majority votes (Raft-style election and replication)": "A silent node starts an election in a new term and needs three of five votes. A leader commits only when three nodes hold the entry.",
+   "red: committed at slot 1 by n1": "Client-a's value was committed at slot 1 by n1, on the side of two.",
+   "blue: committed at slot 1 by n3": "Client-b's value was committed at slot 1 by n3, on the side of three. Slot 1 now holds two different values.",
+   "two different values at one slot: yes, slot 1": "The rule failed: red and blue were both committed at slot 1, so the two sides now disagree about the log.",
+   "red: committed at slot 4 by n3": "Red was committed only after the network healed, by the leader on the side of three, in a slot after blue.",
+   "blue: committed at slot 3 by n3": "Blue was committed at slot 3 by n3, which won the election on the side of three. Slots 1 and 2 hold leaders' no-ops.",
+   "two different values at one slot: no": "Every slot holds one value, so the two sides never disagreed about the log."
+  }
+ },
+ "compare_why": {
+  "prompt": "The self-named arm broke the rule in only some fault cases. Which splits kept it correct?",
+  "answer": "It stayed correct when both clients sat on one side: the far side's leader never heard a value to commit. With the clients on different sides, each side's leader committed its own client's value at slot 1. A leader that changes mid-way can break it even then."
+ },
+ "headline_metric": "virtual_ms_no_leader_reaching_majority",
+ "reviewed": {
+  "by": "main session (owner-delegated): read prose, sources, comparison, outcomes",
+  "date": "2026-12-04"
+ },
+ "overlap_checked": {
+  "date": "2026-12-04",
+  "hash": "28dc04defa3c96a339edeaf289150626d4dc3632e781db3f84152ae9a3088c14",
+  "source": "owner-provided 1st-edition PDF, text extracted outside the repo, scanned by the main session 2026-12-04"
+ }
+}

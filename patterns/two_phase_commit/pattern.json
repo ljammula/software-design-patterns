@@ -1,0 +1,275 @@
+{
+ "id": "two_phase_commit",
+ "title": "Two-phase commit",
+ "aliases": [
+  "2PC",
+  "atomic commit protocol",
+  "distributed commit"
+ ],
+ "canonical": "Two-phase commit",
+ "summary": "A coordinator asks every participant to prepare. Each logs a promise to follow the decision, then votes. When every vote is yes the coordinator logs its decision and only then tells everyone. After a crash each node reads its log. The result is atomic commit, at the price of waiting while the coordinator is down.",
+ "problem": "A film crew needs a road closure and a filming permit from two offices, and the shoot needs both. A desk tells the roads office to commit, then the parks office. The desk crashes in between and keeps no record. Roads holds its permit, parks never hears, and nothing can say what was meant.",
+ "use_when": "One transaction must change data on several machines and either all of the changes must happen or none. Every machine has a durable log, and you can accept that prepared machines wait for the coordinator after a crash.",
+ "not_for": "Cases where the coordinator may stay down for long or hold locks others need, since prepared participants cannot move on alone. Also not across independent organisations that cannot all hold locks and wait, where compensating steps fit better.",
+ "cost": "Two rounds of messages and several synced log writes per transaction. A participant that has voted yes cannot decide alone, so it holds its locks until the coordinator is back. The slowest participant sets the latency.",
+ "breaks_when": "The coordinator crashes after participants prepared and does not return: they wait, holding locks. A coordinator that tells others before its decision is synced, or a participant that votes before its promise is synced, lets a crash split the outcome.",
+ "flow": [
+  {
+   "tag": "prepare",
+   "label": "The desk asks both offices to prepare; each logs a promise and votes"
+  },
+  {
+   "tag": "recovered",
+   "label": "After a crash a node reads its log; a logged decision is told again, none means abort"
+  },
+  {
+   "tag": "decided",
+   "label": "With every vote in, the desk logs its decision, then tells the offices"
+  },
+  {
+   "tag": "applied",
+   "label": "An office records the decision on disk and acknowledges it"
+  }
+ ],
+ "lanes": [
+  {
+   "name": "desk",
+   "kind": "node"
+  },
+  {
+   "name": "roads",
+   "kind": "node"
+  },
+  {
+   "name": "parks",
+   "kind": "node"
+  }
+ ],
+ "confused_with": [
+  {
+   "id": "atomic_wal_commit",
+   "difference": "A write-ahead log makes several records on one machine appear together. Two-phase commit makes several machines agree, and each of them uses such a log to remember its promise and the decision."
+  },
+  {
+   "id": "leader_election_consensus",
+   "difference": "Consensus lets a majority decide while some nodes are down. Two-phase commit needs every participant to vote and can block when the coordinator fails, which consensus-based commit avoids."
+  }
+ ],
+ "requires": [],
+ "path": "transactions_and_consensus",
+ "level": 2,
+ "plain": "Several computers must all do a job or none. A coordinator asks each one if it is ready. Each writes its promise in a log and votes. If every vote is yes, the coordinator logs its choice and tells all. After a crash, the logs show what to finish.",
+ "everyday": "Friends book a cabin and a minibus together, and a trip with only one is useless. The organiser asks each owner to hold the booking, writes the word go on paper once both agree, and only then calls them back.",
+ "terms": [
+  "acknowledge",
+  "atomic commit",
+  "coordinator",
+  "log",
+  "sync",
+  "transaction"
+ ],
+ "deep_dive": [
+  {
+   "point": "A prepared participant is stuck until the coordinator answers",
+   "why": "After voting yes, a participant has promised to follow the decision and cannot choose alone: committing might contradict an abort, and aborting might contradict a commit. It keeps its locks until the coordinator returns. This blocking is the cost the comparison measures."
+  },
+  {
+   "point": "The order of the log writes carries the safety",
+   "why": "A participant must sync its promise before it votes, and the coordinator must sync its decision before it tells anyone. If either order flips, a crash can leave a vote or a decision that no log remembers, and the outcome splits."
+  },
+  {
+   "point": "No logged decision means abort",
+   "why": "A coordinator that restarts with no decision on disk knows nobody was told to commit, because it logs before it tells. It can safely abort. Later systems call this the presumed-abort rule."
+  },
+  {
+   "point": "Messages are repeated until acknowledged",
+   "why": "Messages are lost while a node is down. The desk repeats its decision until each office acknowledges, and a prepared office repeats its question until the desk answers. Both sides must treat a repeated message as harmless."
+  },
+  {
+   "point": "Consensus-based commit removes the blocking",
+   "why": "If the decision is stored with a group that needs only a majority, one failed coordinator no longer blocks the participants. Gray and Lamport describe such a design. It costs more messages when nothing fails."
+  }
+ ],
+ "origin": {
+  "title": "Notes on Data Base Operating Systems",
+  "authors": "Jim Gray",
+  "year": 1978,
+  "url": "https://doi.org/10.1007/3-540-08755-9_9"
+ },
+ "references": [
+  {
+   "title": "Notes on Data Base Operating Systems, Jim Gray, in Operating Systems: An Advanced Course, 1978",
+   "url": "https://doi.org/10.1007/3-540-08755-9_9",
+   "kind": "paper"
+  },
+  {
+   "title": "Consensus on Transaction Commit, Jim Gray and Leslie Lamport, ACM TODS 2006 (arXiv copy)",
+   "url": "https://arxiv.org/abs/cs/0408036",
+   "kind": "paper"
+  },
+  {
+   "title": "Designing Data-Intensive Applications, 1st ed., ch. 9: Consistency and Consensus",
+   "url": "https://martin.kleppmann.com/",
+   "kind": "book"
+  }
+ ],
+ "chapters": {
+  "1": [
+   9
+  ]
+ },
+ "chapter_checked": [
+  {
+   "by": "main session (owner-delegated 2026-12-03), against the 1st-edition contents pages",
+   "date": "2026-12-04",
+   "edition": "1",
+   "hash": "27f10c054d79e79d4e861f28e1fa8c11513476b9cb6077ffebd851723976546e"
+  }
+ ],
+ "checks": [
+  {
+   "question": "A desk tells the roads office to commit, crashes, and kept no record. What is likely afterwards?",
+   "options": [
+    {
+     "text": "The roads office committed and the parks office was never told",
+     "correct": true,
+     "why": "Nothing on the desk's disk says what it was doing, so on restart nothing finishes the job."
+    },
+    {
+     "text": "Both offices commit when the desk returns",
+     "correct": false,
+     "why": "The restarted desk has no memory of the request, so it cannot tell the parks office anything."
+    },
+    {
+     "text": "Both offices abort by themselves",
+     "correct": false,
+     "why": "The roads office already committed. Nothing tells it to undo that."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "When must the coordinator write its decision to its log?",
+   "options": [
+    {
+     "text": "Before telling any participant",
+     "correct": true,
+     "why": "If it crashes after telling someone, the log still holds the decision to repeat. Told first, a crash could lose it."
+    },
+    {
+     "text": "After every participant acknowledges",
+     "correct": false,
+     "why": "A crash before the acknowledgements would leave participants waiting for a decision that no log holds."
+    },
+    {
+     "text": "Only when the decision is abort",
+     "correct": false,
+     "why": "A commit decision matters most: participants may already have acted on it."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "A participant voted yes and then lost contact with the coordinator. What can it do?",
+   "options": [
+    {
+     "text": "Wait and keep asking, since it cannot decide alone",
+     "correct": true,
+     "why": "The coordinator may have decided either way, and the participant promised to follow it."
+    },
+    {
+     "text": "Abort, because it never heard commit",
+     "correct": false,
+     "why": "The coordinator may have committed and told the others, so aborting could split the outcome."
+    },
+    {
+     "text": "Commit, because it voted yes",
+     "correct": false,
+     "why": "Another participant may have voted no, in which case the decision was abort."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "A restarted coordinator finds no decision in its log. What can it safely do?",
+   "options": [
+    {
+     "text": "Abort, because it never told anyone to commit",
+     "correct": true,
+     "why": "It logs before it tells, so with no log entry nobody has been told to commit."
+    },
+    {
+     "text": "Commit, because all votes were probably yes",
+     "correct": false,
+     "why": "It lost the votes in the crash, and one participant may have voted no."
+    },
+    {
+     "text": "Wait for participants to tell it what happened",
+     "correct": false,
+     "why": "Participants only know their own votes, so none of them can supply the decision."
+    }
+   ],
+   "level": 3
+  }
+ ],
+ "pitch": {
+  "prompt": "In 60 seconds, explain how two-phase commit keeps several machines from ending with different outcomes after a crash, and what it costs.",
+  "rubric": [
+   "Uses the permit example: one office commits and the other is never told",
+   "Describes prepare and vote, then the coordinator logging its decision before telling anyone",
+   "Says each node recovers from its own log, and no logged decision means abort",
+   "Names the cost: extra messages and syncs, and prepared participants blocked while the coordinator is down"
+  ]
+ },
+ "predict": {
+  "question": "The desk crashes after the roads office grants its permit. What do the offices hold?",
+  "options": [
+   {
+    "text": "Both permits: the desk finishes after restarting",
+    "correct": false,
+    "why": "The desk kept no record, so after restarting it does not know it had started. Nothing contacts the parks office."
+   },
+   {
+    "text": "Only the roads permit: the parks office is never told",
+    "correct": true,
+    "why": "The roads office recorded its commit. The desk forgot the job, so the parks office never hears and the offices disagree."
+   },
+   {
+    "text": "Neither permit: the desk undoes the first",
+    "correct": false,
+    "why": "A desk with no record cannot undo, or even remember, what it did."
+   }
+  ],
+  "why_prompt": "With two-phase commit both offices ended with no permit. Why is that a correct result?",
+  "why_answer": "The shoot needs both permits or neither, so neither is acceptable. The desk crashed before it logged a decision, found none on restart and aborted. Both offices followed the same decision."
+ },
+ "example": {
+  "file": "example.go",
+  "run": "go run ./patterns/two_phase_commit",
+  "expect": "A film crew needs two permits: a road closure from the roads office\nand a filming permit from the parks office. A desk asks both.\nThe shoot needs both permits or neither.\nAnswers from the roads office are slow, and the desk crashes at 25 ms\nand restarts at 85 ms.\n\nwithout a commit protocol (the desk tells each office in turn)\n  roads office: permit granted\n  parks office: no permit\n  both offices reached the same outcome: no\n  longest wait prepared and undecided: 0 ms\n\nwith two-phase commit (collect votes, log the decision, then tell)\n  roads office: no permit\n  parks office: no permit\n  both offices reached the same outcome: yes\n  longest wait prepared and undecided: 89 ms\n\nWithout a protocol the desk had told only the roads office when it crashed.\nIt kept no record, so after the restart nothing told the parks office.\nWith two-phase commit the desk crashed before it logged a decision.\nOn restart it found none and aborted, so both offices ended the same way.\nThe cost is that the offices sat prepared, unable to decide,\nuntil the desk came back.\n",
+  "glosses": {
+   "without a commit protocol (the desk tells each office in turn)": "The desk tells the roads office first and the parks office only after the roads office answers. It writes nothing to disk.",
+   "with two-phase commit (collect votes, log the decision, then tell)": "Each office logs a promise and votes. The desk logs its decision and only then tells both offices.",
+   "roads office: permit granted": "The roads office recorded the commit on its disk.",
+   "roads office: no permit": "The roads office had promised, was told to abort and recorded that.",
+   "parks office: no permit": "This office holds no permit: it was never told, or it was told to abort.",
+   "both offices reached the same outcome: no": "One office holds a permit and the other does not, so the shoot cannot go ahead.",
+   "both offices reached the same outcome: yes": "Neither holds a permit. The crew can ask again, and nothing is half done.",
+   "longest wait prepared and undecided: 0 ms": "Without a protocol no office promises anything, so none waits.",
+   "longest wait prepared and undecided: 89 ms": "An office that had promised could not choose alone, so it waited until the desk returned and told it."
+  }
+ },
+ "compare_why": {
+  "prompt": "The simple desk split the offices in only some fault cases. What decides whether it does?",
+  "answer": "It splits them when a crash falls between the two calls: the desk forgets to make the second, or the parks office is down when it arrives. A crash before the first call or after the second leaves both offices the same."
+ },
+ "reviewed": {
+  "by": "main session (owner-delegated): read prose, sources (DOIs checked on Crossref), comparison",
+  "date": "2026-12-04"
+ },
+ "overlap_checked": {
+  "date": "2026-12-04",
+  "hash": "f81bf486afaeedf79d9d9d95ab0c74e4ba2b4cb480d72fb056fca7ff972edb33",
+  "source": "owner-provided 1st-edition PDF, text extracted outside the repo, scanned by the main session 2026-12-04"
+ }
+}

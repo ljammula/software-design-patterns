@@ -1,0 +1,277 @@
+{
+ "id": "change_data_capture",
+ "title": "Change data capture",
+ "aliases": [
+  "CDC",
+  "database change stream",
+  "log-based change capture"
+ ],
+ "canonical": "Change data capture",
+ "summary": "Write each change to one system of record only. That database appends every committed change to an ordered change log. Other systems, such as a cache or a search index, read the log and apply the changes in order, so each ends up matching the database instead of racing it with a second write.",
+ "problem": "A climbing gym keeps its day-pass price in a database and in a cache, and each clerk writes both, which is a dual write. Two clerks change the price almost together. Their writes cross on the network: the database takes them in one order and the cache in the other. The cache keeps the older price for good, because nothing rewrites it.",
+ "use_when": "A derived copy of data, such as a cache, a search index or a warehouse, must follow a system of record that other writers change. You can read the database's commit order. The copy may trail by a short while but must not end up different.",
+ "not_for": "Readers who must never see a stale value: the copy trails the database by the time changes take to flow. Also not for changes the database never logs, or for copies that hold values computed from other systems.",
+ "cost": "The copy lags by at least one delivery gap. The log must be kept long enough for the slowest reader, and each reader tracks its own place. A new copy needs a snapshot of the existing rows plus the log from that point. Readers see the database's own change format.",
+ "breaks_when": "The database trims log entries a reader has not read yet, leaving a gap only a fresh snapshot can fill. A reader that applies changes out of order, or skips one, ends up different again. Writes made around the database never reach the log.",
+ "flow": [
+  {
+   "tag": "write",
+   "label": "Two clerks change the price at nearly the same time"
+  },
+  {
+   "tag": "db_commit",
+   "label": "The database commits each write and records it in its change log, in commit order"
+  },
+  {
+   "tag": "cache_update",
+   "label": "The cache takes a change: straight from a clerk, or read from the log"
+  },
+  {
+   "tag": "settled",
+   "label": "The run ends and the cache is compared with the database"
+  }
+ ],
+ "lanes": [
+  {
+   "name": "clerk1",
+   "kind": "client"
+  },
+  {
+   "name": "clerk2",
+   "kind": "client"
+  },
+  {
+   "name": "database",
+   "kind": "storage"
+  },
+  {
+   "name": "cache",
+   "kind": "node"
+  }
+ ],
+ "confused_with": [
+  {
+   "id": "log_broker_offsets",
+   "difference": "A broker offset marks a reader's place in a stream of messages. Change capture reads the database's own commit order, so a second store can mirror the database exactly."
+  },
+  {
+   "id": "single_leader_failover",
+   "difference": "A follower copies the leader's log to become a full replica that can take over. A cache or index fed from the change log only derives from the data and is never promoted."
+  }
+ ],
+ "requires": [
+  "log_broker_offsets"
+ ],
+ "path": "derived_data",
+ "level": 2,
+ "plain": "Do not make every writer update both the database and the cache. Writers update the database only. The database keeps a change log, an ordered list of what it committed. The cache reads that log and applies each change in order, so it ends up equal to the database.",
+ "everyday": "A kitchen has a master recipe binder and a whiteboard. Two cooks edit both and their notes cross, so the board shows the older tweak. If the board only copies the binder's edit list, in order, they always match.",
+ "terms": [
+  "cache",
+  "change log",
+  "dual write",
+  "log"
+ ],
+ "deep_dive": [
+  {
+   "point": "A new copy starts from a snapshot, then reads the log",
+   "why": "A new cache has no history. It needs a consistent snapshot of the rows and the log position that snapshot matches, then reads on from there. Databus calls this bootstrapping. A snapshot without its position either misses changes made while it was taken or applies them twice."
+  },
+  {
+   "point": "Order is what makes the copy converge",
+   "why": "The log is in commit order, so a reader that applies it in order cannot end up different. Asking for the changes after a sequence number makes lost replies and repeats harmless: the reader simply asks again after the last change it applied."
+  },
+  {
+   "point": "Lag is the price of the design",
+   "why": "The copy is stale for as long as a change takes to arrive. A reader who must see their own write needs another remedy, such as reading the database or waiting until the copy has passed that write's position."
+  },
+  {
+   "point": "Capture from the commit log, not from side channels",
+   "why": "Reading the database's own commit log sees every committed change in order, including deletes. Capture built on triggers or a last-modified column can miss deletes, or change the order of changes, and adds work to every write."
+  }
+ ],
+ "origin": {
+  "title": "All Aboard the Databus! LinkedIn's Scalable Consistent Change Data Capture Platform",
+  "authors": "Shirshanka Das et al.",
+  "year": 2012,
+  "url": "https://doi.org/10.1145/2391229.2391247"
+ },
+ "references": [
+  {
+   "title": "All Aboard the Databus! LinkedIn's Scalable Consistent Change Data Capture Platform, Das et al., SoCC 2012",
+   "url": "https://doi.org/10.1145/2391229.2391247",
+   "kind": "paper"
+  },
+  {
+   "title": "Debezium documentation: architecture of log-based change data capture",
+   "url": "https://debezium.io/documentation/reference/stable/architecture.html",
+   "kind": "vendor"
+  },
+  {
+   "title": "Designing Data-Intensive Applications, 1st ed., ch. 11: Stream Processing",
+   "url": "https://martin.kleppmann.com/",
+   "kind": "book"
+  }
+ ],
+ "chapters": {
+  "1": [
+   11
+  ]
+ },
+ "chapter_checked": [
+  {
+   "by": "main session (owner-delegated 2026-12-03), against the 1st-edition contents pages",
+   "date": "2026-12-04",
+   "edition": "1",
+   "hash": "4462cd625190722fcae803165c4cef5b3c0bb08aaa4d265ca6826f7af4137577"
+  }
+ ],
+ "checks": [
+  {
+   "question": "Two clerks each write the database and the cache. How can the two stores end on different prices?",
+   "options": [
+    {
+     "text": "The writes cross on the network, so each store takes them in a different order",
+     "correct": true,
+     "why": "Each link has its own delay, so the stores can see the same two writes in opposite orders and each keeps a different last one."
+    },
+    {
+     "text": "The database rejects one of the two writes",
+     "correct": false,
+     "why": "The database took both. The trouble is the order in which each store applied them."
+    },
+    {
+     "text": "The cache always keeps the first price it receives",
+     "correct": false,
+     "why": "A cache overwrites with each write it takes, so it ends on the last one to arrive."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "A cache that reads the change log gets change 2 before change 1. What does it do?",
+   "options": [
+    {
+     "text": "Applies change 2 at once and change 1 later",
+     "correct": false,
+     "why": "That would end on the older value, which is the same mistake as the two separate writes."
+    },
+    {
+     "text": "Holds change 2 and takes only the next change in line",
+     "correct": true,
+     "why": "Applying changes strictly in sequence order is what makes the cache end where the database did."
+    },
+    {
+     "text": "Throws both away and reloads every row",
+     "correct": false,
+     "why": "Nothing needs reloading: asking again for the changes after its last applied one brings change 1 and then change 2."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "The reply to a cache's request for new changes is lost. What happens next?",
+   "options": [
+    {
+     "text": "The changes are lost and the cache stays behind for good",
+     "correct": false,
+     "why": "The log still holds them, and the cache has not moved its place."
+    },
+    {
+     "text": "The cache asks again after the same change and gets the same ones",
+     "correct": true,
+     "why": "The request names the last change applied, so repeating it is harmless."
+    },
+    {
+     "text": "The database pushes the changes again in a new order",
+     "correct": false,
+     "why": "The log's order is fixed at commit time and never changes."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "A cache falls so far behind that the database has trimmed the changes it needs. What must it do?",
+   "options": [
+    {
+     "text": "Carry on with the next change it can still find",
+     "correct": false,
+     "why": "Skipping the trimmed changes leaves it different from the database."
+    },
+    {
+     "text": "Take a fresh snapshot, then read the log from the snapshot's position",
+     "correct": true,
+     "why": "A snapshot with its matching log position closes the gap, as when a new copy starts."
+    },
+    {
+     "text": "Ask every clerk to write the cache again",
+     "correct": false,
+     "why": "That brings back the dual write and its ordering race."
+    }
+   ],
+   "level": 3
+  }
+ ],
+ "pitch": {
+  "prompt": "In 60 seconds, explain to a colleague why updating a database and a cache with two separate writes can leave them different, and how reading the database's change log fixes it.",
+  "rubric": [
+   "States that two writes to two stores can arrive in different orders, using the day-pass price",
+   "Says the database's change log records one order of changes, the commit order",
+   "Says the cache applies the log in order and asks again after its last change when a reply is lost",
+   "Names the cost: the cache lags, and a new or far-behind copy needs a snapshot"
+  ]
+ },
+ "predict": {
+  "question": "Each clerk writes both stores. Does the cache end on the database's price?",
+  "options": [
+   {
+    "text": "Yes: both stores received the same two writes",
+    "correct": false,
+    "why": "They received the same writes, but in different orders, because each link has its own delay."
+   },
+   {
+    "text": "No: the cache ends on the other clerk's price",
+    "correct": true,
+    "why": "Clerk 1's write reached the database last but the cache first. Each store ended on a different last write."
+   },
+   {
+    "text": "No: the cache is empty because a write was dropped",
+    "correct": false,
+    "why": "Nothing was dropped. Both writes reached both stores, only in different orders."
+   }
+  ],
+  "why_prompt": "With the log, the database still ended on 15. Why did the cache now end on 15 too?",
+  "why_answer": "The cache no longer takes writes straight from the clerks. It reads the database's log, which lists 14 then 15 in the order the database applied them, and applies them in that order."
+ },
+ "example": {
+  "file": "example.go",
+  "run": "go run ./patterns/change_data_capture",
+  "trace_filter": [
+   "send",
+   "drop",
+   "mark"
+  ],
+  "expect": "A climbing gym keeps the price of a day pass in a database, and a cache serves it to the entrance tills.\nBoth start at 12. Clerk 1 sets the price to 15 at 0 ms; clerk 2 sets it to 14 at 5 ms.\nClerk 1's write takes 20 ms to reach the database and 5 ms to reach the cache.\nClerk 2's write takes 2 ms to reach the database and 15 ms to reach the cache.\nAt 400 ms we compare the two prices.\n\nwithout a change log (each clerk writes the database and the cache)\n  price in the database: 15\n  price in the cache: 14\n  cache agrees with the database: false\n\nwith a change log (clerks write the database; the cache reads its log)\n  price in the database: 15\n  price in the cache: 15\n  cache agrees with the database: true\n\nThe database took clerk 2's write first and clerk 1's last, so it ended on 15.\nThe cache took them in the opposite order and ended on 14, and nothing ever corrects it.\nThe database's log records its own order of changes, 14 and then 15.\nThe cache applied that log in order, so it ended where the database did.\n",
+  "glosses": {
+   "without a change log (each clerk writes the database and the cache)": "Two separate writes per clerk, one to each store. Nothing makes the two stores see the writes in the same order.",
+   "with a change log (clerks write the database; the cache reads its log)": "Clerks write only the database. The cache asks the database's log for everything after the last change it applied.",
+   "price in the cache: 14": "The cache last took clerk 2's write, which crossed clerk 1's on the way and arrived after it.",
+   "cache agrees with the database: false": "After the run settled the stores held different prices, and no later write will repair that.",
+   "price in the cache: 15": "The cache applied the database's own order, 14 then 15, so its last change is the database's last change.",
+   "cache agrees with the database: true": "After the run settled, both stores held the same price."
+  }
+ },
+ "compare_why": {
+  "prompt": "The dual write failed in 10 of 30 fault cases and the log arm in none. Why did the dual write survive the other 20?",
+  "answer": "The stores differ only when the two writes arrive in a different order at each, or a cache write is lost. In those 20 cases each link order happened to match, so both stores ended on the same price."
+ },
+ "reviewed": {
+  "by": "main session (owner-delegated): read prose, sources (DOIs and links checked), comparison",
+  "date": "2026-12-04"
+ },
+ "overlap_checked": {
+  "date": "2026-12-04",
+  "hash": "dbd5f9abaf86ee2f294339b63ee154156fc1d20e8f253e675241781a8ad074f9",
+  "source": "owner-provided 1st-edition PDF, text extracted outside the repo, scanned by the main session 2026-12-04"
+ }
+}

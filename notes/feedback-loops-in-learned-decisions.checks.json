@@ -1,0 +1,18 @@
+[
+ {
+  "question": "A system retrains each week on the incidents it recorded, and it sends staff to the places with the most recorded incidents. What can go wrong?",
+  "options": [
+   {"text": "Places that get staff record more incidents, which sends them more staff, whatever the true rates are", "correct": true, "why": "The decision controls where records appear, so the training data reflects the decision as well as the world."},
+   {"text": "The records become too old to use", "correct": false, "why": "Age is not the issue; the sampling is shaped by the system's own earlier choices."},
+   {"text": "The staff stop reading the records", "correct": false, "why": "Nothing in the loop depends on whether people read the records."}
+  ]
+ },
+ {
+  "question": "Which record helps a later round of training correct for a loop like this?",
+  "options": [
+   {"text": "The decision that was taken and the chance of taking it, stored with each outcome", "correct": true, "why": "With the chance of observing each case, a later round can weight records to offset what was never looked at."},
+   {"text": "Only the final outcome of each case", "correct": false, "why": "Outcomes alone cannot show which cases the system never observed."},
+   {"text": "A larger sample of the same places", "correct": false, "why": "More records from the same places repeat the same selection."}
+  ]
+ }
+]

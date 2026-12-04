@@ -1,0 +1,292 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "graph_traversal",
+  "scenario": "without",
+  "seed": 2,
+  "example_sha256": "f6c76ac0b16989014e9d5f78d4e163700fcb3211adeb0082add9083cf9336167",
+  "stdout": "\nwithout a traversal query (the client asks for one course at a time)\n  requests sent, each a round trip: 16\n  courses found: 44\n  virtual ms until the client has the answer: 185\n  course lists read by the server: 16\n  longest single request on the server: 1 ms\n  answers that differed from the true set: 0\n",
+  "outcome": "answers that differed from the true set: 0",
+  "steps": [
+    {
+      "n": 1,
+      "at": 0,
+      "lane": "client",
+      "name": "mark hop_lookup"
+    },
+    {
+      "n": 2,
+      "at": 0,
+      "lane": "client",
+      "name": "send main.lookupReq",
+      "to": "server",
+      "input": "{399}"
+    },
+    {
+      "n": 3,
+      "at": 4,
+      "lane": "server",
+      "name": "send main.lookupResp",
+      "to": "client",
+      "input": "{399 [1 9 329 333]}"
+    },
+    {
+      "n": 4,
+      "at": 11,
+      "lane": "client",
+      "name": "send main.lookupReq",
+      "to": "server",
+      "input": "{1}"
+    },
+    {
+      "n": 5,
+      "at": 17,
+      "lane": "server",
+      "name": "send main.lookupResp",
+      "to": "client",
+      "input": "{1 [0]}"
+    },
+    {
+      "n": 6,
+      "at": 24,
+      "lane": "client",
+      "name": "send main.lookupReq",
+      "to": "server",
+      "input": "{9}"
+    },
+    {
+      "n": 7,
+      "at": 33,
+      "lane": "server",
+      "name": "send main.lookupResp",
+      "to": "client",
+      "input": "{9 [0 4 7 8]}"
+    },
+    {
+      "n": 8,
+      "at": 42,
+      "lane": "client",
+      "name": "send main.lookupReq",
+      "to": "server",
+      "input": "{329}"
+    },
+    {
+      "n": 9,
+      "at": 50,
+      "lane": "server",
+      "name": "send main.lookupResp",
+      "to": "client",
+      "input": "{329 [62 65 77 229]}"
+    },
+    {
+      "n": 10,
+      "at": 60,
+      "lane": "client",
+      "name": "send main.lookupReq",
+      "to": "server",
+      "input": "{333}"
+    },
+    {
+      "n": 11,
+      "at": 65,
+      "lane": "server",
+      "name": "send main.lookupResp",
+      "to": "client",
+      "input": "{333 [8 61 126 307]}"
+    },
+    {
+      "n": 12,
+      "at": 75,
+      "lane": "client",
+      "name": "send main.lookupReq",
+      "to": "server",
+      "input": "{0}"
+    },
+    {
+      "n": 13,
+      "at": 78,
+      "lane": "server",
+      "name": "send main.lookupResp",
+      "to": "client",
+      "input": "{0 []}"
+    },
+    {
+      "n": 14,
+      "at": 83,
+      "lane": "client",
+      "name": "send main.lookupReq",
+      "to": "server",
+      "input": "{4}"
+    },
+    {
+      "n": 15,
+      "at": 87,
+      "lane": "server",
+      "name": "send main.lookupResp",
+      "to": "client",
+      "input": "{4 [0 1 2 3]}"
+    },
+    {
+      "n": 16,
+      "at": 92,
+      "lane": "client",
+      "name": "send main.lookupReq",
+      "to": "server",
+      "input": "{7}"
+    },
+    {
+      "n": 17,
+      "at": 96,
+      "lane": "server",
+      "name": "send main.lookupResp",
+      "to": "client",
+      "input": "{7 [0 4 5 6]}"
+    },
+    {
+      "n": 18,
+      "at": 97,
+      "lane": "client",
+      "name": "send main.lookupReq",
+      "to": "server",
+      "input": "{8}"
+    },
+    {
+      "n": 19,
+      "at": 104,
+      "lane": "server",
+      "name": "send main.lookupResp",
+      "to": "client",
+      "input": "{8 [0 2 3 5]}"
+    },
+    {
+      "n": 20,
+      "at": 106,
+      "lane": "client",
+      "name": "send main.lookupReq",
+      "to": "server",
+      "input": "{62}"
+    },
+    {
+      "n": 21,
+      "at": 113,
+      "lane": "server",
+      "name": "send main.lookupResp",
+      "to": "client",
+      "input": "{62 [24 28 37 59]}"
+    },
+    {
+      "n": 22,
+      "at": 118,
+      "lane": "client",
+      "name": "send main.lookupReq",
+      "to": "server",
+      "input": "{65}"
+    },
+    {
+      "n": 23,
+      "at": 123,
+      "lane": "server",
+      "name": "send main.lookupResp",
+      "to": "client",
+      "input": "{65 [2 15 34 62]}"
+    },
+    {
+      "n": 24,
+      "at": 129,
+      "lane": "client",
+      "name": "send main.lookupReq",
+      "to": "server",
+      "input": "{77}"
+    },
+    {
+      "n": 25,
+      "at": 132,
+      "lane": "server",
+      "name": "send main.lookupResp",
+      "to": "client",
+      "input": "{77 [48 63 72 75]}"
+    },
+    {
+      "n": 26,
+      "at": 133,
+      "lane": "client",
+      "name": "send main.lookupReq",
+      "to": "server",
+      "input": "{229}"
+    },
+    {
+      "n": 27,
+      "at": 140,
+      "lane": "server",
+      "name": "send main.lookupResp",
+      "to": "client",
+      "input": "{229 [33 42 51 95]}"
+    },
+    {
+      "n": 28,
+      "at": 147,
+      "lane": "client",
+      "name": "send main.lookupReq",
+      "to": "server",
+      "input": "{61}"
+    },
+    {
+      "n": 29,
+      "at": 149,
+      "lane": "server",
+      "name": "send main.lookupResp",
+      "to": "client",
+      "input": "{61 [0 18 32 54]}"
+    },
+    {
+      "n": 30,
+      "at": 159,
+      "lane": "client",
+      "name": "send main.lookupReq",
+      "to": "server",
+      "input": "{126}"
+    },
+    {
+      "n": 31,
+      "at": 169,
+      "lane": "server",
+      "name": "send main.lookupResp",
+      "to": "client",
+      "input": "{126 [31 47 76 90]}"
+    },
+    {
+      "n": 32,
+      "at": 170,
+      "lane": "client",
+      "name": "send main.lookupReq",
+      "to": "server",
+      "input": "{307}"
+    },
+    {
+      "n": 33,
+      "at": 179,
+      "lane": "server",
+      "name": "send main.lookupResp",
+      "to": "client",
+      "input": "{307 [85 94 103 284]}"
+    },
+    {
+      "n": 34,
+      "at": 185,
+      "lane": "client",
+      "name": "mark answer_ready"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "hop_lookup",
+      "first": 1,
+      "last": 33
+    },
+    {
+      "tag": "answer_ready",
+      "first": 34,
+      "last": 34
+    }
+  ]
+}

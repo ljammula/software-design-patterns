@@ -1,0 +1,230 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "atomic_wal_commit",
+  "scenario": "without",
+  "seed": 7,
+  "example_sha256": "9b6da5085ab13fea4a9030e3dca5a8f8dac73b72fa0e3c379df7103f3e0c4877",
+  "stdout": "\nwithout a log (each record is written to its page and synced in turn)\n  scenes acknowledged: 1, 2\n  after the restart the records read 3, 2, 2\n  at the end the records read 3, 2, 2\n  every look found one whole scene: no\n",
+  "outcome": "every look found one whole scene: no",
+  "steps": [
+    {
+      "n": 1,
+      "at": 10,
+      "lane": "operator",
+      "name": "send main.setScene",
+      "to": "board",
+      "input": "{1}"
+    },
+    {
+      "n": 2,
+      "at": 11,
+      "lane": "operator",
+      "name": "deliver main.setScene",
+      "to": "board",
+      "input": "{1}"
+    },
+    {
+      "n": 3,
+      "at": 11,
+      "lane": "board",
+      "name": "mark apply"
+    },
+    {
+      "n": 4,
+      "at": 11,
+      "lane": "board",
+      "name": "disk write",
+      "input": "page=1 bytes=1"
+    },
+    {
+      "n": 5,
+      "at": 11,
+      "lane": "board",
+      "name": "disk sync"
+    },
+    {
+      "n": 6,
+      "at": 11,
+      "lane": "board",
+      "name": "disk write",
+      "input": "page=2 bytes=1"
+    },
+    {
+      "n": 7,
+      "at": 11,
+      "lane": "board",
+      "name": "disk sync"
+    },
+    {
+      "n": 8,
+      "at": 11,
+      "lane": "board",
+      "name": "disk write",
+      "input": "page=3 bytes=1"
+    },
+    {
+      "n": 9,
+      "at": 11,
+      "lane": "board",
+      "name": "disk sync"
+    },
+    {
+      "n": 10,
+      "at": 11,
+      "lane": "board",
+      "name": "send main.sceneAck",
+      "to": "operator",
+      "input": "{1}"
+    },
+    {
+      "n": 11,
+      "at": 14,
+      "lane": "board",
+      "name": "deliver main.sceneAck",
+      "to": "operator",
+      "input": "{1}"
+    },
+    {
+      "n": 12,
+      "at": 40,
+      "lane": "operator",
+      "name": "send main.setScene",
+      "to": "board",
+      "input": "{2}"
+    },
+    {
+      "n": 13,
+      "at": 45,
+      "lane": "operator",
+      "name": "deliver main.setScene",
+      "to": "board",
+      "input": "{2}"
+    },
+    {
+      "n": 14,
+      "at": 45,
+      "lane": "board",
+      "name": "mark apply"
+    },
+    {
+      "n": 15,
+      "at": 45,
+      "lane": "board",
+      "name": "disk write",
+      "input": "page=1 bytes=1"
+    },
+    {
+      "n": 16,
+      "at": 45,
+      "lane": "board",
+      "name": "disk sync"
+    },
+    {
+      "n": 17,
+      "at": 45,
+      "lane": "board",
+      "name": "disk write",
+      "input": "page=2 bytes=1"
+    },
+    {
+      "n": 18,
+      "at": 45,
+      "lane": "board",
+      "name": "disk sync"
+    },
+    {
+      "n": 19,
+      "at": 45,
+      "lane": "board",
+      "name": "disk write",
+      "input": "page=3 bytes=1"
+    },
+    {
+      "n": 20,
+      "at": 45,
+      "lane": "board",
+      "name": "disk sync"
+    },
+    {
+      "n": 21,
+      "at": 45,
+      "lane": "board",
+      "name": "send main.sceneAck",
+      "to": "operator",
+      "input": "{2}"
+    },
+    {
+      "n": 22,
+      "at": 49,
+      "lane": "board",
+      "name": "deliver main.sceneAck",
+      "to": "operator",
+      "input": "{2}"
+    },
+    {
+      "n": 23,
+      "at": 70,
+      "lane": "operator",
+      "name": "send main.setScene",
+      "to": "board",
+      "input": "{3}"
+    },
+    {
+      "n": 24,
+      "at": 76,
+      "lane": "operator",
+      "name": "deliver main.setScene",
+      "to": "board",
+      "input": "{3}"
+    },
+    {
+      "n": 25,
+      "at": 76,
+      "lane": "board",
+      "name": "mark apply"
+    },
+    {
+      "n": 26,
+      "at": 76,
+      "lane": "board",
+      "name": "disk write",
+      "input": "page=1 bytes=1"
+    },
+    {
+      "n": 27,
+      "at": 76,
+      "lane": "board",
+      "name": "disk sync"
+    },
+    {
+      "n": 28,
+      "at": 76,
+      "lane": "board",
+      "name": "crash"
+    },
+    {
+      "n": 29,
+      "at": 77,
+      "lane": "board",
+      "name": "restart"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "apply",
+      "first": 1,
+      "last": 13
+    },
+    {
+      "tag": "apply",
+      "first": 14,
+      "last": 24
+    },
+    {
+      "tag": "apply",
+      "first": 25,
+      "last": 29
+    }
+  ]
+}

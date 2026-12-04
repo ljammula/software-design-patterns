@@ -1,0 +1,57 @@
+package main
+
+import (
+	"fmt"
+
+	"github.com/ljammula/software-design-patterns/sim/compare"
+)
+
+const (
+	caseCount      = 40
+	faultCaseCount = 30
+	firstSeed      = 1001
+)
+
+// Comparison is the pattern against its absence over seeded cases. TODO: draw a real fault per fault case, name the
+// real metrics, and write a Distribution that says exactly what was drawn.
+func (pattern) Comparison() compare.Spec {
+	return compare.Spec{
+		Kind:         compare.KindSafety,
+		Without:      "TODO: the arm without the pattern",
+		With:         "TODO: the arm with the pattern",
+		Distribution: "TODO: what each case draws, and what the no-fault cases leave out.",
+		Metrics:      []compare.Metric{{Name: "messages", Unit: "messages", Better: "lower"}},
+		Cases:        drawCases(),
+		Run:          runCase,
+	}
+}
+
+// drawCases builds the cases. Every draw must come from the case's own seed.
+func drawCases() []compare.Case {
+	cases := make([]compare.Case, caseCount)
+	for i := range cases {
+		cases[i] = compare.Case{ID: fmt.Sprintf("c%02d", i+1), Seed: uint64(firstSeed + i), Fault: i < faultCaseCount}
+	}
+	return cases
+}
+
+// Correct is the one invariant the comparison checks.
+func Correct(o Outcome) bool { return o.Answered }
+
+func runCase(c compare.Case, with bool) compare.Arm {
+	out, w := Scenario(c.Seed, Config{With: with})
+	return compare.Arm{
+		Correct:   Correct(*out),
+		Acked:     boolToInt(out.Answered),
+		Attempted: 1,
+		Values:    []int64{w.Metrics.Get("messages")},
+		Events:    w.Processed(),
+	}
+}
+
+func boolToInt(b bool) int64 {
+	if b {
+		return 1
+	}
+	return 0
+}

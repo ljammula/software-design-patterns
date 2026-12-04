@@ -1,0 +1,274 @@
+{
+ "id": "local_vs_global_index",
+ "title": "Local versus global secondary indexes",
+ "aliases": [
+  "document-partitioned index versus term-partitioned index",
+  "scatter-gather lookup"
+ ],
+ "canonical": "Local versus global secondary indexes",
+ "summary": "A table split over shards is found by its primary key. To find records by another field, add a secondary index. A local index lists only each shard's own records, so a lookup asks every shard. A global index is split by the indexed value, so a lookup asks one shard, but a write may update two.",
+ "problem": "A seed bank files packets in four cabinets by packet number. Staff want every basil packet. With a local index each cabinet lists only the packets it holds, so any cabinet might have basil and the lookup goes to all four. The cost grows with the cabinet count, and the slowest cabinet sets the delay.",
+ "use_when": "Lookups by a field other than the partition key are common. Pick a global index when such lookups far outnumber writes and would otherwise reach many shards. Pick a local index when writes dominate or lookups are rare.",
+ "not_for": "A table on one machine, where one index covers every record. Also lookups that already name the partition key: they reach one shard either way, and a local index is cheaper to write.",
+ "cost": "A global index makes a write touch the shard that stores the record and the shard that holds its index entry, which may differ. The two updates need a transaction or a queue; with a queue the index can lag the data. A local index makes every lookup pay for every shard.",
+ "breaks_when": "The shard count grows: local lookups fan out wider and wait for the slowest reply. With a global index, a very common value makes one index shard hot, and a lost or late index update leaves a lookup missing a stored record.",
+ "path": "replication_and_sharding",
+ "level": 2,
+ "requires": [
+  "consistent_hashing"
+ ],
+ "terms": [
+  "scatter gather",
+  "secondary index",
+  "shard"
+ ],
+ "plain": "A big table is split into shards. To find records by a second field, each shard can index only its own records, so you ask every shard. Or one index can be split by that field, so you ask one shard, but each write may touch two.",
+ "everyday": "A library's branches each keep a catalogue of their own books. To find every copy of a novel you phone every branch. A central catalogue answers in one call, but each new book must be entered there too.",
+ "deep_dive": [
+  {
+   "point": "A global index write spans two shards, so it needs a plan",
+   "why": "The record and its index entry live on different shards. Updating both in one transaction makes the write slower and lets either shard fail it. Updating the index later through a queue is cheaper, but a lookup can miss a record that is already stored."
+  },
+  {
+   "point": "Scatter gather latency follows the slowest shard",
+   "why": "A lookup waits for every reply. With more shards the chance that one of them is slow, busy or briefly unreachable rises, so the lookup's slowest case worsens even if the average shard is fast."
+  },
+  {
+   "point": "A common value overloads its index shard",
+   "why": "A global index puts all entries for one value on one shard. If basil is most of the table, that shard serves most lookups and takes most index updates. Splitting the value over several shards brings back a smaller scatter-gather."
+  },
+  {
+   "point": "Lookups that carry the partition key need no index scan",
+   "why": "When the query also names the key the table is split by, one shard holds every match. A local index then answers from that shard alone and the write path stays cheap."
+  }
+ ],
+ "flow": [
+  {
+   "tag": "query",
+   "label": "The client sends a lookup by species"
+  },
+  {
+   "tag": "answered",
+   "label": "Every reply is in and the client merges the packet numbers"
+  },
+  {
+   "tag": "write",
+   "label": "The client files a new packet on the shard its number hashes to"
+  },
+  {
+   "tag": "stored",
+   "label": "The packet and its index entry are in place and the client is told"
+  }
+ ],
+ "lanes": [
+  {
+   "name": "client",
+   "kind": "client"
+  },
+  {
+   "name": "shard-1",
+   "kind": "node"
+  },
+  {
+   "name": "shard-2",
+   "kind": "node"
+  },
+  {
+   "name": "shard-3",
+   "kind": "node"
+  },
+  {
+   "name": "shard-4",
+   "kind": "node"
+  }
+ ],
+ "confused_with": [
+  {
+   "id": "consistent_hashing",
+   "difference": "Consistent hashing decides which shard owns a record from its key. Index layout decides where the lookup structure for another field lives, and so how many shards a lookup by that field must ask."
+  },
+  {
+   "id": "normalised_vs_denormalised",
+   "difference": "A denormalised copy also trades extra write work for cheaper reads, but it copies the data into other records. A global index copies only the field and a pointer, in a separate structure."
+  }
+ ],
+ "origin": {
+  "title": "Megastore: Providing Scalable, Highly Available Storage for Interactive Services",
+  "authors": "Jason Baker et al.",
+  "year": 2011,
+  "url": "https://www.cidrdb.org/cidr2011/Papers/CIDR11_Paper32.pdf"
+ },
+ "references": [
+  {
+   "title": "Megastore: Providing Scalable, Highly Available Storage for Interactive Services, Baker et al., CIDR 2011",
+   "url": "https://www.cidrdb.org/cidr2011/Papers/CIDR11_Paper32.pdf",
+   "kind": "paper"
+  },
+  {
+   "title": "Designing Data-Intensive Applications, 1st ed., ch. 6: Partitioning",
+   "url": "https://martin.kleppmann.com/",
+   "kind": "book"
+  }
+ ],
+ "chapters": {
+  "1": [
+   6
+  ]
+ },
+ "chapter_checked": [
+  {
+   "by": "main session (owner-delegated 2026-12-03), against the 1st-edition contents pages",
+   "date": "2026-12-04",
+   "edition": "1",
+   "hash": "57b027620d4c2f17f9eb4818cbf8d4aac1eb478f364214f5e34e9e9c29d6f84d"
+  }
+ ],
+ "example": {
+  "file": "example.go",
+  "run": "go run ./patterns/local_vs_global_index",
+  "expect": "A seed bank files 8 seed packets in 4 cabinets, each packet in the cabinet its number hashes to.\nStaff look packets up by species, and they file new packets as they arrive.\nWe run 4 lookups and 3 new packets, one after another, and count the messages each kind sends.\n\nwithout a global index (each cabinet lists only its own packets)\n  lookup basil: asked 4 cabinets, found 3 packets\n  lookup basil: asked 4 cabinets, found 4 packets\n  lookup dill: asked 4 cabinets, found 3 packets\n  lookup chard: asked 4 cabinets, found 3 packets\n  every lookup found all the packets filed so far: true\n  messages for the lookups: 32\n  messages for the new packets: 6\n\nwith a global index (each species has one home cabinet that lists all its packets)\n  lookup basil: asked 1 cabinet, found 3 packets\n  lookup basil: asked 1 cabinet, found 4 packets\n  lookup dill: asked 1 cabinet, found 3 packets\n  lookup chard: asked 1 cabinet, found 3 packets\n  every lookup found all the packets filed so far: true\n  messages for the lookups: 8\n  messages for the new packets: 12\n\nA cabinet with a local index knows nothing about the packets in the other cabinets.\nSo a lookup by species goes to every cabinet, and a new packet is filed in one.\nA global index answers a lookup from one cabinet.\nBut a new packet may belong in the index of another cabinet, so filing it can take a second message pair.\n",
+  "glosses": {
+   "without a global index (each cabinet lists only its own packets)": "Each cabinet keeps a species list for the packets it holds and for no others.",
+   "with a global index (each species has one home cabinet that lists all its packets)": "The species lists are split by species name: one cabinet holds the whole list for each species, whichever cabinets hold the packets.",
+   "lookup basil: asked 4 cabinets, found 3 packets": "With a local index the lookup goes to all four cabinets, and each adds the basil packets it holds.",
+   "lookup basil: asked 1 cabinet, found 3 packets": "With a global index one cabinet holds the whole basil list, so one request is enough.",
+   "messages for the lookups: 32": "Four lookups, each sending a request and getting a reply from four cabinets: 4 x 4 x 2.",
+   "messages for the lookups: 8": "Four lookups, each sending a request to one cabinet and getting one reply: 4 x 1 x 2.",
+   "messages for the new packets: 6": "Three new packets, each one request and one acknowledgement: 3 x 2.",
+   "messages for the new packets: 12": "The same three packets, but each one's species is indexed in another cabinet, so each sends a second request and acknowledgement."
+  },
+  "trace_filter": [
+   "send"
+  ]
+ },
+ "predict": {
+  "question": "How many cabinets must a lookup by species ask under local indexes?",
+  "options": [
+   {
+    "text": "One: the index knows which cabinet holds the species",
+    "correct": false,
+    "why": "A local index knows only its own cabinet's packets, and packets are filed by number, not species."
+   },
+   {
+    "text": "All four: any cabinet might hold a matching packet",
+    "correct": true,
+    "why": "Each cabinet lists only its own packets, so the only way to find every match is to ask every cabinet."
+   },
+   {
+    "text": "Two: the first match and a spare",
+    "correct": false,
+    "why": "Nothing says the first cabinet found holds every packet of that species."
+   }
+  ],
+  "why_prompt": "With the global index the same lookups sent a quarter of the messages. What did the new packets cost instead?",
+  "why_answer": "A new packet is filed in one cabinet but its species may be indexed in another. The filing cabinet then sends that cabinet a second request and waits for its acknowledgement, so writes send more messages."
+ },
+ "checks": [
+  {
+   "question": "Each of four cabinets indexes only its own packets. How many cabinets must a lookup by species ask?",
+   "options": [
+    {
+     "text": "All four",
+     "correct": true,
+     "why": "Any cabinet might hold a packet of that species, and none knows what the others hold."
+    },
+    {
+     "text": "One, chosen by the species name",
+     "correct": false,
+     "why": "Species is not what packets are filed by. The packet number picks the cabinet, so the species gives no clue."
+    },
+    {
+     "text": "Two, a cabinet and a backup",
+     "correct": false,
+     "why": "A backup would not know about packets the first cabinet lacks."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "Which operation does a global index make more expensive?",
+   "options": [
+    {
+     "text": "Lookups by the indexed field",
+     "correct": false,
+     "why": "These get cheaper: one shard holds every entry for the value."
+    },
+    {
+     "text": "Writing a new record",
+     "correct": true,
+     "why": "The index entry may live on a different shard from the record, so the write sends a second request and waits for it."
+    },
+    {
+     "text": "Lookups by the partition key",
+     "correct": false,
+     "why": "These never used the secondary index and reach one shard either way."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "A workload is 95 writes in every 100 operations. Which index layout sends fewer messages?",
+   "options": [
+    {
+     "text": "Local: each write touches one shard",
+     "correct": true,
+     "why": "The few lookups pay a wide fan-out, but the many writes each cost one request and one reply."
+    },
+    {
+     "text": "Global: each lookup touches one shard",
+     "correct": false,
+     "why": "Only 5 lookups gain from it, and the 95 writes each pay for a second shard."
+    },
+    {
+     "text": "They send the same number",
+     "correct": false,
+     "why": "The two layouts differ in both lookups and writes, so the mix decides."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "A global index entry is added by a queue after the packet is stored. A lookup arrives in between. What can it return?",
+   "options": [
+    {
+     "text": "Every stored packet, as the data is already there",
+     "correct": false,
+     "why": "The lookup reads the index, not the data, and the entry is not there yet."
+    },
+    {
+     "text": "A list that misses the new packet",
+     "correct": true,
+     "why": "The index lags the data until the queue delivers, so a stored record can be absent from the answer."
+    },
+    {
+     "text": "An error, because the two shards disagree",
+     "correct": false,
+     "why": "The lookup asks one shard and sees a consistent but older index."
+    }
+   ],
+   "level": 3
+  }
+ ],
+ "pitch": {
+  "prompt": "In 60 seconds, explain to a colleague why a lookup by a non-key field is costly on a partitioned table, and how the two index layouts trade lookup cost against write cost.",
+  "rubric": [
+   "Says a local index lists only its own shard's records, so a lookup asks every shard",
+   "Says a global index is split by the indexed value, so a lookup asks one shard",
+   "Names the price: a write may update an index on a second shard",
+   "Says the read and write mix, and the shard count, decide which layout is cheaper"
+  ]
+ },
+ "compare_why": {
+  "prompt": "The global index sends fewer lookup messages in every case, yet at 10 lookups in 100 operations it sends more messages overall. Why?",
+  "answer": "At that mix there are about 90 writes against 10 lookups. Each write may send a second request and acknowledgement to the index shard, and 90 of them cost more than 10 cheaper lookups save. At 50 and 90 lookups per hundred the saving wins."
+ },
+ "reviewed": {
+  "by": "main session (owner-delegated): read prose, sources checked, comparison",
+  "date": "2026-12-04"
+ },
+ "overlap_checked": {
+  "date": "2026-12-04",
+  "hash": "bf2f12b994588e220d3a88a3cb4b9b36b5ad49c9cabb4a1fd0b721e2c1f764d9",
+  "source": "owner-provided 1st-edition PDF, text extracted outside the repo, scanned by the main session 2026-12-04"
+ }
+}

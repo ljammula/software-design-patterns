@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "materialised_view_maintenance",
+  "scenario": "with",
+  "seed": 11,
+  "example_sha256": "50f677ded8c8d9afcd21a667fc0381912c8fa4ee85a48617db105bae83047654",
+  "stdout": "\nwith a view\n  disk operations for the 200 boards: 200\n  disk operations for the 50 updates: 200\n  disk operations in all: 400\n  boards showing a wrong total: 0\n",
+  "outcome": "boards showing a wrong total: 0",
+  "steps": [
+    {
+      "n": 1,
+      "at": 0,
+      "lane": "register",
+      "name": "mark weigh"
+    },
+    {
+      "n": 2,
+      "at": 0,
+      "lane": "register",
+      "name": "mark update_view"
+    },
+    {
+      "n": 3,
+      "at": 0,
+      "lane": "register",
+      "name": "mark board"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "weigh",
+      "first": 1,
+      "last": 1
+    },
+    {
+      "tag": "update_view",
+      "first": 2,
+      "last": 2
+    },
+    {
+      "tag": "board",
+      "first": 3,
+      "last": 3
+    }
+  ]
+}

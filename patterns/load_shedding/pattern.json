@@ -1,0 +1,267 @@
+{
+ "id": "load_shedding",
+ "title": "Load shedding",
+ "aliases": [
+  "admission control",
+  "overload control",
+  "bounded queue"
+ ],
+ "canonical": "Load shedding",
+ "summary": "When requests arrive faster than a server can serve them, refuse the excess at the door. This is admission control: put a bound on the queue and answer no at once when it is full. Every request the server accepts is then finished in time to be of use.",
+ "problem": "A ticket counter serves one customer every 10 ms. Customers arrive every 4 ms and walk away if not served within 80 ms. The counter queues everyone and serves them in order. The queue keeps growing, so soon every customer it serves has already gone: the counter is always busy, yet its goodput is close to zero.",
+ "use_when": "Demand can exceed capacity for long enough to matter, callers give up after a deadline, and a quick no is better for them than a slow answer. It suits any server with a queue, such as a web service or a pool of workers.",
+ "not_for": "Work that must never be refused, such as recording a payment that has already been taken. It is also no cure for steady overload: shedding keeps the server useful, but the capacity is still too small, so add capacity or slow the senders.",
+ "cost": "Some requests are refused that a longer queue might have served in time. The bound must be tuned to the service time and the deadline, and callers must cope with a refusal, usually by backing off. A bound set too high protects nothing; too low wastes capacity.",
+ "breaks_when": "The bound is larger than the deadline allows, so the queue fills with requests that will finish late. Service time can also change, so a fixed bound stops matching the deadline. Callers that retry a refusal at once restore the load.",
+ "flow": [
+  {
+   "tag": "burst",
+   "label": "Customers arrive faster than the counter can serve them"
+  },
+  {
+   "tag": "shed",
+   "label": "With a bound, the counter turns a customer away once its queue is full"
+  },
+  {
+   "tag": "late_reply",
+   "label": "Without a bound, the queue grows until answers come after the customer has gone"
+  },
+  {
+   "tag": "drained",
+   "label": "Every customer has an answer: served in time, served late or turned away"
+  }
+ ],
+ "lanes": [
+  {
+   "name": "clients",
+   "kind": "client"
+  },
+  {
+   "name": "server",
+   "kind": "node"
+  }
+ ],
+ "confused_with": [
+  {
+   "id": "tail_latency_hedging",
+   "difference": "Hedging sends a second copy of a slow request to cut the tail, which adds load. Load shedding removes load. Under overload, hedging makes the queue longer."
+  },
+  {
+   "id": "idempotent_retries",
+   "difference": "Retries repeat a request that failed or timed out. A refused request that is retried at once adds to the overload, so callers of a shedding server should back off first."
+  }
+ ],
+ "requires": [],
+ "path": "foundations",
+ "level": 1,
+ "plain": "A server can only do so much. When more requests arrive than it can serve, a queue forms and the waits grow. Set a limit on the queue. Past the limit, say no at once. The requests it accepts are then answered in time.",
+ "everyday": "A cinema sells only as many tickets as it has seats. Latecomers are told at the door that the show is full and may pick another. Nobody queues for a seat that will not exist.",
+ "terms": [
+  "admission control",
+  "deadline",
+  "goodput",
+  "overload"
+ ],
+ "deep_dive": [
+  {
+   "point": "The bound comes from the deadline, not from memory",
+   "why": "A request admitted at a full queue waits for every request ahead of it. The bound times the service time, plus the network, must stay under the deadline, or the queue fills with answers that arrive late. In the sweep below, a bound of 25 broke the promise in every overload case."
+  },
+  {
+   "point": "A fixed bound drifts when the service time changes",
+   "why": "If service slows from 10 ms to 20 ms, a bound of 15 means 300 ms of queue and the promise is gone. Welsh and Culler describe controllers that measure the response time and adjust how many requests they admit."
+  },
+  {
+   "point": "A refusal that is retried at once restores the load",
+   "why": "Callers should back off with a random delay after a refusal, and a refusal must be cheap to produce: much cheaper than the work it avoids, or the server spends its time refusing."
+  },
+  {
+   "point": "Queue order decides who gets served under overload",
+   "why": "Oldest first, as in the example, serves the request most likely to have given up already. Newest first serves requests that are still wanted but leaves old ones waiting. The bound protects the deadline either way."
+  }
+ ],
+ "origin": {
+  "title": "SEDA: An Architecture for Well-Conditioned, Scalable Internet Services",
+  "authors": "Matt Welsh, David Culler, Eric Brewer",
+  "year": 2001,
+  "url": "https://doi.org/10.1145/502034.502057"
+ },
+ "references": [
+  {
+   "title": "SEDA: An Architecture for Well-Conditioned, Scalable Internet Services, Welsh, Culler and Brewer, SOSP 2001",
+   "url": "https://doi.org/10.1145/502034.502057",
+   "kind": "paper"
+  },
+  {
+   "title": "Adaptive Overload Control for Busy Internet Servers, Welsh and Culler, USITS 2003",
+   "url": "https://www.usenix.org/legacy/events/usits03/tech/full_papers/welsh/welsh.pdf",
+   "kind": "paper"
+  },
+  {
+   "title": "Designing Data-Intensive Applications, 1st ed., ch. 1: Reliable, Scalable, and Maintainable Applications",
+   "url": "https://martin.kleppmann.com/",
+   "kind": "book"
+  }
+ ],
+ "chapters": {
+  "1": [
+   1
+  ]
+ },
+ "chapter_checked": [
+  {
+   "by": "main session (owner-delegated 2026-12-03), against the 1st-edition contents pages",
+   "date": "2026-12-04",
+   "edition": "1",
+   "hash": "d50e19e921444738bd1c18f00bc765ce576157e6eb081a1c97e57c3dd2229772"
+  }
+ ],
+ "checks": [
+  {
+   "question": "A server needs 10 ms per request and requests arrive every 4 ms for a long time. With no bound on its queue, what happens?",
+   "options": [
+    {
+     "text": "The queue keeps growing until almost every answer is late",
+     "correct": true,
+     "why": "Each arrival waits longer than the one before, so past a point every answer comes after the caller has given up."
+    },
+    {
+     "text": "The server speeds up to match the arrivals",
+     "correct": false,
+     "why": "Its speed is fixed. Only the queue length can change, and it grows."
+    },
+    {
+     "text": "The server drops the oldest requests by itself",
+     "correct": false,
+     "why": "Nothing drops them unless a bound or a deadline check is added."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "What sets the largest safe size for the queue bound?",
+   "options": [
+    {
+     "text": "The deadline, the time to serve one request and the network delay",
+     "correct": true,
+     "why": "A request admitted at the bound waits for all those ahead of it. That wait plus the network must fit inside the deadline."
+    },
+    {
+     "text": "The memory available for the queue",
+     "correct": false,
+     "why": "Memory limits how much can be stored, not how long a caller will wait."
+    },
+    {
+     "text": "The number of clients",
+     "correct": false,
+     "why": "Client count changes the load, but the deadline and the service time fix how many requests can wait."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "Refused callers retry at once, again and again. What is the effect?",
+   "options": [
+    {
+     "text": "The load stays high, and the server spends effort on refusals",
+     "correct": true,
+     "why": "Each retry is a new request, so the overload does not ease and every refusal still costs some work."
+    },
+    {
+     "text": "Nothing, because a refusal costs nothing",
+     "correct": false,
+     "why": "A refusal is cheap but not free, and a flood of them can still fill the server."
+    },
+    {
+     "text": "The queue shrinks because callers are busy",
+     "correct": false,
+     "why": "Callers that retry at once are not busy elsewhere. They add arrivals."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "Under long overload, how do requests served in time per second compare with and without a bound?",
+   "options": [
+    {
+     "text": "About the server's capacity with a bound, and falling toward zero without one",
+     "correct": true,
+     "why": "With a bound the server never works on a request that is already late. Without one it spends its time on answers nobody can use."
+    },
+    {
+     "text": "Lower with a bound, because some requests are refused",
+     "correct": false,
+     "why": "The refused requests would have been late anyway. The server's useful work rises, not falls."
+    },
+    {
+     "text": "The same, because the arrival rate is unchanged",
+     "correct": false,
+     "why": "The arrival rate is the same, but only the bounded server turns its time into answers that arrive in time."
+    }
+   ],
+   "level": 3
+  }
+ ],
+ "pitch": {
+  "prompt": "In 60 seconds, explain to a colleague why a server that queues every request can serve almost nobody in time during an overload, and what a bound on the queue changes.",
+  "rubric": [
+   "States the cause: arrivals faster than service, so every wait is longer than the last",
+   "Says the server stays busy but its answers arrive after the caller has given up",
+   "Explains that a bound turns away the excess at once, so accepted requests finish within the deadline",
+   "Names the cost: refused requests and a bound that must match the deadline"
+  ]
+ },
+ "predict": {
+  "question": "Without a bound, which customers does the counter serve within 80 ms?",
+  "options": [
+   {
+    "text": "Only the first dozen or so; every later customer is served after leaving",
+    "correct": true,
+    "why": "Each arrival waits about 6 ms longer than the one before, so from about the twelfth customer the wait passes 80 ms."
+   },
+   {
+    "text": "All of them: the counter never stops working",
+    "correct": false,
+    "why": "It never stops, but a customer served after 80 ms has already walked away, so being busy is not the same as being useful."
+   },
+   {
+    "text": "None: the queue is full from the start",
+    "correct": false,
+    "why": "The first customers find a short queue, so they are served well inside 80 ms."
+   }
+  ],
+  "why_prompt": "With a bound of 5, more customers are served in time, though some are turned away at once. Why does refusing help?",
+  "why_answer": "A customer admitted waits behind at most 4 others, about 50 ms, so every answer comes in time. The counter never spends 10 ms on a customer who has already gone."
+ },
+ "example": {
+  "file": "example.go",
+  "run": "go run ./patterns/load_shedding",
+  "expect": "A ticket counter serves one customer every 10 ms.\n24 customers arrive, one every 4 ms. A customer who is not served within\n80 ms has walked away, so a late answer is no use to them.\n\nwithout load shedding (the counter queues every customer)\n  served within 80 ms: 11 of 24\n  served after 80 ms: 13\n  turned away at once: 0\n\nwith load shedding (the counter turns a customer away when 5 are queued)\n  served within 80 ms: 14 of 24\n  served after 80 ms: 0\n  turned away at once: 10\n\nCustomers arrive 2.5 times faster than the counter serves them.\nWithout a bound each arrival waits 6 ms longer than the one before,\nso after about the twelfth customer every answer comes after the customer has gone.\nWith a bound of 5 the longest wait is about 50 ms plus the network.\nSo every customer the counter accepts is served in time,\nand the rest hear no at once.\n",
+  "glosses": {
+   "without load shedding (the counter queues every customer)": "The counter accepts every customer and serves them in the order they came.",
+   "with load shedding (the counter turns a customer away when 5 are queued)": "The counter accepts a customer only while fewer than 5 are queued or being served.",
+   "served within 80 ms: 11 of 24": "Customers whose answer came 80 ms or less after they asked, so it was still of use.",
+   "served within 80 ms: 14 of 24": "Customers whose answer came 80 ms or less after they asked, so it was still of use.",
+   "served after 80 ms: 13": "Customers who were served, but only after the 80 ms had passed. They had already left.",
+   "served after 80 ms: 0": "Customers who were served, but only after the 80 ms had passed. They had already left.",
+   "turned away at once: 0": "Customers told no as soon as they arrived, because the queue was full.",
+   "turned away at once: 10": "Customers told no as soon as they arrived, because the queue was full."
+  },
+  "trace_filter": [
+   "send"
+  ]
+ },
+ "compare_why": {
+  "prompt": "In the sweep below, bounds 5 and 15 keep the promise and 25 and 40 do not. What decides the line?",
+  "answer": "A request admitted at the bound waits for the whole queue ahead of it. At 10 ms each, 23 requests plus up to 20 ms of network is the most that fits in 250 ms; 25 can overrun it."
+ },
+ "reviewed": {
+  "by": "main session (owner-delegated): read prose, sources (DOIs and links checked), comparison",
+  "date": "2026-12-04"
+ },
+ "overlap_checked": {
+  "date": "2026-12-04",
+  "hash": "c7510c7668bff24c15d30058a10bda840d4156d32ad3ff123444d9d6b0e79463",
+  "source": "owner-provided 1st-edition PDF, text extracted outside the repo, scanned by the main session 2026-12-04"
+ }
+}

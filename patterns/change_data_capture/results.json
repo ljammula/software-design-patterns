@@ -1,0 +1,162 @@
+{
+  "kind": "safety",
+  "without": "each clerk writes the database and the cache",
+  "with": "clerks write the database; the cache applies its change log in order",
+  "distribution": "Each fault case has two clerks set one price, clerk 2 acting 0 to 30 ms after clerk 1, and gives each of the four write links (each clerk to the database, each clerk to the cache) its own fixed delay drawn evenly from 1 to 60 ms, so every fault case carries four delay faults. With probability 0.4, 30 per cent of messages to the cache are also lost before 150 ms. The ten no-fault cases act 200 ms apart over the default 1 to 10 ms delays, with no loss. A fault case whose delays leave both stores in the same order, and lose nothing, cannot fail.",
+  "metrics": [
+    {
+      "name": "messages",
+      "unit": "messages",
+      "better": "lower"
+    },
+    {
+      "name": "virtual_ms_to_last_cache_change",
+      "unit": "ms",
+      "better": "lower"
+    }
+  ],
+  "arms": {
+    "without": {
+      "all": {
+        "cases": 40,
+        "correct": 30,
+        "errors": 0,
+        "acked": 77,
+        "attempted": 80,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 4,
+            "n": 40,
+            "median": 4,
+            "max": 4
+          },
+          {
+            "name": "virtual_ms_to_last_cache_change",
+            "min": 15,
+            "n": 40,
+            "median": 55,
+            "max": 210
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 20,
+        "errors": 0,
+        "acked": 57,
+        "attempted": 60,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 4,
+            "n": 30,
+            "median": 4,
+            "max": 4
+          },
+          {
+            "name": "virtual_ms_to_last_cache_change",
+            "min": 15,
+            "n": 30,
+            "median": 46,
+            "max": 85
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 20,
+        "attempted": 20,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 4,
+            "n": 10,
+            "median": 4,
+            "max": 4
+          },
+          {
+            "name": "virtual_ms_to_last_cache_change",
+            "min": 202,
+            "n": 10,
+            "median": 203,
+            "max": 210
+          }
+        ]
+      }
+    },
+    "with": {
+      "all": {
+        "cases": 40,
+        "correct": 40,
+        "errors": 0,
+        "acked": 80,
+        "attempted": 80,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 18,
+            "n": 40,
+            "median": 18,
+            "max": 18
+          },
+          {
+            "name": "virtual_ms_to_last_cache_change",
+            "min": 54,
+            "n": 40,
+            "median": 108,
+            "max": 264
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 30,
+        "errors": 0,
+        "acked": 60,
+        "attempted": 60,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 18,
+            "n": 30,
+            "median": 18,
+            "max": 18
+          },
+          {
+            "name": "virtual_ms_to_last_cache_change",
+            "min": 54,
+            "n": 30,
+            "median": 66,
+            "max": 158
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 20,
+        "attempted": 20,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 18,
+            "n": 10,
+            "median": 18,
+            "max": 18
+          },
+          {
+            "name": "virtual_ms_to_last_cache_change",
+            "min": 206,
+            "n": 10,
+            "median": 220,
+            "max": 264
+          }
+        ]
+      }
+    }
+  }
+}

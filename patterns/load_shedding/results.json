@@ -1,0 +1,303 @@
+{
+  "kind": "safety",
+  "without": "queue every request",
+  "with": "turn a request away when 15 are already queued",
+  "distribution": "Each case sends 300 requests to a server that needs 10 ms for one, and a request not answered within 250 ms is useless. The gap before each request is drawn evenly from 1 ms to twice a mean gap. A fault case is an overload: its mean gap is drawn evenly from 2 to 8 ms, so requests come 1.25 to 5 times faster than the server can serve them. A no-fault case draws its mean gap evenly from 13 to 20 ms, so the server is busy about half to three quarters of the time. The ten no-fault cases are the first ten of 40 after the 30 overload cases.",
+  "metrics": [
+    {
+      "name": "served_in_time",
+      "unit": "requests",
+      "better": "higher"
+    },
+    {
+      "name": "median_reply_ms",
+      "unit": "ms",
+      "better": "lower"
+    },
+    {
+      "name": "late_replies",
+      "unit": "requests",
+      "better": "lower"
+    },
+    {
+      "name": "turned_away",
+      "unit": "requests",
+      "better": "lower"
+    }
+  ],
+  "arms": {
+    "without": {
+      "all": {
+        "cases": 40,
+        "correct": 10,
+        "errors": 0,
+        "acked": 4793,
+        "attempted": 12000,
+        "metrics": [
+          {
+            "name": "served_in_time",
+            "min": 29,
+            "n": 40,
+            "median": 58,
+            "max": 300
+          },
+          {
+            "name": "median_reply_ms",
+            "min": 22,
+            "n": 40,
+            "median": 611,
+            "max": 1215
+          },
+          {
+            "name": "late_replies",
+            "min": 0,
+            "n": 40,
+            "median": 242,
+            "max": 271
+          },
+          {
+            "name": "turned_away",
+            "min": 0,
+            "n": 40,
+            "median": 0,
+            "max": 0
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 0,
+        "errors": 0,
+        "acked": 1793,
+        "attempted": 9000,
+        "metrics": [
+          {
+            "name": "served_in_time",
+            "min": 29,
+            "n": 30,
+            "median": 53,
+            "max": 150
+          },
+          {
+            "name": "median_reply_ms",
+            "min": 250,
+            "n": 30,
+            "median": 651,
+            "max": 1215
+          },
+          {
+            "name": "late_replies",
+            "min": 150,
+            "n": 30,
+            "median": 246,
+            "max": 271
+          },
+          {
+            "name": "turned_away",
+            "min": 0,
+            "n": 30,
+            "median": 0,
+            "max": 0
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 3000,
+        "attempted": 3000,
+        "metrics": [
+          {
+            "name": "served_in_time",
+            "min": 300,
+            "n": 10,
+            "median": 300,
+            "max": 300
+          },
+          {
+            "name": "median_reply_ms",
+            "min": 22,
+            "n": 10,
+            "median": 22,
+            "max": 24
+          },
+          {
+            "name": "late_replies",
+            "min": 0,
+            "n": 10,
+            "median": 0,
+            "max": 0
+          },
+          {
+            "name": "turned_away",
+            "min": 0,
+            "n": 10,
+            "median": 0,
+            "max": 0
+          }
+        ]
+      }
+    },
+    "with": {
+      "all": {
+        "cases": 40,
+        "correct": 40,
+        "errors": 0,
+        "acked": 8204,
+        "attempted": 12000,
+        "metrics": [
+          {
+            "name": "served_in_time",
+            "min": 73,
+            "n": 40,
+            "median": 197,
+            "max": 300
+          },
+          {
+            "name": "median_reply_ms",
+            "min": 22,
+            "n": 40,
+            "median": 155,
+            "max": 159
+          },
+          {
+            "name": "late_replies",
+            "min": 0,
+            "n": 40,
+            "median": 0,
+            "max": 0
+          },
+          {
+            "name": "turned_away",
+            "min": 0,
+            "n": 40,
+            "median": 102,
+            "max": 227
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 30,
+        "errors": 0,
+        "acked": 5204,
+        "attempted": 9000,
+        "metrics": [
+          {
+            "name": "served_in_time",
+            "min": 73,
+            "n": 30,
+            "median": 186,
+            "max": 261
+          },
+          {
+            "name": "median_reply_ms",
+            "min": 147,
+            "n": 30,
+            "median": 156,
+            "max": 159
+          },
+          {
+            "name": "late_replies",
+            "min": 0,
+            "n": 30,
+            "median": 0,
+            "max": 0
+          },
+          {
+            "name": "turned_away",
+            "min": 39,
+            "n": 30,
+            "median": 109,
+            "max": 227
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 3000,
+        "attempted": 3000,
+        "metrics": [
+          {
+            "name": "served_in_time",
+            "min": 300,
+            "n": 10,
+            "median": 300,
+            "max": 300
+          },
+          {
+            "name": "median_reply_ms",
+            "min": 22,
+            "n": 10,
+            "median": 22,
+            "max": 24
+          },
+          {
+            "name": "late_replies",
+            "min": 0,
+            "n": 10,
+            "median": 0,
+            "max": 0
+          },
+          {
+            "name": "turned_away",
+            "min": 0,
+            "n": 10,
+            "median": 0,
+            "max": 0
+          }
+        ]
+      }
+    }
+  },
+  "sweep": {
+    "params": [
+      {
+        "name": "queue_bound",
+        "values": [
+          5,
+          15,
+          25,
+          40
+        ]
+      }
+    ],
+    "rows": [
+      {
+        "values": [
+          5
+        ],
+        "cases": 30,
+        "correct": 30,
+        "completed": 0
+      },
+      {
+        "values": [
+          15
+        ],
+        "cases": 30,
+        "correct": 30,
+        "completed": 0
+      },
+      {
+        "values": [
+          25
+        ],
+        "cases": 30,
+        "correct": 0,
+        "completed": 0
+      },
+      {
+        "values": [
+          40
+        ],
+        "cases": 30,
+        "correct": 0,
+        "completed": 0
+      }
+    ]
+  }
+}

@@ -1,0 +1,209 @@
+{
+  "kind": "safety",
+  "without": "the board stores every write",
+  "with": "the board refuses a write made from an old version; the helper reads again",
+  "distribution": "Three helpers each make three updates, adding 3, 4 and 5 pots. Each fault case starts every helper at a uniform time from 0 to 700 ms, makes each helper wait a uniform 5 to 20 ms between its read and its write, and, with probability 0.7 per helper, adds 5 to 30 ms, plus up to 10 ms of jitter, to its link to the board. A case that draws no slow link gets one on the first helper, so every fault case has at least one fault. The ten no-fault cases start the helpers 300 ms apart on normal links, so their work never overlaps.",
+  "metrics": [
+    {
+      "name": "messages",
+      "unit": "messages",
+      "better": "lower"
+    },
+    {
+      "name": "retries",
+      "unit": "reads",
+      "better": "lower"
+    },
+    {
+      "name": "virtual_ms_to_last_ack",
+      "unit": "ms",
+      "better": "lower"
+    }
+  ],
+  "arms": {
+    "without": {
+      "all": {
+        "cases": 40,
+        "correct": 23,
+        "errors": 0,
+        "acked": 360,
+        "attempted": 360,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 36,
+            "n": 40,
+            "median": 36,
+            "max": 36
+          },
+          {
+            "name": "retries",
+            "min": 0,
+            "n": 40,
+            "median": 0,
+            "max": 0
+          },
+          {
+            "name": "virtual_ms_to_last_ack",
+            "min": 388,
+            "n": 40,
+            "median": 697,
+            "max": 967
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 13,
+        "errors": 0,
+        "acked": 270,
+        "attempted": 270,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 36,
+            "n": 30,
+            "median": 36,
+            "max": 36
+          },
+          {
+            "name": "retries",
+            "min": 0,
+            "n": 30,
+            "median": 0,
+            "max": 0
+          },
+          {
+            "name": "virtual_ms_to_last_ack",
+            "min": 388,
+            "n": 30,
+            "median": 689,
+            "max": 967
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 90,
+        "attempted": 90,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 36,
+            "n": 10,
+            "median": 36,
+            "max": 36
+          },
+          {
+            "name": "retries",
+            "min": 0,
+            "n": 10,
+            "median": 0,
+            "max": 0
+          },
+          {
+            "name": "virtual_ms_to_last_ack",
+            "min": 689,
+            "n": 10,
+            "median": 697,
+            "max": 719
+          }
+        ]
+      }
+    },
+    "with": {
+      "all": {
+        "cases": 40,
+        "correct": 40,
+        "errors": 0,
+        "acked": 360,
+        "attempted": 360,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 36,
+            "n": 40,
+            "median": 36,
+            "max": 72
+          },
+          {
+            "name": "retries",
+            "min": 0,
+            "n": 40,
+            "median": 0,
+            "max": 9
+          },
+          {
+            "name": "virtual_ms_to_last_ack",
+            "min": 495,
+            "n": 40,
+            "median": 713,
+            "max": 1033
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 30,
+        "errors": 0,
+        "acked": 270,
+        "attempted": 270,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 36,
+            "n": 30,
+            "median": 40,
+            "max": 72
+          },
+          {
+            "name": "retries",
+            "min": 0,
+            "n": 30,
+            "median": 1,
+            "max": 9
+          },
+          {
+            "name": "virtual_ms_to_last_ack",
+            "min": 495,
+            "n": 30,
+            "median": 740,
+            "max": 1033
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 90,
+        "attempted": 90,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 36,
+            "n": 10,
+            "median": 36,
+            "max": 36
+          },
+          {
+            "name": "retries",
+            "min": 0,
+            "n": 10,
+            "median": 0,
+            "max": 0
+          },
+          {
+            "name": "virtual_ms_to_last_ack",
+            "min": 689,
+            "n": 10,
+            "median": 697,
+            "max": 719
+          }
+        ]
+      }
+    }
+  }
+}

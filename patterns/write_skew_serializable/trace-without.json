@@ -1,0 +1,208 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "write_skew_serializable",
+  "scenario": "without",
+  "seed": 7,
+  "example_sha256": "48726f6516921b1891054be56518c21ec37ebc31a5f4a2ace41e2bee0bd7aaee",
+  "stdout": "\nwithout read tracking (snapshot isolation alone)\n  orchard: granted +15 (read a total of 80)\n  paddock: granted +15 (read a total of 80)\n  total allotted: 110 of 100: the limit was broken\n",
+  "outcome": "total allotted: 110 of 100: the limit was broken",
+  "steps": [
+    {
+      "n": 1,
+      "at": 0,
+      "lane": "orchard",
+      "name": "mark read"
+    },
+    {
+      "n": 2,
+      "at": 0,
+      "lane": "orchard",
+      "name": "send main.beginReq",
+      "to": "register",
+      "input": "{[0 1]}"
+    },
+    {
+      "n": 3,
+      "at": 1,
+      "lane": "orchard",
+      "name": "deliver main.beginReq",
+      "to": "register",
+      "input": "{[0 1]}"
+    },
+    {
+      "n": 4,
+      "at": 1,
+      "lane": "register",
+      "name": "send main.beginResp",
+      "to": "orchard",
+      "input": "{1 [45 35]}"
+    },
+    {
+      "n": 5,
+      "at": 2,
+      "lane": "paddock",
+      "name": "mark read"
+    },
+    {
+      "n": 6,
+      "at": 2,
+      "lane": "paddock",
+      "name": "send main.beginReq",
+      "to": "register",
+      "input": "{[0 1]}"
+    },
+    {
+      "n": 7,
+      "at": 4,
+      "lane": "register",
+      "name": "deliver main.beginResp",
+      "to": "orchard",
+      "input": "{1 [45 35]}"
+    },
+    {
+      "n": 8,
+      "at": 7,
+      "lane": "paddock",
+      "name": "deliver main.beginReq",
+      "to": "register",
+      "input": "{[0 1]}"
+    },
+    {
+      "n": 9,
+      "at": 7,
+      "lane": "register",
+      "name": "send main.beginResp",
+      "to": "paddock",
+      "input": "{2 [45 35]}"
+    },
+    {
+      "n": 10,
+      "at": 11,
+      "lane": "register",
+      "name": "deliver main.beginResp",
+      "to": "paddock",
+      "input": "{2 [45 35]}"
+    },
+    {
+      "n": 11,
+      "at": 14,
+      "lane": "orchard",
+      "name": "mark commit"
+    },
+    {
+      "n": 12,
+      "at": 14,
+      "lane": "orchard",
+      "name": "send main.commitReq",
+      "to": "register",
+      "input": "{1 true 0 60}"
+    },
+    {
+      "n": 13,
+      "at": 20,
+      "lane": "orchard",
+      "name": "deliver main.commitReq",
+      "to": "register",
+      "input": "{1 true 0 60}"
+    },
+    {
+      "n": 14,
+      "at": 20,
+      "lane": "register",
+      "name": "send main.commitResp",
+      "to": "orchard",
+      "input": "{true}"
+    },
+    {
+      "n": 15,
+      "at": 21,
+      "lane": "paddock",
+      "name": "mark commit"
+    },
+    {
+      "n": 16,
+      "at": 21,
+      "lane": "paddock",
+      "name": "send main.commitReq",
+      "to": "register",
+      "input": "{2 true 1 50}"
+    },
+    {
+      "n": 17,
+      "at": 28,
+      "lane": "register",
+      "name": "deliver main.commitResp",
+      "to": "orchard",
+      "input": "{true}"
+    },
+    {
+      "n": 18,
+      "at": 28,
+      "lane": "orchard",
+      "name": "mark finished"
+    },
+    {
+      "n": 19,
+      "at": 28,
+      "lane": "paddock",
+      "name": "deliver main.commitReq",
+      "to": "register",
+      "input": "{2 true 1 50}"
+    },
+    {
+      "n": 20,
+      "at": 28,
+      "lane": "register",
+      "name": "send main.commitResp",
+      "to": "paddock",
+      "input": "{true}"
+    },
+    {
+      "n": 21,
+      "at": 30,
+      "lane": "register",
+      "name": "deliver main.commitResp",
+      "to": "paddock",
+      "input": "{true}"
+    },
+    {
+      "n": 22,
+      "at": 30,
+      "lane": "paddock",
+      "name": "mark finished"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "read",
+      "first": 1,
+      "last": 4
+    },
+    {
+      "tag": "read",
+      "first": 5,
+      "last": 10
+    },
+    {
+      "tag": "commit",
+      "first": 11,
+      "last": 14
+    },
+    {
+      "tag": "commit",
+      "first": 15,
+      "last": 17
+    },
+    {
+      "tag": "finished",
+      "first": 18,
+      "last": 21
+    },
+    {
+      "tag": "finished",
+      "first": 22,
+      "last": 22
+    }
+  ]
+}

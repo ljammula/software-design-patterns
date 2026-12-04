@@ -1,0 +1,179 @@
+[
+ {
+  "click": "#review-start"
+ },
+ {
+  "click": "#review-app input[type=radio]"
+ },
+ {
+  "click": "#review-app button[data-sure=\"0\"]"
+ },
+ {
+  "expectText": {
+   "selector": "#review-app .feedback",
+   "includes": "."
+  }
+ },
+ {
+  "click": "#review-app .feedback button"
+ },
+ {
+  "click": "#review-app input[type=radio]"
+ },
+ {
+  "click": "#review-app button[data-sure=\"0\"]"
+ },
+ {
+  "expectText": {
+   "selector": "#review-app .feedback",
+   "includes": "."
+  }
+ },
+ {
+  "click": "#review-app .feedback button"
+ },
+ {
+  "click": "#review-app input[type=radio]"
+ },
+ {
+  "click": "#review-app button[data-sure=\"0\"]"
+ },
+ {
+  "expectText": {
+   "selector": "#review-app .feedback",
+   "includes": "."
+  }
+ },
+ {
+  "click": "#review-app .feedback button"
+ },
+ {
+  "click": "#review-app input[type=radio]"
+ },
+ {
+  "click": "#review-app button[data-sure=\"0\"]"
+ },
+ {
+  "expectText": {
+   "selector": "#review-app .feedback",
+   "includes": "."
+  }
+ },
+ {
+  "click": "#review-app .feedback button"
+ },
+ {
+  "click": "#review-app input[type=radio]"
+ },
+ {
+  "click": "#review-app button[data-sure=\"0\"]"
+ },
+ {
+  "expectText": {
+   "selector": "#review-app .feedback",
+   "includes": "."
+  }
+ },
+ {
+  "click": "#review-app .feedback button"
+ },
+ {
+  "click": "#review-app input[type=radio]"
+ },
+ {
+  "click": "#review-app button[data-sure=\"0\"]"
+ },
+ {
+  "expectText": {
+   "selector": "#review-app .feedback",
+   "includes": "."
+  }
+ },
+ {
+  "click": "#review-app .feedback button"
+ },
+ {
+  "click": "#review-app input[type=radio]"
+ },
+ {
+  "click": "#review-app button[data-sure=\"0\"]"
+ },
+ {
+  "expectText": {
+   "selector": "#review-app .feedback",
+   "includes": "."
+  }
+ },
+ {
+  "click": "#review-app .feedback button"
+ },
+ {
+  "click": "#review-app input[type=radio]"
+ },
+ {
+  "click": "#review-app button[data-sure=\"0\"]"
+ },
+ {
+  "expectText": {
+   "selector": "#review-app .feedback",
+   "includes": "."
+  }
+ },
+ {
+  "click": "#review-app .feedback button"
+ },
+ {
+  "click": "#review-app input[type=radio]"
+ },
+ {
+  "click": "#review-app button[data-sure=\"0\"]"
+ },
+ {
+  "expectText": {
+   "selector": "#review-app .feedback",
+   "includes": "."
+  }
+ },
+ {
+  "click": "#review-app .feedback button"
+ },
+ {
+  "click": "#review-app input[type=radio]"
+ },
+ {
+  "click": "#review-app button[data-sure=\"0\"]"
+ },
+ {
+  "expectText": {
+   "selector": "#review-app .feedback",
+   "includes": "."
+  }
+ },
+ {
+  "click": "#review-app .feedback button"
+ },
+ {
+  "expectText": {
+   "selector": "#review-app .session-end",
+   "includes": "Session finished: 10 answers. Sure and right 0, sure and wrong 0, guessing 10. Next card due"
+  }
+ },
+ {
+  "expectFocusWithin": "#review-app .session-end"
+ },
+ {
+  "expectText": {
+   "selector": "#nav-review",
+   "includes": "Review (0 ready)"
+  }
+ },
+ {
+  "click": "#review-start"
+ },
+ {
+  "expectText": {
+   "selector": "#review-app",
+   "includes": "Nothing is due."
+  }
+ }
+]

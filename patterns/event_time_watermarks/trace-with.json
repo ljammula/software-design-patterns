@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "event_time_watermarks",
+  "scenario": "with",
+  "seed": 7,
+  "example_sha256": "18c3bc8638d0a7b9b63e3f4b4bfb205238410ca5d956579178c62cf733903b58",
+  "stdout": "\nwith event time and a watermark\n  window 0 emitted at 407 ms: counted 9, true 9\n  window 1 emitted at 506 ms: counted 7, true 7\n  window 2 emitted at 607 ms: counted 8, true 8\n  window 3 emitted at 708 ms: counted 8, true 8\n  window 4 emitted at 809 ms: counted 11, true 11\n  window 5 emitted at 910 ms: counted 10, true 10\n  windows with the true count: 6 of 6 emitted\n",
+  "outcome": "windows with the true count: 6 of 6 emitted",
+  "steps": [
+    {
+      "n": 1,
+      "at": 0,
+      "lane": "hut-1",
+      "name": "mark reading"
+    },
+    {
+      "n": 2,
+      "at": 100,
+      "lane": "hut-2",
+      "name": "fault-start delay",
+      "to": "desk"
+    },
+    {
+      "n": 3,
+      "at": 292,
+      "lane": "desk",
+      "name": "mark lag"
+    },
+    {
+      "n": 4,
+      "at": 400,
+      "lane": "hut-2",
+      "name": "fault-end delay",
+      "to": "desk"
+    },
+    {
+      "n": 5,
+      "at": 407,
+      "lane": "desk",
+      "name": "mark watermark"
+    },
+    {
+      "n": 6,
+      "at": 407,
+      "lane": "desk",
+      "name": "mark emit"
+    },
+    {
+      "n": 7,
+      "at": 407,
+      "lane": "desk",
+      "name": "result window 0",
+      "input": "count=9"
+    },
+    {
+      "n": 8,
+      "at": 506,
+      "lane": "desk",
+      "name": "result window 1",
+      "input": "count=7"
+    },
+    {
+      "n": 9,
+      "at": 607,
+      "lane": "desk",
+      "name": "result window 2",
+      "input": "count=8"
+    },
+    {
+      "n": 10,
+      "at": 708,
+      "lane": "desk",
+      "name": "result window 3",
+      "input": "count=8"
+    },
+    {
+      "n": 11,
+      "at": 809,
+      "lane": "desk",
+      "name": "result window 4",
+      "input": "count=11"
+    },
+    {
+      "n": 12,
+      "at": 910,
+      "lane": "desk",
+      "name": "result window 5",
+      "input": "count=10"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "reading",
+      "first": 1,
+      "last": 2
+    },
+    {
+      "tag": "lag",
+      "first": 3,
+      "last": 4
+    },
+    {
+      "tag": "watermark",
+      "first": 5,
+      "last": 5
+    },
+    {
+      "tag": "emit",
+      "first": 6,
+      "last": 12
+    }
+  ]
+}

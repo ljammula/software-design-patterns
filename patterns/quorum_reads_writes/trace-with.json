@@ -1,0 +1,290 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "quorum_reads_writes",
+  "scenario": "with",
+  "seed": 7,
+  "example_sha256": "d1ef60b65ece9881bd54d13a7f2d95d481b14a6a09b5d6e0f86859cea7076e5e",
+  "stdout": "\nwith quorums (N=3 W=2 R=2)\n  write acknowledged: true\n  read returned dark-mode=on (version 2): fresh\n",
+  "outcome": "read returned dark-mode=on (version 2): fresh",
+  "steps": [
+    {
+      "n": 1,
+      "at": 0,
+      "lane": "writer",
+      "name": "fault-start delay",
+      "to": "r3"
+    },
+    {
+      "n": 2,
+      "at": 0,
+      "lane": "reader",
+      "name": "fault-start partition",
+      "to": "r1"
+    },
+    {
+      "n": 3,
+      "at": 0,
+      "lane": "reader",
+      "name": "fault-start delay",
+      "to": "r2"
+    },
+    {
+      "n": 4,
+      "at": 0,
+      "lane": "r2",
+      "name": "fault-start delay",
+      "to": "reader"
+    },
+    {
+      "n": 5,
+      "at": 0,
+      "lane": "writer",
+      "name": "mark write"
+    },
+    {
+      "n": 6,
+      "at": 0,
+      "lane": "writer",
+      "name": "send main.writeReq",
+      "to": "r1",
+      "input": "{1 dark-mode on 2}"
+    },
+    {
+      "n": 7,
+      "at": 0,
+      "lane": "writer",
+      "name": "send main.writeReq",
+      "to": "r2",
+      "input": "{1 dark-mode on 2}"
+    },
+    {
+      "n": 8,
+      "at": 0,
+      "lane": "writer",
+      "name": "send main.writeReq",
+      "to": "r3",
+      "input": "{1 dark-mode on 2}"
+    },
+    {
+      "n": 9,
+      "at": 1,
+      "lane": "writer",
+      "name": "deliver main.writeReq",
+      "to": "r1",
+      "input": "{1 dark-mode on 2}"
+    },
+    {
+      "n": 10,
+      "at": 1,
+      "lane": "r1",
+      "name": "send main.writeAck",
+      "to": "writer",
+      "input": "{1}"
+    },
+    {
+      "n": 11,
+      "at": 3,
+      "lane": "writer",
+      "name": "deliver main.writeReq",
+      "to": "r2",
+      "input": "{1 dark-mode on 2}"
+    },
+    {
+      "n": 12,
+      "at": 3,
+      "lane": "r2",
+      "name": "send main.writeAck",
+      "to": "writer",
+      "input": "{1}"
+    },
+    {
+      "n": 13,
+      "at": 5,
+      "lane": "r1",
+      "name": "deliver main.writeAck",
+      "to": "writer",
+      "input": "{1}"
+    },
+    {
+      "n": 14,
+      "at": 9,
+      "lane": "r2",
+      "name": "deliver main.writeAck",
+      "to": "writer",
+      "input": "{1}"
+    },
+    {
+      "n": 15,
+      "at": 9,
+      "lane": "writer",
+      "name": "mark write_acked"
+    },
+    {
+      "n": 16,
+      "at": 100,
+      "lane": "reader",
+      "name": "mark read"
+    },
+    {
+      "n": 17,
+      "at": 100,
+      "lane": "reader",
+      "name": "send main.readReq",
+      "to": "r1",
+      "input": "{1 dark-mode}"
+    },
+    {
+      "n": 18,
+      "at": 100,
+      "lane": "reader",
+      "name": "drop partition",
+      "to": "r1",
+      "input": "{1 dark-mode}"
+    },
+    {
+      "n": 19,
+      "at": 100,
+      "lane": "reader",
+      "name": "send main.readReq",
+      "to": "r2",
+      "input": "{1 dark-mode}"
+    },
+    {
+      "n": 20,
+      "at": 100,
+      "lane": "reader",
+      "name": "send main.readReq",
+      "to": "r3",
+      "input": "{1 dark-mode}"
+    },
+    {
+      "n": 21,
+      "at": 102,
+      "lane": "reader",
+      "name": "deliver main.readReq",
+      "to": "r3",
+      "input": "{1 dark-mode}"
+    },
+    {
+      "n": 22,
+      "at": 102,
+      "lane": "r3",
+      "name": "send main.readResp",
+      "to": "reader",
+      "input": "{1 off 1}"
+    },
+    {
+      "n": 23,
+      "at": 105,
+      "lane": "r3",
+      "name": "deliver main.readResp",
+      "to": "reader",
+      "input": "{1 off 1}"
+    },
+    {
+      "n": 24,
+      "at": 123,
+      "lane": "reader",
+      "name": "deliver main.readReq",
+      "to": "r2",
+      "input": "{1 dark-mode}"
+    },
+    {
+      "n": 25,
+      "at": 123,
+      "lane": "r2",
+      "name": "send main.readResp",
+      "to": "reader",
+      "input": "{1 on 2}"
+    },
+    {
+      "n": 26,
+      "at": 152,
+      "lane": "r2",
+      "name": "deliver main.readResp",
+      "to": "reader",
+      "input": "{1 on 2}"
+    },
+    {
+      "n": 27,
+      "at": 152,
+      "lane": "reader",
+      "name": "mark read_resolved"
+    },
+    {
+      "n": 28,
+      "at": 475,
+      "lane": "writer",
+      "name": "deliver main.writeReq",
+      "to": "r3",
+      "input": "{1 dark-mode on 2}"
+    },
+    {
+      "n": 29,
+      "at": 475,
+      "lane": "r3",
+      "name": "send main.writeAck",
+      "to": "writer",
+      "input": "{1}"
+    },
+    {
+      "n": 30,
+      "at": 476,
+      "lane": "r3",
+      "name": "deliver main.writeAck",
+      "to": "writer",
+      "input": "{1}"
+    },
+    {
+      "n": 31,
+      "at": 1000,
+      "lane": "writer",
+      "name": "fault-end delay",
+      "to": "r3"
+    },
+    {
+      "n": 32,
+      "at": 1000,
+      "lane": "reader",
+      "name": "fault-end partition",
+      "to": "r1"
+    },
+    {
+      "n": 33,
+      "at": 1000,
+      "lane": "reader",
+      "name": "fault-end delay",
+      "to": "r2"
+    },
+    {
+      "n": 34,
+      "at": 1000,
+      "lane": "r2",
+      "name": "fault-end delay",
+      "to": "reader"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "write",
+      "first": 1,
+      "last": 14
+    },
+    {
+      "tag": "write_acked",
+      "first": 15,
+      "last": 15
+    },
+    {
+      "tag": "read",
+      "first": 16,
+      "last": 26
+    },
+    {
+      "tag": "read_resolved",
+      "first": 27,
+      "last": 34
+    }
+  ]
+}

@@ -1,0 +1,162 @@
+{
+  "kind": "safety",
+  "without": "reads return the newest of two replies",
+  "with": "reads store the newest value on two posts before they return",
+  "distribution": "Each fault case delays the warden's message to two random posts of three by 300 to 400 ms, starts three reads at times drawn independently and uniformly from 10 to 120 ms after the write begins, and, for each reader independently with probability 0.7, slows that reader's links to one random post by 20 to 30 ms each way. The ten no-fault cases have no delays and start their reads 150 to 250 ms after the write, once it has reached every post.",
+  "metrics": [
+    {
+      "name": "messages",
+      "unit": "messages",
+      "better": "lower"
+    },
+    {
+      "name": "slowest_read_ms",
+      "unit": "ms",
+      "better": "lower"
+    }
+  ],
+  "arms": {
+    "without": {
+      "all": {
+        "cases": 40,
+        "correct": 30,
+        "errors": 0,
+        "acked": 160,
+        "attempted": 160,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 24,
+            "n": 40,
+            "median": 24,
+            "max": 24
+          },
+          {
+            "name": "slowest_read_ms",
+            "min": 10,
+            "n": 40,
+            "median": 14,
+            "max": 20
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 20,
+        "errors": 0,
+        "acked": 120,
+        "attempted": 120,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 24,
+            "n": 30,
+            "median": 24,
+            "max": 24
+          },
+          {
+            "name": "slowest_read_ms",
+            "min": 10,
+            "n": 30,
+            "median": 15,
+            "max": 20
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 40,
+        "attempted": 40,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 24,
+            "n": 10,
+            "median": 24,
+            "max": 24
+          },
+          {
+            "name": "slowest_read_ms",
+            "min": 11,
+            "n": 10,
+            "median": 13,
+            "max": 17
+          }
+        ]
+      }
+    },
+    "with": {
+      "all": {
+        "cases": 40,
+        "correct": 40,
+        "errors": 0,
+        "acked": 160,
+        "attempted": 160,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 42,
+            "n": 40,
+            "median": 42,
+            "max": 42
+          },
+          {
+            "name": "slowest_read_ms",
+            "min": 22,
+            "n": 40,
+            "median": 28,
+            "max": 36
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 30,
+        "errors": 0,
+        "acked": 120,
+        "attempted": 120,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 42,
+            "n": 30,
+            "median": 42,
+            "max": 42
+          },
+          {
+            "name": "slowest_read_ms",
+            "min": 23,
+            "n": 30,
+            "median": 29,
+            "max": 36
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 40,
+        "attempted": 40,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 42,
+            "n": 10,
+            "median": 42,
+            "max": 42
+          },
+          {
+            "name": "slowest_read_ms",
+            "min": 22,
+            "n": 10,
+            "median": 25,
+            "max": 33
+          }
+        ]
+      }
+    }
+  }
+}

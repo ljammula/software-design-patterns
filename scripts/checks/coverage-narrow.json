@@ -1,0 +1,6 @@
+[
+  {"expectWithinViewport": "#paths .path"},
+  {"expectWithinViewport": "#coverage .coverage-line"},
+  {"expectWithinViewport": "#coverage .bar"},
+  {"expectTextMatches": {"selector": "#coverage", "regex": "\\d+ of \\d+ written"}}
+]

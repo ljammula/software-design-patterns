@@ -1,0 +1,272 @@
+{
+ "id": "shuffle_sort_merge_join",
+ "title": "Shuffle and sort-merge join",
+ "aliases": [
+  "sort-merge join",
+  "reduce-side join",
+  "repartition join"
+ ],
+ "canonical": "Shuffle and sort-merge join",
+ "summary": "To join two big inputs on a key, send each record to the worker chosen by a hash of its key. This send-by-key step is the shuffle: equal keys meet on one worker. Each worker sorts its share, then walks its two sorted lists side by side and pairs equal keys.",
+ "problem": "A marathon has entry records and finish-mat reads, both keyed by bib number. One worker that checks every read against every entry makes n times m comparisons and must hold a whole input in memory. Both the work and the memory grow with the size of the inputs.",
+ "use_when": "Both inputs are too big for one machine, they share a join key, and the work can be split by key. Moving every record across the network once is acceptable, and the result is wanted as one pass over sorted data.",
+ "not_for": "A small input that fits in memory beside a big one: each worker can keep the small side and skip the shuffle. Also joins where one key is so common that its worker holds most of the data.",
+ "cost": "Every record crosses the network once, and each worker sorts its share, so the cost is network time plus about n log n comparisons. A worker must hold both sides of its keys. With one worker, the sorted join holds more records than the plain check.",
+ "breaks_when": "One key has far more records than the rest. All its records go to one worker, which holds them all and finishes last. The memory bound of twice the average share needs an even spread, and the largest key group can push a worker past it.",
+ "flow": [
+  {
+   "tag": "shuffle",
+   "label": "The input sends each record to the worker its key hashes to"
+  },
+  {
+   "tag": "sort",
+   "label": "A worker has all its records and sorts both lists by key"
+  },
+  {
+   "tag": "merge",
+   "label": "The worker walks its two sorted lists and pairs equal keys"
+  },
+  {
+   "tag": "joined",
+   "label": "Every worker has written its rows: the results sheet is complete"
+  }
+ ],
+ "lanes": [
+  {
+   "name": "input",
+   "kind": "storage"
+  },
+  {
+   "name": "worker-1",
+   "kind": "node"
+  },
+  {
+   "name": "worker-2",
+   "kind": "node"
+  },
+  {
+   "name": "worker-3",
+   "kind": "node"
+  },
+  {
+   "name": "worker-4",
+   "kind": "node"
+  }
+ ],
+ "confused_with": [
+  {
+   "id": "skewed_join",
+   "difference": "A skewed join keeps the shuffle but spreads one very common key over several workers. This pattern gives every key to exactly one worker."
+  },
+  {
+   "id": "stream_table_join",
+   "difference": "A stream-table join keeps one side as a table in memory and looks up each arriving event in it. The sort-merge join needs neither side to fit in memory."
+  }
+ ],
+ "requires": [],
+ "path": "derived_data",
+ "level": 2,
+ "plain": "To pair up two long lists by a shared number, split both lists by that number and give each share to a worker. Each worker sorts its share. Then it walks down both sorted lists together and matches equal numbers.",
+ "everyday": "Two teachers match 600 test sheets with a name list. They split both piles by first letter, one pair of piles per helper. Each helper sorts both piles, then walks down them together, matching names.",
+ "terms": [
+  "hash",
+  "join",
+  "shuffle"
+ ],
+ "deep_dive": [
+  {
+   "point": "Equal keys always reach the same worker",
+   "why": "Because the worker is a function of the key, no pair of matching records is split across workers. This is the reduce-side join of MapReduce: map tasks emit each record under its key, and the framework sorts and groups by key before the reduce step sees them."
+  },
+  {
+   "point": "Sorting replaces the pair check",
+   "why": "On sorted lists two pointers each move forward once, so the merge costs about n plus m comparisons. The sort costs about n log n. Together they stay far under n times m: two lists of 100 need about 1,000 comparisons here instead of 10,000."
+  },
+  {
+   "point": "A heavy key defeats the memory bound",
+   "why": "One worker must hold every record of its keys. The bound of twice the even share plus the largest key group is the even spread plus one whole key. A key holding half the records still puts half of them on one worker."
+  },
+  {
+   "point": "One worker loses on memory",
+   "why": "To sort, a worker holds both sides of its keys. With one worker that is both inputs, twice what the plain check holds, which keeps only the left input. Each added worker cuts the peak: with 16 workers it was well under a third of the plain check."
+  }
+ ],
+ "origin": {
+  "title": "MapReduce: Simplified Data Processing on Large Clusters",
+  "authors": "Jeffrey Dean, Sanjay Ghemawat",
+  "year": 2004,
+  "url": "https://static.usenix.org/event/osdi04/tech/full_papers/dean/dean.pdf"
+ },
+ "references": [
+  {
+   "title": "MapReduce: Simplified Data Processing on Large Clusters, Jeffrey Dean and Sanjay Ghemawat, OSDI 2004",
+   "url": "https://static.usenix.org/event/osdi04/tech/full_papers/dean/dean.pdf",
+   "kind": "paper"
+  },
+  {
+   "title": "Designing Data-Intensive Applications, 1st ed., ch. 10: Batch Processing",
+   "url": "https://martin.kleppmann.com/",
+   "kind": "book"
+  }
+ ],
+ "chapters": {
+  "1": [
+   10
+  ]
+ },
+ "chapter_checked": [
+  {
+   "by": "main session (owner-delegated 2026-12-03), against the 1st-edition contents pages",
+   "date": "2026-12-04",
+   "edition": "1",
+   "hash": "96947bfc95f51a50b9c86e3796cae6a472b67a8b501b4971ac1b6be5cc3da900"
+  }
+ ],
+ "checks": [
+  {
+   "question": "Two inputs of 1,000 records each are joined by checking every pair. How many key comparisons?",
+   "options": [
+    {
+     "text": "About 2,000, one per record",
+     "correct": false,
+     "why": "That counts each record once. Every record on one side is compared with every record on the other."
+    },
+    {
+     "text": "About 1,000,000",
+     "correct": true,
+     "why": "Each of 1,000 records meets each of 1,000 others: 1,000 times 1,000."
+    },
+    {
+     "text": "About 10,000",
+     "correct": false,
+     "why": "That is closer to the cost of sorting each list, about n log n, not the cost of checking every pair."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "Why does the shuffle send every record with one key to the same worker?",
+   "options": [
+    {
+     "text": "So every pair of matching records meets on one machine",
+     "correct": true,
+     "why": "If equal keys landed on different workers, a pair could be split and never found."
+    },
+    {
+     "text": "So every worker gets the same number of records",
+     "correct": false,
+     "why": "Keys can have different numbers of records, so sending by key does not promise an even load."
+    },
+    {
+     "text": "So that no sorting is needed",
+     "correct": false,
+     "why": "Each worker still sorts its share. The shuffle only decides who gets which keys."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "Both lists are sorted. How does a worker find the matching pairs?",
+   "options": [
+    {
+     "text": "It walks the two lists once, moving past the smaller key",
+     "correct": true,
+     "why": "Each step either matches equal keys or moves one pointer forward, so no record is revisited."
+    },
+    {
+     "text": "It checks each record of one list against the whole other list",
+     "correct": false,
+     "why": "That is the plain pair check, which sorting is meant to avoid."
+    },
+    {
+     "text": "It asks the other workers for the matching keys",
+     "correct": false,
+     "why": "Matching keys are already on this worker, because the shuffle sent them here."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "One bib number has half of all the records. What happens?",
+   "options": [
+    {
+     "text": "The worker that owns that bib holds half the records and finishes last",
+     "correct": true,
+     "why": "A key goes to one worker, so one very common key cannot be spread over several."
+    },
+    {
+     "text": "The shuffle splits the bib evenly over all workers",
+     "correct": false,
+     "why": "Equal keys always go to the same worker. That is how the pairs are found."
+    },
+    {
+     "text": "The join gets cheaper, since there are fewer distinct keys",
+     "correct": false,
+     "why": "The busiest worker sets the finish time and holds the most records."
+    }
+   ],
+   "level": 3
+  }
+ ],
+ "pitch": {
+  "prompt": "In 60 seconds, explain to a colleague how a shuffle and sort-merge join avoids comparing every pair of records and why one worker holds less memory than before.",
+  "rubric": [
+   "States that checking every pair costs n times m comparisons, using the entries and reads example",
+   "Says the shuffle sends equal keys to the same worker, so no matching pair is split",
+   "Says each worker sorts its share and finds pairs in one walk through both sorted lists",
+   "Names the limits: one very common key lands on one worker, and one worker holds both inputs"
+  ]
+ },
+ "predict": {
+  "question": "A single worker joins 40 entries with 40 reads. How many key comparisons?",
+  "options": [
+   {
+    "text": "About 80, one per record",
+    "correct": false,
+    "why": "That counts each record once, but each read is compared with every entry."
+   },
+   {
+    "text": "1,600, every entry against every read",
+    "correct": true,
+    "why": "With no sorting and no split by key, each of 40 reads is checked against all 40 entries."
+   },
+   {
+    "text": "About 200, since the keys are mostly different",
+    "correct": false,
+    "why": "Different keys still have to be compared and rejected. Nothing narrows the search."
+   }
+  ],
+  "why_prompt": "Four workers with sorting made 327 comparisons, not a quarter of 1,600. Why so many fewer?",
+  "why_answer": "Splitting by key cuts the pairs to check, and sorting turns checking into one walk down each list. The cost falls from the product of the sizes to about the size times its logarithm, so it drops far more than fourfold."
+ },
+ "example": {
+  "file": "example.go",
+  "run": "go run ./patterns/shuffle_sort_merge_join",
+  "expect": "A marathon has 40 entries (bib number, runner) and 40 finish-mat reads (bib number, time).\nJoining them on the bib number makes the results sheet.\nEach runner has one entry and may have several reads.\nWe count key comparisons and the records the busiest worker holds in memory.\n\nwithout a shuffle (one worker compares every entry with every read)\n  key comparisons: 1600\n  records held by the busiest worker: 40\n  results sheet rows: 40\n\nwith a shuffle and sort-merge (4 workers)\n  key comparisons: 327\n  records held by the busiest worker: 26\n  results sheet rows: 40\n  same rows as the single worker: true\n\nThe single worker holds every entry and checks each read against all of them.\nSplitting by bib sends all records of one bib to one worker.\nEach worker sorts its share, then one pass through both sorted lists finds the pairs.\n",
+  "glosses": {
+   "without a shuffle (one worker compares every entry with every read)": "One worker holds every entry and checks each read against all of them.",
+   "with a shuffle and sort-merge (4 workers)": "Records are split by bib number over four workers. Each sorts its share and merges.",
+   "key comparisons: 1600": "Forty reads times forty entries: every pair was checked.",
+   "key comparisons: 327": "Sorting and one walk through each sorted list need far fewer checks than every pair.",
+   "records held by the busiest worker: 40": "The single worker keeps the whole entry list in memory.",
+   "records held by the busiest worker: 26": "The busiest of the four workers holds only its share of both lists.",
+   "same rows as the single worker: true": "Both arms produced exactly the same results sheet, so the shortcut lost no pair."
+  },
+  "trace_filter": [
+   "result"
+  ]
+ },
+ "compare_why": {
+  "prompt": "With one worker the sort-merge join held more records than the plain check. Why, and why does adding workers fix it?",
+  "answer": "A worker must hold both sides of its keys to sort them, while the plain check streams the right input and holds only the left. With one worker that is both inputs. Each extra worker holds only its share of both, so the peak falls as workers rise. At small n the plain check is cheap anyway."
+ },
+ "reviewed": {
+  "by": "main session (owner-delegated): read prose, sources, comparison, outcomes",
+  "date": "2026-12-04"
+ },
+ "overlap_checked": {
+  "date": "2026-12-04",
+  "hash": "c558a721bb72f224256543d6b66438fd776ed4c725779153d00a706b2919ab5f",
+  "source": "owner-provided 1st-edition PDF, text extracted outside the repo, scanned by the main session 2026-12-04"
+ }
+}

@@ -1,0 +1,162 @@
+{
+  "kind": "safety",
+  "without": "strict readers",
+  "with": "tolerant readers",
+  "distribution": "Four monitors each send every other monitor a reading every 25 ms for twelve rounds. A fault case upgrades the monitors one at a time in a random order, starting at a random time from 30 to 100 ms with a random gap of 1 to 60 ms between upgrades, so with the shortest gaps the mixed window can fall between two rounds with no message in flight. The ten no-fault cases switch all four monitors at the same instant, between two rounds, so no message meets a monitor of the other release.",
+  "metrics": [
+    {
+      "name": "messages",
+      "unit": "messages",
+      "better": "lower"
+    },
+    {
+      "name": "rejected_messages",
+      "unit": "messages",
+      "better": "lower"
+    }
+  ],
+  "arms": {
+    "without": {
+      "all": {
+        "cases": 40,
+        "correct": 11,
+        "errors": 0,
+        "acked": 5101,
+        "attempted": 5760,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 144,
+            "n": 40,
+            "median": 144,
+            "max": 144
+          },
+          {
+            "name": "rejected_messages",
+            "min": 0,
+            "n": 40,
+            "median": 11,
+            "max": 48
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 1,
+        "errors": 0,
+        "acked": 3661,
+        "attempted": 4320,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 144,
+            "n": 30,
+            "median": 144,
+            "max": 144
+          },
+          {
+            "name": "rejected_messages",
+            "min": 0,
+            "n": 30,
+            "median": 20,
+            "max": 48
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 1440,
+        "attempted": 1440,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 144,
+            "n": 10,
+            "median": 144,
+            "max": 144
+          },
+          {
+            "name": "rejected_messages",
+            "min": 0,
+            "n": 10,
+            "median": 0,
+            "max": 0
+          }
+        ]
+      }
+    },
+    "with": {
+      "all": {
+        "cases": 40,
+        "correct": 40,
+        "errors": 0,
+        "acked": 5760,
+        "attempted": 5760,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 144,
+            "n": 40,
+            "median": 144,
+            "max": 144
+          },
+          {
+            "name": "rejected_messages",
+            "min": 0,
+            "n": 40,
+            "median": 0,
+            "max": 0
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 30,
+        "errors": 0,
+        "acked": 4320,
+        "attempted": 4320,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 144,
+            "n": 30,
+            "median": 144,
+            "max": 144
+          },
+          {
+            "name": "rejected_messages",
+            "min": 0,
+            "n": 30,
+            "median": 0,
+            "max": 0
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 1440,
+        "attempted": 1440,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 144,
+            "n": 10,
+            "median": 144,
+            "max": 144
+          },
+          {
+            "name": "rejected_messages",
+            "min": 0,
+            "n": 10,
+            "median": 0,
+            "max": 0
+          }
+        ]
+      }
+    }
+  }
+}

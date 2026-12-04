@@ -1,0 +1,231 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "schema_evolution",
+  "scenario": "with",
+  "seed": 3,
+  "example_sha256": "072a52a7558a5f2455605c6c1b473255c466c87fa281cd7bcd4b3a3f5336b27b",
+  "stdout": "\nwith field tags (tag, length and value; unknown fields kept)\n  fields read correctly: 18 of 18\n  cards a release could not decode: 0\n",
+  "outcome": "cards a release could not decode: 0",
+  "steps": [
+    {
+      "n": 1,
+      "at": 0,
+      "lane": "store",
+      "name": "disk write",
+      "input": "page=0 bytes=36"
+    },
+    {
+      "n": 2,
+      "at": 0,
+      "lane": "store",
+      "name": "disk sync"
+    },
+    {
+      "n": 3,
+      "at": 0,
+      "lane": "writer",
+      "name": "mark card_written"
+    },
+    {
+      "n": 4,
+      "at": 0,
+      "lane": "store",
+      "name": "disk read",
+      "input": "page=0 bytes=36"
+    },
+    {
+      "n": 5,
+      "at": 0,
+      "lane": "reader",
+      "name": "mark card_read"
+    },
+    {
+      "n": 6,
+      "at": 0,
+      "lane": "store",
+      "name": "disk write",
+      "input": "page=1 bytes=28"
+    },
+    {
+      "n": 7,
+      "at": 0,
+      "lane": "store",
+      "name": "disk sync"
+    },
+    {
+      "n": 8,
+      "at": 0,
+      "lane": "writer",
+      "name": "mark card_written"
+    },
+    {
+      "n": 9,
+      "at": 0,
+      "lane": "store",
+      "name": "disk read",
+      "input": "page=1 bytes=28"
+    },
+    {
+      "n": 10,
+      "at": 0,
+      "lane": "reader",
+      "name": "mark card_read"
+    },
+    {
+      "n": 11,
+      "at": 0,
+      "lane": "store",
+      "name": "disk write",
+      "input": "page=2 bytes=36"
+    },
+    {
+      "n": 12,
+      "at": 0,
+      "lane": "store",
+      "name": "disk sync"
+    },
+    {
+      "n": 13,
+      "at": 0,
+      "lane": "writer",
+      "name": "mark card_written"
+    },
+    {
+      "n": 14,
+      "at": 0,
+      "lane": "store",
+      "name": "disk read",
+      "input": "page=2 bytes=36"
+    },
+    {
+      "n": 15,
+      "at": 0,
+      "lane": "reader",
+      "name": "mark card_read"
+    },
+    {
+      "n": 16,
+      "at": 0,
+      "lane": "store",
+      "name": "disk read",
+      "input": "page=2 bytes=36"
+    },
+    {
+      "n": 17,
+      "at": 0,
+      "lane": "updater",
+      "name": "mark card_updated"
+    },
+    {
+      "n": 18,
+      "at": 0,
+      "lane": "store",
+      "name": "disk write",
+      "input": "page=2 bytes=40"
+    },
+    {
+      "n": 19,
+      "at": 0,
+      "lane": "store",
+      "name": "disk sync"
+    },
+    {
+      "n": 20,
+      "at": 0,
+      "lane": "reader",
+      "name": "mark card_checked"
+    },
+    {
+      "n": 21,
+      "at": 0,
+      "lane": "store",
+      "name": "disk read",
+      "input": "page=2 bytes=40"
+    },
+    {
+      "n": 22,
+      "at": 0,
+      "lane": "store",
+      "name": "disk write",
+      "input": "page=3 bytes=26"
+    },
+    {
+      "n": 23,
+      "at": 0,
+      "lane": "store",
+      "name": "disk sync"
+    },
+    {
+      "n": 24,
+      "at": 0,
+      "lane": "writer",
+      "name": "mark card_written"
+    },
+    {
+      "n": 25,
+      "at": 0,
+      "lane": "store",
+      "name": "disk read",
+      "input": "page=3 bytes=26"
+    },
+    {
+      "n": 26,
+      "at": 0,
+      "lane": "reader",
+      "name": "mark card_read"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "card_written",
+      "first": 1,
+      "last": 4
+    },
+    {
+      "tag": "card_read",
+      "first": 5,
+      "last": 7
+    },
+    {
+      "tag": "card_written",
+      "first": 8,
+      "last": 9
+    },
+    {
+      "tag": "card_read",
+      "first": 10,
+      "last": 12
+    },
+    {
+      "tag": "card_written",
+      "first": 13,
+      "last": 14
+    },
+    {
+      "tag": "card_read",
+      "first": 15,
+      "last": 16
+    },
+    {
+      "tag": "card_updated",
+      "first": 17,
+      "last": 19
+    },
+    {
+      "tag": "card_checked",
+      "first": 20,
+      "last": 23
+    },
+    {
+      "tag": "card_written",
+      "first": 24,
+      "last": 25
+    },
+    {
+      "tag": "card_read",
+      "first": 26,
+      "last": 26
+    }
+  ]
+}

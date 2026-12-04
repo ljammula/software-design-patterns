@@ -1,0 +1,269 @@
+{
+ "id": "skewed_join",
+ "title": "Skewed join",
+ "aliases": [
+  "salted join",
+  "skew join",
+  "hot-key splitting"
+ ],
+ "canonical": "Skewed join",
+ "summary": "A parallel join sends all records of one key to one worker. With data skew, where a few keys carry most of the records, that worker gets most of the load. Detect the hot keys by sampling, deal their records from the large input across all workers, and copy the matching records from the small input to each worker.",
+ "problem": "A library joins 400 loans with the books they name, spread over eight workers by book number. One bestseller has most of the loans, so one worker receives most of the records and the others finish early and wait. The join takes as long as the busiest worker, however many workers there are.",
+ "use_when": "A few keys carry far more records than the rest, one input is much smaller than the other, and the join waits on one slow worker. Sampling one input is cheap next to the join, and the small side can be copied a few times.",
+ "not_for": "Evenly spread keys: nothing is hot, and the sampling pass is wasted. Also two large inputs that are both hot on the same key, where copying one side to every worker is no longer cheap and the pairs themselves are too many.",
+ "cost": "A sampling pass over the large input, and extra copies of the hot keys' records from the small input: one per worker, per hot key. The router must remember which keys are hot. A key the sample misses is not split, so the sample size and the threshold need care.",
+ "breaks_when": "Both inputs hold many records of the same key: copying one side to every worker still leaves that key's pairs to produce. A sample too small to see a hot key leaves it unsplit, and a threshold too low copies many keys for no gain.",
+ "path": "derived_data",
+ "level": 3,
+ "requires": [
+  "shuffle_sort_merge_join"
+ ],
+ "terms": [
+  "data skew",
+  "hot key",
+  "join"
+ ],
+ "plain": "Records with the same key all go to one worker, so one very common key can swamp it. Find the common keys first. Share their records out among all the workers, and give each worker a copy of the matching record from the other side.",
+ "everyday": "A post office sorts letters by street, one clerk per street. One street gets most of the mail. Two clerks could share it, if each had a copy of that street's address list.",
+ "deep_dive": [
+  {
+   "point": "The sample decides which keys are split",
+   "why": "DeWitt et al. sample the large input to choose split points. A sample too small can miss a hot key or name a lukewarm one. Each extra hot key costs a copy of its small-side records on every worker, so the threshold trades balance against copies."
+  },
+  {
+   "point": "Splitting one side needs the other side copied",
+   "why": "Once a hot key's loans are spread over every worker, each worker needs that key's book record or its loans find nothing to join. That is the replication. It is cheap only because the small side holds few records for the key."
+  },
+  {
+   "point": "A key hot on both sides is still hard",
+   "why": "If a key has many records in both inputs, the join must produce every pair. Copying one side everywhere leaves the number of pairs, and the work to build them, unchanged. Splitting both sides over a grid of workers is a different scheme."
+  },
+  {
+   "point": "Hot keys can change between runs",
+   "why": "A set of hot keys found on last month's data may be wrong today. Sampling each run costs a pass but stays correct; a fixed list is cheaper and goes stale."
+  }
+ ],
+ "flow": [
+  {
+   "tag": "sample",
+   "label": "The input samples the loans and names the books with more than a fair share"
+  },
+  {
+   "tag": "shuffle",
+   "label": "The input sends records out, dealing hot loans across workers and copying hot books to all"
+  },
+  {
+   "tag": "joined",
+   "label": "Every worker has joined its share"
+  }
+ ],
+ "lanes": [
+  {
+   "name": "input",
+   "kind": "storage"
+  },
+  {
+   "name": "worker-1",
+   "kind": "node"
+  },
+  {
+   "name": "worker-2",
+   "kind": "node"
+  },
+  {
+   "name": "worker-3",
+   "kind": "node"
+  },
+  {
+   "name": "worker-4",
+   "kind": "node"
+  }
+ ],
+ "confused_with": [
+  {
+   "id": "shuffle_sort_merge_join",
+   "difference": "That join sends each key to one worker and assumes keys are spread evenly. A skewed join starts from the case where they are not, and splits the hot keys over many workers."
+  },
+  {
+   "id": "consistent_hashing",
+   "difference": "Consistent hashing spreads keys evenly over servers. It cannot spread one key's records, because they all hash to the same place."
+  }
+ ],
+ "origin": {
+  "title": "Practical Skew Handling in Parallel Joins",
+  "authors": "David J. DeWitt, Jeffrey F. Naughton, Donovan A. Schneider, S. Seshadri",
+  "year": 1992,
+  "url": "https://www.vldb.org/conf/1992/P027.PDF"
+ },
+ "references": [
+  {
+   "title": "Practical Skew Handling in Parallel Joins, DeWitt, Naughton, Schneider and Seshadri, VLDB 1992",
+   "url": "https://www.vldb.org/conf/1992/P027.PDF",
+   "kind": "paper"
+  },
+  {
+   "title": "Designing Data-Intensive Applications, 1st ed., ch. 10: Batch Processing",
+   "url": "https://martin.kleppmann.com/",
+   "kind": "book"
+  }
+ ],
+ "chapters": {
+  "1": [
+   10
+  ]
+ },
+ "chapter_checked": [
+  {
+   "by": "main session (owner-delegated 2026-12-03), against the 1st-edition contents pages",
+   "date": "2026-12-04",
+   "edition": "1",
+   "hash": "96947bfc95f51a50b9c86e3796cae6a472b67a8b501b4971ac1b6be5cc3da900"
+  }
+ ],
+ "example": {
+  "file": "example.go",
+  "run": "go run ./patterns/skewed_join",
+  "expect": "A library has 20 books and 80 loan records (book number, borrower).\nJoining them on the book number puts each title beside its loans.\nAbout six in ten of the loans are for one popular book.\nFour workers share the join, and we count the records each one receives.\n\nwithout salting (every record goes to the worker its book number hashes to)\n  records received per worker: 14 60 13 13\n  busiest worker: 60 records\n  extra copies of book records: 0\n  joined rows: 80\n  same rows as checking every pair: true\n\nwith salting (loans of a hot book are dealt out, and its book record is copied to every worker)\n  hot books found, by book number: 2\n  records received per worker: 27 24 26 26\n  busiest worker: 27 records\n  extra copies of book records: 3\n  joined rows: 80\n  same rows as checking every pair: true\n\nWith plain hashing all the loans of one book land on one worker.\nThat worker gets most of the records and the others wait for it.\nSalting spreads the hot book's loans over all four workers.\nIts book record is copied to each, so every loan still meets it.\n",
+  "glosses": {
+   "without salting (every record goes to the worker its book number hashes to)": "Plain hashing: a record's book number picks its worker, so all records of one book meet at one worker.",
+   "with salting (loans of a hot book are dealt out, and its book record is copied to every worker)": "The input first samples the loans and names the books with too many. It deals those loans out in turn and copies their book record to each worker.",
+   "records received per worker: 14 60 13 13": "How many records each of the four workers was sent: one worker has far more than the rest.",
+   "busiest worker: 60 records": "The join cannot finish before the worker with the most records does, so this is the number that matters.",
+   "extra copies of book records: 0": "No book record was copied: each went to one worker only.",
+   "same rows as checking every pair: true": "The rows are the same ones a slow check of every book against every loan finds."
+  },
+  "trace_filter": [
+   "result"
+  ]
+ },
+ "predict": {
+  "question": "With plain hashing, how are records spread when six loans in ten name one book?",
+  "options": [
+   {
+    "text": "Evenly: hashing mixes the keys",
+    "correct": false,
+    "why": "A hash mixes different keys. Records with the same key always go to the same worker."
+   },
+   {
+    "text": "One worker gets most of them while the others get few",
+    "correct": true,
+    "why": "All loans of the popular book hash to one worker, and that worker also takes its share of the other books."
+   },
+   {
+    "text": "The popular book's loans are dropped",
+    "correct": false,
+    "why": "No record is dropped. Every loan reaches a worker and joins."
+   }
+  ],
+  "why_prompt": "With salting the busiest worker held about half as many records as before. Where did the popular book's loans go?",
+  "why_answer": "They were dealt out one by one across all four workers. Each worker also got a copy of the book's own record, so every loan still found its match."
+ },
+ "checks": [
+  {
+   "question": "Four workers join on book number. Half of all loans name one book. What happens with plain hashing?",
+   "options": [
+    {
+     "text": "One worker receives about half of all the loans",
+     "correct": true,
+     "why": "Every loan of the same book hashes to the same worker, so that worker's load follows the popular book."
+    },
+    {
+     "text": "The loans spread evenly because hashing is random",
+     "correct": false,
+     "why": "A hash spreads different keys, not records of the same key. Equal keys always meet at one worker."
+    },
+    {
+     "text": "The join fails",
+     "correct": false,
+     "why": "It still gives the right rows. It is slow because one worker has far more to do."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "Why is the hot book's record copied to every worker?",
+   "options": [
+    {
+     "text": "Each worker now holds some of the hot book's loans and needs its record to join them",
+     "correct": true,
+     "why": "A loan can only pair with the book record on the same worker, so every worker with hot loans needs a copy."
+    },
+    {
+     "text": "To keep a backup in case a worker crashes",
+     "correct": false,
+     "why": "The copies are for joining, not for safety."
+    },
+    {
+     "text": "So that no worker is idle",
+     "correct": false,
+     "why": "The copies do not give idle workers work. The dealt-out loans do."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "What does salting cost when no key is hot?",
+   "options": [
+    {
+     "text": "Only the sampling pass: nothing is split or copied",
+     "correct": true,
+     "why": "With no hot key the routing is the same as plain hashing, so the price is the extra pass over a sample."
+    },
+    {
+     "text": "A copy of every book record on every worker",
+     "correct": false,
+     "why": "Only hot keys are copied."
+    },
+    {
+     "text": "The join returns fewer rows",
+     "correct": false,
+     "why": "The rows are the same either way."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "Two inputs both hold 10,000 records of the same key. Does copying one side to every worker fix the skew?",
+   "options": [
+    {
+     "text": "No: the join still has to produce 100 million pairs for that key",
+     "correct": true,
+     "why": "Splitting one side shares the work out, but copying a large side to every worker adds a large cost and the pair count stays."
+    },
+    {
+     "text": "Yes: the loans are dealt out, so the load is even",
+     "correct": false,
+     "why": "That holds only when the copied side is small."
+    },
+    {
+     "text": "Yes: sampling removes the key",
+     "correct": false,
+     "why": "Sampling only finds hot keys. It does not remove their records."
+    }
+   ],
+   "level": 3
+  }
+ ],
+ "pitch": {
+  "prompt": "In 60 seconds, explain to a colleague why a parallel join slows down when one key is very common, and how sampling and salting fix it.",
+  "rubric": [
+   "Says all records of one key go to one worker, so a hot key makes one worker the bottleneck",
+   "Says the input samples the large side to find the hot keys",
+   "Says the hot key's records from the large side are dealt out across workers",
+   "Says the matching record from the small side is copied to each worker, and names that as the cost"
+  ]
+ },
+ "compare_why": {
+  "prompt": "Salting lowers the busiest worker's load at every skew above zero, yet it sends more records in all. Where do the extra records come from?",
+  "answer": "From the copies of each hot book's record: one per extra worker, per hot book. With 16 workers that is 15 copies. The loans themselves are sent once either way, so the total grows only by the copies."
+ },
+ "reviewed": {
+  "by": "main session (owner-delegated): read prose, sources checked, comparison",
+  "date": "2026-12-04"
+ },
+ "overlap_checked": {
+  "date": "2026-12-04",
+  "hash": "e8e80baeb7ca9e11b9dea4074b88ed3850b4260cdf11e46d82b8f07d3c7b92e7",
+  "source": "owner-provided 1st-edition PDF, text extracted outside the repo, scanned by the main session 2026-12-04"
+ }
+}

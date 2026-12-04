@@ -1,0 +1,152 @@
+{
+ "id": "beta",
+ "title": "Beta cache",
+ "aliases": [],
+ "canonical": "Beta cache",
+ "summary": "Keep the last answer near the caller and reuse it until it is older than a set age.",
+ "problem": "A weather panel asks a slow station every time it redraws. Most answers are identical to the one given a second earlier.",
+ "use_when": "Answers change slowly compared with how often they are asked for.",
+ "not_for": "Values that must be exact at the moment they are read.",
+ "cost": "A reader can see an answer up to the set age out of date.",
+ "breaks_when": "Many entries expire together and every caller asks the station at once.",
+ "flow": [
+  {
+   "tag": "ask",
+   "label": "The panel asks for the temperature"
+  },
+  {
+   "tag": "hit",
+   "label": "A recent answer is found and returned"
+  },
+  {
+   "tag": "miss",
+   "label": "Otherwise the station is asked and the answer stored"
+  }
+ ],
+ "lanes": [
+  {
+   "name": "panel",
+   "kind": "client"
+  },
+  {
+   "name": "station",
+   "kind": "node"
+  }
+ ],
+ "confused_with": [
+  {
+   "id": "alpha",
+   "difference": "A retry repeats a request; a cache skips it."
+  }
+ ],
+ "requires": [],
+ "path": "fixtures",
+ "origin": {
+  "title": "A Made-up Cache Note",
+  "authors": "Other Author",
+  "year": 2001,
+  "url": "https://example.org/beta"
+ },
+ "references": [
+  {
+   "title": "Designing Data-Intensive Applications, 2nd ed., ch. 4: Encoding",
+   "url": "https://example.org/book2",
+   "kind": "book"
+  },
+  {
+   "title": "A Made-up Cache Note, Other Author, 2001",
+   "url": "https://example.org/beta",
+   "kind": "paper"
+  }
+ ],
+ "chapters": {
+  "2": [
+   4
+  ]
+ },
+ "checks": [
+  {
+   "question": "When is a cached answer reused?",
+   "options": [
+    {
+     "text": "While it is younger than the set age",
+     "correct": true,
+     "why": "That is the rule."
+    },
+    {
+     "text": "Always",
+     "correct": false,
+     "why": "It would never refresh."
+    }
+   ]
+  },
+  {
+   "question": "What is the cost?",
+   "options": [
+    {
+     "text": "Out-of-date answers",
+     "correct": true,
+     "why": "Up to the set age."
+    },
+    {
+     "text": "None",
+     "correct": false,
+     "why": "There is always a cost."
+    }
+   ]
+  },
+  {
+   "question": "What breaks it?",
+   "options": [
+    {
+     "text": "Entries expiring together",
+     "correct": true,
+     "why": "A burst reaches the station."
+    },
+    {
+     "text": "A fast station",
+     "correct": false,
+     "why": "Speed is no problem."
+    }
+   ]
+  }
+ ],
+ "pitch": {
+  "prompt": "Explain the cache.",
+  "rubric": [
+   "Names the age",
+   "Names the cost"
+  ]
+ },
+ "example": {
+  "file": "example.go",
+  "run": "go run ./patterns/beta",
+  "expect": "setup for beta <ran> & done\n\nwithout the pattern\n  bad: stale\n\nwith the pattern\n  good: fresh\n\nconclusion & end\n"
+ },
+ "reviewed": {
+  "by": "fixture",
+  "date": "2026-12-03"
+ },
+ "predict": {
+  "question": "Does the beta panel run?",
+  "options": [
+   {
+    "text": "First <b>&</b> option",
+    "correct": false,
+    "why": "No, <wrong>."
+   },
+   {
+    "text": "Second",
+    "correct": true,
+    "why": "Yes."
+   },
+   {
+    "text": "Third",
+    "correct": false,
+    "why": "No."
+   }
+  ],
+  "why_prompt": "Why so?",
+  "why_answer": "Because & so."
+ }
+}

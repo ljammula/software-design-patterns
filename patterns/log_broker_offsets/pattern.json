@@ -1,0 +1,292 @@
+{
+ "id": "log_broker_offsets",
+ "title": "Log broker with consumer offsets",
+ "aliases": [
+  "append-only log with consumer offsets",
+  "commit after processing",
+  "at-least-once delivery"
+ ],
+ "canonical": "Log broker with consumer offsets",
+ "summary": "A broker appends every message to a log and keeps it. A consumer fetches from its offset, its position in the log, and commits the next offset only after it has processed the message. After a crash it resumes from the committed offset, so no message is lost, though one may be processed twice.",
+ "problem": "A beehive sensor sends weight readings to a broker that deletes each reading as it hands it over. The consumer crashes while storing reading 3. The broker has already forgotten it, and the restarted consumer asks for the next one. Reading 3 never reaches the database, and nothing records that it was missed.",
+ "use_when": "Consumers can crash or fall behind, and every message must be handled. Several consumers may read the same stream at their own pace. Processing can be repeated safely, or made safe with a request id.",
+ "not_for": "Work where doing a step twice is harmful and cannot be made safe. Also streams where order across partitions matters: an offset orders messages only within one log.",
+ "cost": "The broker stores messages for a while instead of deleting them. A crash between processing and committing makes the consumer process the message again, so processing must cope with repeats. Committing each message costs a round trip; committing in batches widens the repeat window.",
+ "breaks_when": "The log is trimmed before a slow or long-dead consumer returns, so its committed offset points at messages that are gone. A step that is not safe to repeat is run twice after a crash between storing and committing.",
+ "path": "derived_data",
+ "level": 1,
+ "requires": [],
+ "terms": [
+  "at least once",
+  "broker",
+  "log",
+  "offset"
+ ],
+ "plain": "Instead of deleting a message when it is handed out, the broker keeps all messages in order. The reader remembers its place and moves it on only after it has dealt with each message. After a crash it starts again from its saved place, so nothing is lost.",
+ "everyday": "A shelver moves a sticky note along a trolley of returned books only after each book is back on its shelf. Called away, she restarts at the note. She may check one book twice, but never skips one.",
+ "deep_dive": [
+  {
+   "point": "Commit order picks between losing and repeating",
+   "why": "Commit first and crash while processing, and the message is skipped on resume: at most once. Commit after processing, and a crash between the two repeats it: at least once. Which is better depends on whether a lost message or a repeat costs more."
+  },
+  {
+   "point": "The log must outlive its slowest reader",
+   "why": "A broker keeps messages for a set time or size. A consumer that stays down longer returns to an offset whose messages are gone, and must skip ahead or start from the oldest message that remains."
+  },
+  {
+   "point": "A repeat needs a safe step",
+   "why": "Storing a reading under its own number twice leaves one row, so the repeat is harmless. Adding it to a running total twice is not. Make the step safe, or write the result and the offset together."
+  },
+  {
+   "point": "An offset orders messages within one log only",
+   "why": "A topic split into partitions has an offset per partition. Messages in different partitions have no shared order, so a consumer that needs one order must read a single partition or sort later."
+  }
+ ],
+ "flow": [
+  {
+   "tag": "produce",
+   "label": "The sensor sends readings and the broker appends them to its log"
+  },
+  {
+   "tag": "process",
+   "label": "The consumer stores its first reading"
+  },
+  {
+   "tag": "resume",
+   "label": "After a crash the consumer restarts and finds where to carry on"
+  },
+  {
+   "tag": "caught_up",
+   "label": "Every reading is in the consumer's database"
+  }
+ ],
+ "lanes": [
+  {
+   "name": "sensor",
+   "kind": "client"
+  },
+  {
+   "name": "broker",
+   "kind": "node"
+  },
+  {
+   "name": "consumer",
+   "kind": "node"
+  }
+ ],
+ "confused_with": [
+  {
+   "id": "end_to_end_idempotency",
+   "difference": "Committing after processing gives at-least-once delivery, so repeats happen. A request id makes a repeat harmless, which turns at-least-once delivery into one effect."
+  },
+  {
+   "id": "single_leader_failover",
+   "difference": "Failover copies a log to followers so a leader's crash loses nothing. An offset records a reader's place in a log; it copies nothing."
+  }
+ ],
+ "origin": {
+  "title": "Kafka: a Distributed Messaging System for Log Processing",
+  "authors": "Jay Kreps, Neha Narkhede, Jun Rao",
+  "year": 2011,
+  "url": "https://www.microsoft.com/en-us/research/wp-content/uploads/2017/09/Kafka.pdf"
+ },
+ "references": [
+  {
+   "title": "Kafka: a Distributed Messaging System for Log Processing, Kreps, Narkhede and Rao, NetDB 2011",
+   "url": "https://www.microsoft.com/en-us/research/wp-content/uploads/2017/09/Kafka.pdf",
+   "kind": "paper"
+  },
+  {
+   "title": "Apache Kafka documentation: design, consumer position and delivery semantics",
+   "url": "https://kafka.apache.org/documentation/#design",
+   "kind": "vendor"
+  },
+  {
+   "title": "Designing Data-Intensive Applications, 1st ed., ch. 11: Stream Processing",
+   "url": "https://martin.kleppmann.com/",
+   "kind": "book"
+  }
+ ],
+ "chapters": {
+  "1": [
+   11
+  ]
+ },
+ "chapter_checked": [
+  {
+   "by": "main session (owner-delegated 2026-12-03), against the 1st-edition contents pages",
+   "date": "2026-12-04",
+   "edition": "1",
+   "hash": "4462cd625190722fcae803165c4cef5b3c0bb08aaa4d265ca6826f7af4137577"
+  }
+ ],
+ "example": {
+  "file": "example.go",
+  "run": "go run ./patterns/log_broker_offsets",
+  "expect": "A beehive sensor sends 6 weight readings to a broker, one every 40 ms.\nA consumer fetches each reading and stores it in its database, which takes 15 ms.\nEach message takes 5 ms to arrive.\nThe consumer crashes at 108 ms and is restarted at 178 ms.\nWe list the readings in the database, and whether every reading is there.\n\nwithout a log (the broker hands out each reading once and forgets it)\n  readings in the database, in order: 1 2 4 5 6\n  readings missing: 3\n  readings stored more than once: none\n\nwith a log and offsets (the broker keeps readings; the consumer commits its place)\n  readings in the database, in order: 1 2 3 3 4 5 6\n  readings missing: none\n  readings stored more than once: 3\n\nThe queue broker forgot a reading at the moment it handed it over.\nA reading that was in flight or being stored when the consumer crashed was gone for good.\nThe log broker kept every reading, and the consumer told it a place only after storing.\nAfter the restart the consumer resumed from that place, and one reading may be stored twice.\n",
+  "glosses": {
+   "without a log (the broker hands out each reading once and forgets it)": "A queue broker: a reading is removed from the broker the moment it is handed to the consumer.",
+   "with a log and offsets (the broker keeps readings; the consumer commits its place)": "The broker keeps every reading in order. The consumer tells it, after storing a reading, which position to resume from.",
+   "readings in the database, in order: 1 2 4 5 6": "Reading 3 was handed out just before the crash. The consumer lost it, and the broker had already forgotten it.",
+   "readings missing: 3": "Reading 3 never reached the database, and nothing records that it was missed.",
+   "readings in the database, in order: 1 2 3 3 4 5 6": "Reading 3 appears twice: it was stored before the crash and fetched and stored again after the restart.",
+   "readings stored more than once: 3": "The cost of keeping the log and committing afterwards: a crash between storing and committing repeats a reading."
+  },
+  "trace_filter": [
+   "result",
+   "crash",
+   "restart"
+  ]
+ },
+ "predict": {
+  "question": "A queue broker's consumer crashes while storing reading 3. What does the database hold?",
+  "options": [
+   {
+    "text": "Readings 1, 2, 4, 5 and 6: reading 3 is missing",
+    "correct": true,
+    "why": "The broker deleted reading 3 when it handed it over. The restarted consumer asks for the next reading and never sees it again."
+   },
+   {
+    "text": "All six readings: the broker sends reading 3 again",
+    "correct": false,
+    "why": "A queue broker has no record of readings it has handed out, so there is nothing to resend."
+   },
+   {
+    "text": "Readings 1 and 2 only: later readings are lost too",
+    "correct": false,
+    "why": "The broker still holds the later readings, and the consumer fetches them after it restarts."
+   }
+  ],
+  "why_prompt": "With the log, the database held reading 3 twice and nothing was missing. Why was reading 3 stored twice?",
+  "why_answer": "The consumer stored reading 3 but crashed before telling the broker. The committed offset still pointed at reading 3, so after the restart it fetched and stored it again."
+ },
+ "checks": [
+  {
+   "question": "A queue broker deletes a reading when it hands it over. The consumer crashes while storing it. What becomes of the reading?",
+   "options": [
+    {
+     "text": "It is lost for good",
+     "correct": true,
+     "why": "The broker no longer has it and the consumer lost it with its memory, so nothing can supply it again."
+    },
+    {
+     "text": "The broker sends it again after the restart",
+     "correct": false,
+     "why": "The broker deleted it at hand-over and cannot tell that the consumer failed."
+    },
+    {
+     "text": "It is stored by the next consumer in line",
+     "correct": false,
+     "why": "Only one consumer reads this stream, and it had the reading when it crashed."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "Why does the log consumer commit its offset only after storing the reading?",
+   "options": [
+    {
+     "text": "So a crash before storing leaves the offset on that reading, and the restart fetches it again",
+     "correct": true,
+     "why": "The committed offset never moves past a reading that is not yet stored."
+    },
+    {
+     "text": "So the broker can delete the reading sooner",
+     "correct": false,
+     "why": "The broker keeps readings regardless of the offset."
+    },
+    {
+     "text": "To save a message to the broker",
+     "correct": false,
+     "why": "Committing afterwards costs the same message; the order is what matters."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "The consumer stores reading 4, then crashes before it commits. What happens after the restart?",
+   "options": [
+    {
+     "text": "Reading 4 is stored a second time",
+     "correct": true,
+     "why": "The committed offset still points at reading 4, so the consumer fetches and stores it again."
+    },
+    {
+     "text": "Reading 4 is skipped",
+     "correct": false,
+     "why": "Skipping would need the commit to come first, which is the other order."
+    },
+    {
+     "text": "The broker refuses to resend it",
+     "correct": false,
+     "why": "The log keeps every reading and serves any offset asked for."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "Which delivery guarantee does commit-after-processing give?",
+   "options": [
+    {
+     "text": "At most once",
+     "correct": false,
+     "why": "That comes from committing before processing: a crash then skips the message."
+    },
+    {
+     "text": "At least once",
+     "correct": true,
+     "why": "No message is skipped, but a crash between processing and committing repeats one."
+    },
+    {
+     "text": "Exactly once, with no extra work",
+     "correct": false,
+     "why": "A repeat can still happen. Exactly one effect needs a safe step as well."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "A consumer is down for a week. The broker keeps messages for three days. What goes wrong when it returns?",
+   "options": [
+    {
+     "text": "Its committed offset points at messages that were trimmed away, so some are lost to it",
+     "correct": true,
+     "why": "The log can only serve what it still holds, so the consumer must jump to the oldest message that remains."
+    },
+    {
+     "text": "Nothing: the offset keeps the messages alive",
+     "correct": false,
+     "why": "The broker trims by age or size, not by what consumers have read."
+    },
+    {
+     "text": "The consumer processes every message twice",
+     "correct": false,
+     "why": "A long gap loses messages; it does not repeat them."
+    }
+   ],
+   "level": 3
+  }
+ ],
+ "pitch": {
+  "prompt": "In 60 seconds, explain to a colleague why a consumer that crashes can lose messages from a queue that deletes on delivery, and how a log with offsets fixes it.",
+  "rubric": [
+   "Says a queue broker forgets a message when it hands it over, so a crash while processing loses it",
+   "Says the log broker keeps every message and the consumer keeps an offset",
+   "Says the offset is committed only after processing, and the consumer resumes from it",
+   "Names the cost: a crash between processing and committing means a message is processed twice"
+  ]
+ },
+ "compare_why": {
+  "prompt": "The queue arm lost a reading in 26 of 30 crash cases. Which crashes lost nothing?",
+  "answer": "A crash loses a reading only if the broker handed it over and the consumer had not yet stored it. A crash while the consumer is between readings, or before the first reading, leaves everything waiting in the queue to be fetched later."
+ },
+ "reviewed": {
+  "by": "main session (owner-delegated): read prose, sources checked, comparison",
+  "date": "2026-12-04"
+ },
+ "overlap_checked": {
+  "date": "2026-12-04",
+  "hash": "dc3bce84471ad3908303cf535291da6029959bc3887c3dd68b857ccec1418755",
+  "source": "owner-provided 1st-edition PDF, text extracted outside the repo, scanned by the main session 2026-12-04"
+ }
+}

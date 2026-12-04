@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "log_broker_offsets",
+  "scenario": "with",
+  "seed": 7,
+  "example_sha256": "2a03df9927c98d126ada7e4a924c33d0cad4b48907587253a1da65c40a6c8726",
+  "stdout": "\nwith a log and offsets\n  readings in the database, in order: 1 2 3 3 4 5 6\n  readings missing: none\n  readings stored more than once: 3\n",
+  "outcome": "readings stored more than once: 3",
+  "steps": [
+    {
+      "n": 1,
+      "at": 0,
+      "lane": "sensor",
+      "name": "mark produce"
+    },
+    {
+      "n": 2,
+      "at": 25,
+      "lane": "consumer",
+      "name": "result stored",
+      "input": "1"
+    },
+    {
+      "n": 3,
+      "at": 25,
+      "lane": "consumer",
+      "name": "mark process"
+    },
+    {
+      "n": 4,
+      "at": 66,
+      "lane": "consumer",
+      "name": "result stored",
+      "input": "2"
+    },
+    {
+      "n": 5,
+      "at": 107,
+      "lane": "consumer",
+      "name": "result stored",
+      "input": "3"
+    },
+    {
+      "n": 6,
+      "at": 108,
+      "lane": "consumer",
+      "name": "crash"
+    },
+    {
+      "n": 7,
+      "at": 178,
+      "lane": "consumer",
+      "name": "restart"
+    },
+    {
+      "n": 8,
+      "at": 178,
+      "lane": "consumer",
+      "name": "mark resume"
+    },
+    {
+      "n": 9,
+      "at": 213,
+      "lane": "consumer",
+      "name": "result stored",
+      "input": "3"
+    },
+    {
+      "n": 10,
+      "at": 254,
+      "lane": "consumer",
+      "name": "result stored",
+      "input": "4"
+    },
+    {
+      "n": 11,
+      "at": 295,
+      "lane": "consumer",
+      "name": "result stored",
+      "input": "5"
+    },
+    {
+      "n": 12,
+      "at": 336,
+      "lane": "consumer",
+      "name": "result stored",
+      "input": "6"
+    },
+    {
+      "n": 13,
+      "at": 336,
+      "lane": "consumer",
+      "name": "mark caught_up"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "produce",
+      "first": 1,
+      "last": 2
+    },
+    {
+      "tag": "process",
+      "first": 3,
+      "last": 7
+    },
+    {
+      "tag": "resume",
+      "first": 8,
+      "last": 12
+    },
+    {
+      "tag": "caught_up",
+      "first": 13,
+      "last": 13
+    }
+  ]
+}

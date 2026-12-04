@@ -1,0 +1,276 @@
+{
+ "id": "event_time_watermarks",
+ "title": "Event time and watermarks",
+ "aliases": [
+  "event-time windows",
+  "watermarks",
+  "windowing by event time"
+ ],
+ "canonical": "Event-time windows with watermarks",
+ "summary": "Stamp each reading with the time it happened. Count readings in windows of event time, not arrival time. Track a watermark, the time before which no more readings are expected, and emit a window once the watermark passes its end plus an allowed lateness.",
+ "problem": "Rain gauges in three huts send readings to a desk that counts them per 100 ms window. One hut's radio link slows, so its readings arrive after their window has ended. Counting by arrival time puts them in a later window, so the counts it emits for several windows are wrong.",
+ "use_when": "Readings can arrive late or out of order, and the count should match when the events happened. You can tolerate waiting for stragglers before a window's result is final, and each source can stamp its events.",
+ "not_for": "Results needed the instant a window ends, or sources that cannot say when an event happened. A watermark is a guess about data still to come, so exact answers need lateness at least as long as the worst delay.",
+ "cost": "Every window waits for the watermark plus the allowed lateness, so results come late: 400 ms behind in the simulation. The desk also holds readings longer, about four times as many at the peak. The lateness is a setting you must choose and tune.",
+ "breaks_when": "A source is slower than the allowed lateness: its readings arrive after the window was emitted and are dropped or counted late. A source that goes silent also holds the watermark back, which delays every later window until it reports again.",
+ "flow": [
+  {
+   "tag": "reading",
+   "label": "A hut sends a reading stamped with the time its gauge took it"
+  },
+  {
+   "tag": "lag",
+   "label": "A reading from the slow hut reaches the desk after its window has ended"
+  },
+  {
+   "tag": "watermark",
+   "label": "The watermark passes a window's end plus the allowed lateness"
+  },
+  {
+   "tag": "emit",
+   "label": "The desk emits the window's count"
+  }
+ ],
+ "lanes": [
+  {
+   "name": "hut-1",
+   "kind": "node"
+  },
+  {
+   "name": "hut-2",
+   "kind": "node"
+  },
+  {
+   "name": "hut-3",
+   "kind": "node"
+  },
+  {
+   "name": "desk",
+   "kind": "node"
+  }
+ ],
+ "confused_with": [
+  {
+   "id": "logical_clocks",
+   "difference": "Logical clocks order events by what could have caused what, using counters. Event time is a wall-clock stamp the source records, and the watermark bounds how late data may still be."
+  },
+  {
+   "id": "timeout_failure_detection",
+   "difference": "A timeout decides that a node has failed because it has been silent too long. A watermark decides that no older data is still coming; both act on silence, but the watermark closes a window, not a node."
+  }
+ ],
+ "requires": [],
+ "path": "derived_data",
+ "level": 3,
+ "plain": "Readings are stamped with when they happened. A counter puts each reading in the window of that time, not the time it arrived. It waits until it believes no older readings are coming, then reports the window's count.",
+ "everyday": "A museum files each visitor postcard by the day it was written, not the day it arrived. The clerk waits until the slowest mail route has surely delivered, then counts each day's pile.",
+ "terms": [
+  "allowed lateness",
+  "event time",
+  "watermark",
+  "window"
+ ],
+ "deep_dive": [
+  {
+   "point": "A watermark is a guess, not a promise",
+   "why": "A slow source can break it. A window stays open for the allowed lateness, which must cover the delay spread of the links. A reading after that is dropped and counted late, not corrected. Here the lateness is 400 ms, above any delay the cases draw."
+  },
+  {
+   "point": "A silent source stalls every later window",
+   "why": "The watermark is the smallest of the sources' newest times. If one source goes quiet, the watermark stops and no later window can close. The huts here send an empty tick every 20 ms, so quiet reads as no readings, not as lateness."
+  },
+  {
+   "point": "Lateness trades speed for correctness",
+   "why": "Zero lateness emits at once but loses stragglers. Long lateness is exact but late and holds more in memory. In the simulation the event-time arm emitted 400 ms or more after each window end and held about four times as many readings, and every count was right."
+  },
+  {
+   "point": "A late reading can still update the count",
+   "why": "The Dataflow model can also emit a corrected count when a reading arrives after the window was emitted. This example does not: it drops such readings and counts them as late, and it keeps lateness long enough that none arrive."
+  }
+ ],
+ "origin": {
+  "title": "The Dataflow Model: A Practical Approach to Balancing Correctness, Latency, and Cost in Massive-Scale, Unbounded, Out-of-Order Data Processing",
+  "authors": "Tyler Akidau et al.",
+  "year": 2015,
+  "url": "https://www.vldb.org/pvldb/vol8/p1792-Akidau.pdf"
+ },
+ "references": [
+  {
+   "title": "The Dataflow Model, Tyler Akidau et al., VLDB 2015",
+   "url": "https://www.vldb.org/pvldb/vol8/p1792-Akidau.pdf",
+   "kind": "paper"
+  },
+  {
+   "title": "MillWheel: Fault-Tolerant Stream Processing at Internet Scale, Tyler Akidau et al., VLDB 2013",
+   "url": "https://doi.org/10.14778/2536222.2536229",
+   "kind": "paper"
+  },
+  {
+   "title": "Designing Data-Intensive Applications, 1st ed., ch. 11: Stream Processing",
+   "url": "https://martin.kleppmann.com/",
+   "kind": "book"
+  }
+ ],
+ "chapters": {
+  "1": [
+   11
+  ]
+ },
+ "chapter_checked": [
+  {
+   "by": "main session (owner-delegated 2026-12-03), against the 1st-edition contents pages",
+   "date": "2026-12-04",
+   "edition": "1",
+   "hash": "4462cd625190722fcae803165c4cef5b3c0bb08aaa4d265ca6826f7af4137577"
+  }
+ ],
+ "checks": [
+  {
+   "question": "A reading taken at 95 ms reaches the desk at 250 ms. Counting by event time, which window gets it?",
+   "options": [
+    {
+     "text": "The window from 0 to 100 ms",
+     "correct": true,
+     "why": "Event time is when the gauge took the reading, 95 ms, so it belongs to the first window however late it arrives."
+    },
+    {
+     "text": "The window from 200 to 300 ms",
+     "correct": false,
+     "why": "That is the window of its arrival time, which is what counting by arrival does."
+    },
+    {
+     "text": "None, since it is too late",
+     "correct": false,
+     "why": "It is late, but the desk is still holding the window open for stragglers up to the allowed lateness."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "What is the watermark in this example?",
+   "options": [
+    {
+     "text": "The smallest of the newest event times the huts have reported",
+     "correct": true,
+     "why": "Every hut has reported past that time, so no older reading is expected from any of them."
+    },
+    {
+     "text": "The time on the desk's own clock",
+     "correct": false,
+     "why": "That is processing time, which the watermark deliberately ignores."
+    },
+    {
+     "text": "The newest event time from any hut",
+     "correct": false,
+     "why": "A slow hut may still owe older readings, so the newest time overstates how far the data has come."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "Why does the desk emit window 0 about 300 ms after it ends?",
+   "options": [
+    {
+     "text": "It waits for the watermark to pass the end plus the allowed lateness, so slow readings can arrive",
+     "correct": true,
+     "why": "That wait is the price of an exact count when a link can add a delay."
+    },
+    {
+     "text": "The desk is busy and handles windows one at a time",
+     "correct": false,
+     "why": "The wait comes from the watermark rule, not from the desk's workload."
+    },
+    {
+     "text": "It waits until every hut has sent its last reading",
+     "correct": false,
+     "why": "The huts keep sending. The window closes when the watermark passes its end plus the lateness."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "One hut's link fails for good. What happens to the watermark?",
+   "options": [
+    {
+     "text": "It stops at that hut's last time, so no later window is emitted",
+     "correct": true,
+     "why": "The watermark is the smallest newest time, so one silent source holds it back."
+    },
+    {
+     "text": "It skips that hut and follows the others",
+     "correct": false,
+     "why": "The desk cannot tell a dead source from a slow one, so it cannot skip it without a rule."
+    },
+    {
+     "text": "It jumps ahead to the other huts' time",
+     "correct": false,
+     "why": "That would claim the data is complete when the failed hut may still owe older readings."
+    }
+   ],
+   "level": 3
+  }
+ ],
+ "pitch": {
+  "prompt": "In 60 seconds, explain to a colleague why counting by arrival time gives wrong counts when one source lags, and how a watermark with allowed lateness fixes it.",
+  "rubric": [
+   "States that the counts are wrong because a late reading lands in the window of its arrival, using the huts example",
+   "Says each reading carries its event time and is counted in that window",
+   "Defines the watermark as the smallest of the newest times the sources have reported, and a window closes when it passes the end plus lateness",
+   "Names the price: results come late and more readings are held, and a delay past the lateness is still missed"
+  ]
+ },
+ "predict": {
+  "question": "Counting by arrival time, how many windows get the true count?",
+  "options": [
+   {
+    "text": "All six, since readings are only delayed",
+    "correct": false,
+    "why": "Delayed readings land in later windows, so the windows they left count too few and the windows they joined too many."
+   },
+   {
+    "text": "Only the first of six",
+    "correct": true,
+    "why": "The slow link starts at 100 ms. Window 0 is before it, and every later window is off by the readings that left or joined it."
+   },
+   {
+    "text": "None, since every window is empty",
+    "correct": false,
+    "why": "The windows hold readings. They are just not the readings that belong to them."
+   }
+  ],
+  "why_prompt": "Counting by event time, all six windows were right. Why was the desk willing to wait 300 ms?",
+  "why_answer": "The slow link delayed hut-2 by at most 250 ms. By the time the watermark passed a window's end plus 300 ms, the slow readings for that window had arrived. Waiting longer than the worst delay made each count final."
+ },
+ "example": {
+  "file": "example.go",
+  "run": "go run ./patterns/event_time_watermarks",
+  "expect": "Three mountain huts, hut-1 to hut-3, send rain-gauge readings to a weather desk.\nEach reading carries the time the gauge took it. The desk counts them in windows of 100 ms.\nFrom 100 ms to 400 ms the radio link from hut-2 is slow:\nits readings take 150 to 250 ms to arrive.\n\nwithout event time (windows by arrival)\n  window 0 emitted at 100 ms: counted 9, true 9\n  window 1 emitted at 200 ms: counted 5, true 7: wrong\n  window 2 emitted at 300 ms: counted 6, true 8: wrong\n  window 3 emitted at 400 ms: counted 6, true 8: wrong\n  window 4 emitted at 500 ms: counted 14, true 11: wrong\n  window 5 emitted at 600 ms: counted 13, true 10: wrong\n  windows with the true count: 1 of 6 emitted\n\nwith event time and a watermark (allowed lateness 300 ms)\n  window 0 emitted at 407 ms: counted 9, true 9\n  window 1 emitted at 506 ms: counted 7, true 7\n  window 2 emitted at 607 ms: counted 8, true 8\n  window 3 emitted at 708 ms: counted 8, true 8\n  window 4 emitted at 809 ms: counted 11, true 11\n  window 5 emitted at 910 ms: counted 10, true 10\n  windows with the true count: 6 of 6 emitted\n\nThe slow hut's readings arrived after their window had ended.\nCounting by arrival put each one in whichever window it reached the desk.\nThe watermark is the oldest time every hut has reported past,\nso the desk held each window open until the slow hut had caught up.\n",
+  "glosses": {
+   "without event time (windows by arrival)": "The desk counts each reading in the window in which it arrives, and emits the window when that window ends.",
+   "with event time and a watermark (allowed lateness 300 ms)": "The desk counts each reading in the window of its own time, and emits a window once the watermark is 300 ms past its end.",
+   "window 1 emitted at 200 ms: counted 5, true 7: wrong": "Two readings from hut-2 were still on the slow link, so they were missing when the window was emitted.",
+   "window 4 emitted at 500 ms: counted 14, true 11: wrong": "Late readings from earlier windows arrived here and were counted as if they belonged to this one.",
+   "windows with the true count: 1 of 6 emitted": "Only window 0, which ended before the slow link started, has the right count.",
+   "window 0 emitted at 407 ms: counted 9, true 9": "The window was held open for the watermark to pass its end plus 300 ms, then emitted with every reading.",
+   "windows with the true count: 6 of 6 emitted": "Every window carries the count of readings that were really taken in it."
+  },
+  "trace_filter": [
+   "fault-start",
+   "fault-end",
+   "result"
+  ]
+ },
+ "compare_why": {
+  "prompt": "The event-time arm waited 400 ms and was right in every case. What would an allowed lateness of 100 ms do?",
+  "answer": "Delays reach 400 ms, so a reading could arrive long after its window was emitted at 100 ms of lateness. The desk would count it as late and leave that window short. Lateness must be at least as long as the worst delay a link can add."
+ },
+ "reviewed": {
+  "by": "main session (owner-delegated): read prose, sources, comparison, outcomes",
+  "date": "2026-12-04"
+ },
+ "overlap_checked": {
+  "date": "2026-12-04",
+  "hash": "ede9e2e2e216b82c99ba1cdfe29e33a09cef1712c99b01c8f067c6733ed320ee",
+  "source": "owner-provided 1st-edition PDF, text extracted outside the repo, scanned by the main session 2026-12-04"
+ }
+}

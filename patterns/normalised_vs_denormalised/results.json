@@ -1,0 +1,245 @@
+{
+  "kind": "cost",
+  "without": "singer number in each entry, name looked up",
+  "with": "name copied into each entry",
+  "distribution": "No faults. Each case has 6 singers and 300 entries, each entry owned by a singer drawn so that every singer has at least one, and shows pages of 4 consecutive entries from a uniform start. One uniformly drawn singer changes name after half the pages. The pages per rename are 10, 1000 or 100000, each with three seeds, which change the entries, the pages and the singer. Every page view reads the singer pages it needs from the disk again: there is no cache.",
+  "metrics": [
+    {
+      "name": "reads_per_1000_views",
+      "unit": "reads",
+      "better": "lower"
+    },
+    {
+      "name": "writes_per_rename",
+      "unit": "writes",
+      "better": "lower"
+    },
+    {
+      "name": "total_storage_ops",
+      "unit": "operations",
+      "better": "lower"
+    }
+  ],
+  "arms": {
+    "without": {
+      "all": {
+        "cases": 9,
+        "correct": 9,
+        "errors": 0,
+        "acked": 303030,
+        "attempted": 303030,
+        "metrics": [
+          {
+            "name": "reads_per_1000_views",
+            "min": 7000,
+            "n": 9,
+            "median": 7109,
+            "max": 7400
+          },
+          {
+            "name": "writes_per_rename",
+            "min": 1,
+            "n": 9,
+            "median": 1,
+            "max": 1
+          },
+          {
+            "name": "total_storage_ops",
+            "min": 71,
+            "n": 9,
+            "median": 7110,
+            "max": 713831
+          }
+        ]
+      },
+      "fault": {
+        "cases": 0,
+        "correct": 0,
+        "errors": 0,
+        "acked": 0,
+        "attempted": 0,
+        "metrics": [
+          {
+            "name": "reads_per_1000_views",
+            "n": 0
+          },
+          {
+            "name": "writes_per_rename",
+            "n": 0
+          },
+          {
+            "name": "total_storage_ops",
+            "n": 0
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 9,
+        "correct": 9,
+        "errors": 0,
+        "acked": 303030,
+        "attempted": 303030,
+        "metrics": [
+          {
+            "name": "reads_per_1000_views",
+            "min": 7000,
+            "n": 9,
+            "median": 7109,
+            "max": 7400
+          },
+          {
+            "name": "writes_per_rename",
+            "min": 1,
+            "n": 9,
+            "median": 1,
+            "max": 1
+          },
+          {
+            "name": "total_storage_ops",
+            "min": 71,
+            "n": 9,
+            "median": 7110,
+            "max": 713831
+          }
+        ]
+      }
+    },
+    "with": {
+      "all": {
+        "cases": 9,
+        "correct": 9,
+        "errors": 0,
+        "acked": 303030,
+        "attempted": 303030,
+        "metrics": [
+          {
+            "name": "reads_per_1000_views",
+            "min": 4000,
+            "n": 9,
+            "median": 4000,
+            "max": 4000
+          },
+          {
+            "name": "writes_per_rename",
+            "min": 51,
+            "n": 9,
+            "median": 51,
+            "max": 51
+          },
+          {
+            "name": "total_storage_ops",
+            "min": 142,
+            "n": 9,
+            "median": 4102,
+            "max": 400102
+          }
+        ]
+      },
+      "fault": {
+        "cases": 0,
+        "correct": 0,
+        "errors": 0,
+        "acked": 0,
+        "attempted": 0,
+        "metrics": [
+          {
+            "name": "reads_per_1000_views",
+            "n": 0
+          },
+          {
+            "name": "writes_per_rename",
+            "n": 0
+          },
+          {
+            "name": "total_storage_ops",
+            "n": 0
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 9,
+        "correct": 9,
+        "errors": 0,
+        "acked": 303030,
+        "attempted": 303030,
+        "metrics": [
+          {
+            "name": "reads_per_1000_views",
+            "min": 4000,
+            "n": 9,
+            "median": 4000,
+            "max": 4000
+          },
+          {
+            "name": "writes_per_rename",
+            "min": 51,
+            "n": 9,
+            "median": 51,
+            "max": 51
+          },
+          {
+            "name": "total_storage_ops",
+            "min": 142,
+            "n": 9,
+            "median": 4102,
+            "max": 400102
+          }
+        ]
+      }
+    }
+  },
+  "claim": {
+    "ok": true,
+    "statement": "With the name copied, total storage operations were lower in 6 of 6 cases with 1000 or more views per rename, and higher in 3 of 3 cases with 10 views per rename."
+  },
+  "params": [
+    {
+      "name": "views_per_rename",
+      "rows": [
+        {
+          "value": 10,
+          "without": [
+            7200,
+            1,
+            73
+          ],
+          "with": [
+            4000,
+            51,
+            142
+          ],
+          "loses": true
+        },
+        {
+          "value": 1000,
+          "without": [
+            7109,
+            1,
+            7110
+          ],
+          "with": [
+            4000,
+            51,
+            4102
+          ],
+          "loses": false
+        },
+        {
+          "value": 100000,
+          "without": [
+            7108,
+            1,
+            710821
+          ],
+          "with": [
+            4000,
+            51,
+            400102
+          ],
+          "loses": false
+        }
+      ],
+      "claim_metric": "total_storage_ops"
+    }
+  ]
+}

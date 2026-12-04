@@ -1,0 +1,217 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "stream_table_join",
+  "scenario": "without",
+  "seed": 7,
+  "example_sha256": "639e0c95f3a249b800a33a59eb44e16349402e7543a6061fe62abe4698f24cf2",
+  "stdout": "\nwithout a table stream\n  30 ms lot A, 2 h: bill 8\n  70 ms lot B, 1 h: bill 6\n  110 ms lot B, 3 h: bill 18\n  150 ms lot C, 1 h: bill 3\n  190 ms lot B, 2 h: bill 12\n  230 ms lot A, 1 h: bill 4\n  bills charged at an out-of-date rate: 2\n",
+  "outcome": "bills charged at an out-of-date rate: 2",
+  "steps": [
+    {
+      "n": 1,
+      "at": 0,
+      "lane": "joiner",
+      "name": "send main.snapshotReq",
+      "to": "tariff",
+      "input": "{}"
+    },
+    {
+      "n": 2,
+      "at": 1,
+      "lane": "joiner",
+      "name": "deliver main.snapshotReq",
+      "to": "tariff",
+      "input": "{}"
+    },
+    {
+      "n": 3,
+      "at": 1,
+      "lane": "tariff",
+      "name": "send main.snapshotResp",
+      "to": "joiner",
+      "input": "{[4 6 3] [0 0 0]}"
+    },
+    {
+      "n": 4,
+      "at": 4,
+      "lane": "tariff",
+      "name": "deliver main.snapshotResp",
+      "to": "joiner",
+      "input": "{[4 6 3] [0 0 0]}"
+    },
+    {
+      "n": 5,
+      "at": 4,
+      "lane": "joiner",
+      "name": "mark snapshot"
+    },
+    {
+      "n": 6,
+      "at": 30,
+      "lane": "gate",
+      "name": "send main.exitEvent",
+      "to": "joiner",
+      "input": "{0 0 2}"
+    },
+    {
+      "n": 7,
+      "at": 35,
+      "lane": "gate",
+      "name": "deliver main.exitEvent",
+      "to": "joiner",
+      "input": "{0 0 2}"
+    },
+    {
+      "n": 8,
+      "at": 35,
+      "lane": "joiner",
+      "name": "mark join"
+    },
+    {
+      "n": 9,
+      "at": 35,
+      "lane": "joiner",
+      "name": "result bill",
+      "input": "exit 1 lot A 2 h at 4 = 8"
+    },
+    {
+      "n": 10,
+      "at": 70,
+      "lane": "gate",
+      "name": "send main.exitEvent",
+      "to": "joiner",
+      "input": "{1 1 1}"
+    },
+    {
+      "n": 11,
+      "at": 74,
+      "lane": "gate",
+      "name": "deliver main.exitEvent",
+      "to": "joiner",
+      "input": "{1 1 1}"
+    },
+    {
+      "n": 12,
+      "at": 74,
+      "lane": "joiner",
+      "name": "result bill",
+      "input": "exit 2 lot B 1 h at 6 = 6"
+    },
+    {
+      "n": 13,
+      "at": 90,
+      "lane": "tariff",
+      "name": "mark update"
+    },
+    {
+      "n": 14,
+      "at": 110,
+      "lane": "gate",
+      "name": "send main.exitEvent",
+      "to": "joiner",
+      "input": "{2 1 3}"
+    },
+    {
+      "n": 15,
+      "at": 116,
+      "lane": "gate",
+      "name": "deliver main.exitEvent",
+      "to": "joiner",
+      "input": "{2 1 3}"
+    },
+    {
+      "n": 16,
+      "at": 116,
+      "lane": "joiner",
+      "name": "result bill",
+      "input": "exit 3 lot B 3 h at 6 = 18"
+    },
+    {
+      "n": 17,
+      "at": 150,
+      "lane": "gate",
+      "name": "send main.exitEvent",
+      "to": "joiner",
+      "input": "{3 2 1}"
+    },
+    {
+      "n": 18,
+      "at": 158,
+      "lane": "gate",
+      "name": "deliver main.exitEvent",
+      "to": "joiner",
+      "input": "{3 2 1}"
+    },
+    {
+      "n": 19,
+      "at": 158,
+      "lane": "joiner",
+      "name": "result bill",
+      "input": "exit 4 lot C 1 h at 3 = 3"
+    },
+    {
+      "n": 20,
+      "at": 190,
+      "lane": "gate",
+      "name": "send main.exitEvent",
+      "to": "joiner",
+      "input": "{4 1 2}"
+    },
+    {
+      "n": 21,
+      "at": 197,
+      "lane": "gate",
+      "name": "deliver main.exitEvent",
+      "to": "joiner",
+      "input": "{4 1 2}"
+    },
+    {
+      "n": 22,
+      "at": 197,
+      "lane": "joiner",
+      "name": "result bill",
+      "input": "exit 5 lot B 2 h at 6 = 12"
+    },
+    {
+      "n": 23,
+      "at": 230,
+      "lane": "gate",
+      "name": "send main.exitEvent",
+      "to": "joiner",
+      "input": "{5 0 1}"
+    },
+    {
+      "n": 24,
+      "at": 232,
+      "lane": "gate",
+      "name": "deliver main.exitEvent",
+      "to": "joiner",
+      "input": "{5 0 1}"
+    },
+    {
+      "n": 25,
+      "at": 232,
+      "lane": "joiner",
+      "name": "result bill",
+      "input": "exit 6 lot A 1 h at 4 = 4"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "snapshot",
+      "first": 1,
+      "last": 7
+    },
+    {
+      "tag": "join",
+      "first": 8,
+      "last": 12
+    },
+    {
+      "tag": "update",
+      "first": 13,
+      "last": 25
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "normalised_vs_denormalised",
+  "scenario": "with",
+  "seed": 11,
+  "example_sha256": "680e4621fdb770ab929cfebd26afdcc660f25b3b17b6115b6cfe2863e89264d0",
+  "stdout": "\nwith the name copied into each entry\n  disk reads by the 1000 pages: 4000\n  disk operations for the rename: 102\n  disk operations in all: 4102\n  names shown wrong: 0\n",
+  "outcome": "names shown wrong: 0",
+  "steps": [
+    {
+      "n": 1,
+      "at": 0,
+      "lane": "register",
+      "name": "mark entries_read"
+    },
+    {
+      "n": 2,
+      "at": 0,
+      "lane": "client",
+      "name": "mark renamed"
+    },
+    {
+      "n": 3,
+      "at": 0,
+      "lane": "register",
+      "name": "mark copies_rewritten"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "entries_read",
+      "first": 1,
+      "last": 1
+    },
+    {
+      "tag": "renamed",
+      "first": 2,
+      "last": 2
+    },
+    {
+      "tag": "copies_rewritten",
+      "first": 3,
+      "last": 3
+    }
+  ]
+}

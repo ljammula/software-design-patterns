@@ -1,0 +1,239 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "tail_latency_hedging",
+  "scenario": "with",
+  "seed": 7,
+  "example_sha256": "cd0a23366098c2fec1a7e2f9dde74602ecb3b8f3bf2905747e70c2cc34d082b8",
+  "stdout": "\nwith hedging\n  page ready after 68 ms\n  backend calls: 6\n",
+  "outcome": "page ready after 68 ms",
+  "steps": [
+    {
+      "n": 1,
+      "at": 0,
+      "lane": "planner",
+      "name": "mark ask"
+    },
+    {
+      "n": 2,
+      "at": 1,
+      "lane": "planner",
+      "name": "send main.callReq",
+      "to": "replica-a",
+      "input": "{0 0}"
+    },
+    {
+      "n": 3,
+      "at": 1,
+      "lane": "planner",
+      "name": "send main.callReq",
+      "to": "replica-a",
+      "input": "{3 0}"
+    },
+    {
+      "n": 4,
+      "at": 2,
+      "lane": "planner",
+      "name": "deliver main.callReq",
+      "to": "replica-a",
+      "input": "{0 0}"
+    },
+    {
+      "n": 5,
+      "at": 2,
+      "lane": "planner",
+      "name": "deliver main.callReq",
+      "to": "replica-a",
+      "input": "{3 0}"
+    },
+    {
+      "n": 6,
+      "at": 4,
+      "lane": "planner",
+      "name": "send main.callReq",
+      "to": "replica-a",
+      "input": "{2 0}"
+    },
+    {
+      "n": 7,
+      "at": 5,
+      "lane": "planner",
+      "name": "deliver main.callReq",
+      "to": "replica-a",
+      "input": "{2 0}"
+    },
+    {
+      "n": 8,
+      "at": 7,
+      "lane": "planner",
+      "name": "send main.callReq",
+      "to": "replica-a",
+      "input": "{1 0}"
+    },
+    {
+      "n": 9,
+      "at": 7,
+      "lane": "planner",
+      "name": "send main.callReq",
+      "to": "replica-a",
+      "input": "{4 0}"
+    },
+    {
+      "n": 10,
+      "at": 8,
+      "lane": "planner",
+      "name": "deliver main.callReq",
+      "to": "replica-a",
+      "input": "{1 0}"
+    },
+    {
+      "n": 11,
+      "at": 8,
+      "lane": "planner",
+      "name": "deliver main.callReq",
+      "to": "replica-a",
+      "input": "{4 0}"
+    },
+    {
+      "n": 12,
+      "at": 18,
+      "lane": "replica-a",
+      "name": "send main.callResp",
+      "to": "planner",
+      "input": "{4 0}"
+    },
+    {
+      "n": 13,
+      "at": 19,
+      "lane": "replica-a",
+      "name": "deliver main.callResp",
+      "to": "planner",
+      "input": "{4 0}"
+    },
+    {
+      "n": 14,
+      "at": 25,
+      "lane": "replica-a",
+      "name": "send main.callResp",
+      "to": "planner",
+      "input": "{3 0}"
+    },
+    {
+      "n": 15,
+      "at": 26,
+      "lane": "replica-a",
+      "name": "send main.callResp",
+      "to": "planner",
+      "input": "{0 0}"
+    },
+    {
+      "n": 16,
+      "at": 26,
+      "lane": "replica-a",
+      "name": "deliver main.callResp",
+      "to": "planner",
+      "input": "{3 0}"
+    },
+    {
+      "n": 17,
+      "at": 27,
+      "lane": "replica-a",
+      "name": "send main.callResp",
+      "to": "planner",
+      "input": "{1 0}"
+    },
+    {
+      "n": 18,
+      "at": 27,
+      "lane": "replica-a",
+      "name": "deliver main.callResp",
+      "to": "planner",
+      "input": "{0 0}"
+    },
+    {
+      "n": 19,
+      "at": 28,
+      "lane": "replica-a",
+      "name": "deliver main.callResp",
+      "to": "planner",
+      "input": "{1 0}"
+    },
+    {
+      "n": 20,
+      "at": 36,
+      "lane": "planner",
+      "name": "mark hedge"
+    },
+    {
+      "n": 21,
+      "at": 42,
+      "lane": "planner",
+      "name": "send main.callReq",
+      "to": "replica-b",
+      "input": "{2 1}"
+    },
+    {
+      "n": 22,
+      "at": 43,
+      "lane": "planner",
+      "name": "deliver main.callReq",
+      "to": "replica-b",
+      "input": "{2 1}"
+    },
+    {
+      "n": 23,
+      "at": 67,
+      "lane": "replica-b",
+      "name": "send main.callResp",
+      "to": "planner",
+      "input": "{2 1}"
+    },
+    {
+      "n": 24,
+      "at": 68,
+      "lane": "replica-b",
+      "name": "deliver main.callResp",
+      "to": "planner",
+      "input": "{2 1}"
+    },
+    {
+      "n": 25,
+      "at": 68,
+      "lane": "planner",
+      "name": "mark ready"
+    },
+    {
+      "n": 26,
+      "at": 403,
+      "lane": "replica-a",
+      "name": "send main.callResp",
+      "to": "planner",
+      "input": "{2 0}"
+    },
+    {
+      "n": 27,
+      "at": 404,
+      "lane": "replica-a",
+      "name": "deliver main.callResp",
+      "to": "planner",
+      "input": "{2 0}"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "ask",
+      "first": 1,
+      "last": 19
+    },
+    {
+      "tag": "hedge",
+      "first": 20,
+      "last": 24
+    },
+    {
+      "tag": "ready",
+      "first": 25,
+      "last": 27
+    }
+  ]
+}

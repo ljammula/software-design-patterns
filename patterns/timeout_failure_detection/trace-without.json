@@ -1,0 +1,152 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "timeout_failure_detection",
+  "scenario": "without",
+  "seed": 7,
+  "example_sha256": "9b642eabe2f2139ed420b3b57cfd40cee274fc46aa0c2ab124d741bb81378b64",
+  "stdout": "\nwithout adaptation (fixed timeout 150 ms)\n  false suspicions while the taxi was alive: 4\n  suspicions taken back: 5\n  dead radio suspected 220 ms after it died\n",
+  "outcome": "dead radio suspected 220 ms after it died",
+  "steps": [
+    {
+      "n": 1,
+      "at": 162,
+      "lane": "dispatcher",
+      "name": "mark beat"
+    },
+    {
+      "n": 2,
+      "at": 1053,
+      "lane": "dispatcher",
+      "name": "mark suspect"
+    },
+    {
+      "n": 3,
+      "at": 1073,
+      "lane": "dispatcher",
+      "name": "mark recant"
+    },
+    {
+      "n": 4,
+      "at": 1574,
+      "lane": "dispatcher",
+      "name": "mark suspect"
+    },
+    {
+      "n": 5,
+      "at": 1623,
+      "lane": "dispatcher",
+      "name": "mark recant"
+    },
+    {
+      "n": 6,
+      "at": 1860,
+      "lane": "dispatcher",
+      "name": "mark suspect"
+    },
+    {
+      "n": 7,
+      "at": 1879,
+      "lane": "dispatcher",
+      "name": "mark recant"
+    },
+    {
+      "n": 8,
+      "at": 2175,
+      "lane": "dispatcher",
+      "name": "mark suspect"
+    },
+    {
+      "n": 9,
+      "at": 2176,
+      "lane": "dispatcher",
+      "name": "mark recant"
+    },
+    {
+      "n": 10,
+      "at": 3000,
+      "lane": "taxi",
+      "name": "crash"
+    },
+    {
+      "n": 11,
+      "at": 3043,
+      "lane": "dispatcher",
+      "name": "mark suspect"
+    },
+    {
+      "n": 12,
+      "at": 3070,
+      "lane": "dispatcher",
+      "name": "mark recant"
+    },
+    {
+      "n": 13,
+      "at": 3220,
+      "lane": "dispatcher",
+      "name": "mark suspect"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "beat",
+      "first": 1,
+      "last": 1
+    },
+    {
+      "tag": "suspect",
+      "first": 2,
+      "last": 2
+    },
+    {
+      "tag": "recant",
+      "first": 3,
+      "last": 3
+    },
+    {
+      "tag": "suspect",
+      "first": 4,
+      "last": 4
+    },
+    {
+      "tag": "recant",
+      "first": 5,
+      "last": 5
+    },
+    {
+      "tag": "suspect",
+      "first": 6,
+      "last": 6
+    },
+    {
+      "tag": "recant",
+      "first": 7,
+      "last": 7
+    },
+    {
+      "tag": "suspect",
+      "first": 8,
+      "last": 8
+    },
+    {
+      "tag": "recant",
+      "first": 9,
+      "last": 10
+    },
+    {
+      "tag": "suspect",
+      "first": 11,
+      "last": 11
+    },
+    {
+      "tag": "recant",
+      "first": 12,
+      "last": 12
+    },
+    {
+      "tag": "suspect",
+      "first": 13,
+      "last": 13
+    }
+  ]
+}

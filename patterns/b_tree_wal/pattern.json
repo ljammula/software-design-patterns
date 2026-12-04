@@ -1,0 +1,281 @@
+{
+ "id": "b_tree_wal",
+ "title": "B-tree with a write-ahead log",
+ "aliases": [
+  "WAL",
+  "journaled B-tree",
+  "redo log"
+ ],
+ "canonical": "Write-ahead logging for a B-tree",
+ "summary": "Before changing any page of a B-tree, write a log record holding the new contents of every page the change will touch, and sync it. Then change the pages. After a crash, replay the log to finish any half-done change, so a page split lands whole or not at all.",
+ "problem": "A depot indexes parcel numbers in a B-tree on disk. A full page splits: the old page shrinks, a new page appears and the parent gains a pointer. Power fails after some of those writes reached the disk and others did not. The new page has no parent, and parcels that moved into it cannot be found.",
+ "use_when": "An index or file is changed in place, and one change touches several pages that a crash could leave half written. A write must be acknowledged only when it will survive a power loss.",
+ "not_for": "Stores that never change a page in place, such as append-only logs and copy-on-write trees, where one pointer swap commits a change. Also data that may be lost in a crash, such as a cache.",
+ "cost": "Every change is written twice, once in the log and once in its page, so the bytes written more than double. The log must be synced before each acknowledgement, and it grows until old records are trimmed once their pages are safe.",
+ "breaks_when": "The disk reports a sync as done while the data still sits in a cache, so the log record is lost with the power. Or the log is trimmed before the pages it covers are safe on disk.",
+ "flow": [
+  {
+   "tag": "put",
+   "label": "A client sends a key to insert"
+  },
+  {
+   "tag": "intent_logged",
+   "label": "The server logs the new contents of every page it will change, and syncs"
+  },
+  {
+   "tag": "pages_written",
+   "label": "The pages are written in place"
+  },
+  {
+   "tag": "replayed",
+   "label": "After a crash, recovery replays the log and writes the pages again"
+  }
+ ],
+ "lanes": [
+  {
+   "name": "client",
+   "kind": "client"
+  },
+  {
+   "name": "db",
+   "kind": "node"
+  },
+  {
+   "name": "disk",
+   "kind": "storage"
+  }
+ ],
+ "confused_with": [
+  {
+   "id": "atomic_wal_commit",
+   "difference": "Atomic commit logs a decision so that several machines agree to keep or drop a change. Here one machine logs its own plan so that one change over several pages is whole after a crash."
+  },
+  {
+   "id": "lsm_tree",
+   "difference": "An LSM tree never changes a page in place; its log guards the in-memory table. A B-tree changes pages where they sit, and the log guards those multi-page changes."
+  }
+ ],
+ "requires": [],
+ "path": "storage_and_encoding",
+ "level": 2,
+ "plain": "A database keeps a sorted index in fixed-size pages on disk. One change can need several pages. Before touching them, it writes down the whole plan in a log and syncs. After a crash it reads the plan back and finishes the job.",
+ "everyday": "A builder moving a shelf of books jots the whole plan on a notice board first: which books go where. If the lights go out midway, the next person reads the board and finishes the move.",
+ "terms": [
+  "log",
+  "page",
+  "sync",
+  "torn page"
+ ],
+ "deep_dive": [
+  {
+   "point": "A torn page is why the log keeps whole pages",
+   "why": "A crash can leave a page half old and half new. A checksum detects that but cannot repair it. Because the log holds the full new page, replay overwrites the torn page with a good one. The example's pages carry a checksum."
+  },
+  {
+   "point": "Recovery must be safe to repeat",
+   "why": "A crash can strike during recovery, so replay has to give the same result however often it runs. Writing whole page images does. ARIES reaches the same end by comparing a sequence number on each page with the log record."
+  },
+  {
+   "point": "The log grows until a checkpoint",
+   "why": "Replaying from the very start is slow, and the log would fill the disk. A checkpoint forces the pages to disk and notes how much of the log can go. The example never trims, so the mechanism stays easy to see."
+  },
+  {
+   "point": "Whole-page logging is the simple form",
+   "why": "ARIES logs small changes rather than whole pages, and can undo as well as redo, so unfinished work can be rolled back. The example only redoes, because it acknowledges a key after the whole change is logged."
+  }
+ ],
+ "origin": {
+  "title": "ARIES: A Transaction Recovery Method Supporting Fine-Granularity Locking and Partial Rollbacks Using Write-Ahead Logging",
+  "authors": "C. Mohan, Don Haderle, Bruce Lindsay, Hamid Pirahesh, Peter Schwarz",
+  "year": 1992,
+  "url": "https://doi.org/10.1145/128765.128770"
+ },
+ "references": [
+  {
+   "title": "ARIES: A Transaction Recovery Method Supporting Fine-Granularity Locking and Partial Rollbacks Using Write-Ahead Logging, Mohan et al., ACM TODS 1992",
+   "url": "https://doi.org/10.1145/128765.128770",
+   "kind": "paper"
+  },
+  {
+   "title": "Organization and Maintenance of Large Ordered Indexes, Bayer and McCreight, Acta Informatica 1972",
+   "url": "https://doi.org/10.1007/BF00288683",
+   "kind": "paper"
+  },
+  {
+   "title": "Designing Data-Intensive Applications, 1st ed., ch. 3: Storage and Retrieval",
+   "url": "https://martin.kleppmann.com/",
+   "kind": "book"
+  }
+ ],
+ "chapters": {
+  "1": [
+   3
+  ]
+ },
+ "chapter_checked": [
+  {
+   "by": "main session (owner-delegated 2026-12-03), against the 1st-edition contents pages",
+   "date": "2026-12-04",
+   "edition": "1",
+   "hash": "24c9e2be14c88d04ec9bafdf0019d916054ee1d339aee6aba00c4300871a30e9"
+  }
+ ],
+ "checks": [
+  {
+   "question": "A B-tree page splits in two. How many pages does the change touch?",
+   "options": [
+    {
+     "text": "Several: the old page, the new page and the parent",
+     "correct": true,
+     "why": "The keys are divided between two pages and the parent needs a pointer to the new one."
+    },
+    {
+     "text": "One: the page that was full",
+     "correct": false,
+     "why": "The new page and the parent's pointer are also written."
+    },
+    {
+     "text": "None until the next sync",
+     "correct": false,
+     "why": "Pages are written when the change is made; a sync only makes them durable."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "Why is the log record synced before the pages are changed?",
+   "options": [
+    {
+     "text": "So a crash can never leave pages changed with no record of the plan",
+     "correct": true,
+     "why": "If the record is durable first, recovery can always finish or repeat the change."
+    },
+    {
+     "text": "Because pages cannot be written until the log is full",
+     "correct": false,
+     "why": "Nothing waits for the log to fill; only its sync matters."
+    },
+    {
+     "text": "To make the pages write faster",
+     "correct": false,
+     "why": "The extra write and sync make each change slower, not faster."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "After a crash, recovery replays the same log record twice. What happens?",
+   "options": [
+    {
+     "text": "Nothing extra: the pages hold the same contents",
+     "correct": true,
+     "why": "The record holds whole page images, so writing them again gives the same pages."
+    },
+    {
+     "text": "The key is stored twice",
+     "correct": false,
+     "why": "A page image replaces a page; it does not add to it."
+    },
+    {
+     "text": "The tree is corrupted",
+     "correct": false,
+     "why": "Whole images make replay safe to repeat, which is why the log keeps them."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "A crash tears the log record itself, half written. What should recovery do?",
+   "options": [
+    {
+     "text": "Ignore it and stop there: its checksum fails, and its key was never acknowledged",
+     "correct": true,
+     "why": "A record that is not whole was not synced, so the client never heard back, and dropping it loses nothing promised."
+    },
+    {
+     "text": "Apply the half it can read",
+     "correct": false,
+     "why": "A partly written change is the damage the log exists to prevent."
+    },
+    {
+     "text": "Stop and refuse to start",
+     "correct": false,
+     "why": "A torn last record is an ordinary crash result; recovery can carry on from the records before it."
+    }
+   ],
+   "level": 3
+  }
+ ],
+ "pitch": {
+  "prompt": "In 60 seconds, explain to a colleague why a crash in the middle of a B-tree page split loses data, and how a write-ahead log prevents it.",
+  "rubric": [
+   "Says a split changes several pages and a crash can leave only some of them on disk",
+   "Names the damage: a page no parent points to, and keys that moved into it are unreachable",
+   "Describes the log: write and sync the new pages' contents first, change the pages after, replay on recovery",
+   "Names the cost: more than twice the bytes written and a sync before each acknowledgement"
+  ]
+ },
+ "predict": {
+  "question": "Power fails mid-split, with no log. What happens to parcels already acknowledged?",
+  "options": [
+   {
+    "text": "All are found: acknowledged means safely on disk",
+    "correct": false,
+    "why": "Keys were safe before the split, but the split rewrites the old page with fewer keys, and the page they moved to may not reach disk."
+   },
+   {
+    "text": "Some are lost: a moved parcel can sit on a page no parent points to",
+    "correct": true,
+    "why": "Unsynced pages survive a crash one by one, so the old page may shrink while the new page or the parent pointer is lost."
+   },
+   {
+    "text": "All are found: recovery rebuilds the index from the pages",
+    "correct": false,
+    "why": "A plain B-tree keeps no record of what the split meant to do, so recovery has nothing to rebuild from."
+   }
+  ],
+  "why_prompt": "With the log, all 35 acknowledged parcels were found. Why?",
+  "why_answer": "The log record with all four new pages was synced before any page changed. After the crash, replay wrote those pages again, so the split was either complete or had never started."
+ },
+ "compare_why": {
+  "prompt": "The log arm wrote more than twice the bytes of the in-place arm, with about the same syncs. Where did the extra bytes go?",
+  "answer": "Each change first writes a log record holding full copies of every page it touches, then writes the pages themselves, so every page goes to disk twice. Both arms sync once per key, because the log's sync replaces the page sync as the one that makes the key safe."
+ },
+ "headline_metric": "disk_bytes_written",
+ "example": {
+  "file": "example.go",
+  "run": "go run ./patterns/b_tree_wal",
+  "trace_filter": [
+   "send",
+   "deliver",
+   "drop",
+   "crash",
+   "restart",
+   "mark"
+  ],
+  "trace_window": [
+   30,
+   60
+  ],
+  "expect": "A depot indexes 36 parcel numbers in a tiny B-tree on disk:\na page holds four keys, and a full page splits in two.\nOne parcel number is stored every 4 ms.\nThe server loses power at its 26th disk operation and restarts a moment later.\nAfterwards we reopen the disk alone\nand look up every parcel the server had acknowledged.\n\nwithout a log (pages written in place)\n  parcels acknowledged: 34\n  found after restart: 31 of 34\n  pages no parent points to: 1\n\nwith a write-ahead log\n  parcels acknowledged: 35\n  found after restart: 35 of 35\n  pages no parent points to: 0\n\nThe crash came as a page split was about to be synced.\nA split writes four pages: the old page, the new page,\nthe parent and the page that records the root.\nPages not yet synced survive a crash one by one,\nso without a log only some of the four were on disk.\nThe log holds all four new pages in one record,\nsynced before any page changes, and recovery writes them again.\n",
+  "glosses": {
+   "without a log (pages written in place)": "Each change writes its pages straight into the tree and syncs. Nothing records what the change meant to do.",
+   "with a write-ahead log": "Each change first logs the new contents of every page it will touch and syncs, then writes the pages.",
+   "parcels acknowledged: 34": "The server told the client that 34 parcel numbers were stored.",
+   "found after restart: 31 of 34": "After the restart, a lookup of each acknowledged parcel found 31. Three were lost, though the server had said they were stored.",
+   "pages no parent points to: 1": "One page is on disk but no other page points to it. The three parcels it holds cannot be reached through the tree.",
+   "parcels acknowledged: 35": "The server told the client that 35 parcel numbers were stored.",
+   "found after restart: 35 of 35": "Every acknowledged parcel was found: replaying the log finished the split that the crash interrupted.",
+   "pages no parent points to: 0": "Every page on disk is reachable from the root."
+  }
+ },
+ "reviewed": {
+  "by": "main session (owner-delegated): read prose, quiz, deep dive, code and comparison",
+  "date": "2026-12-04"
+ },
+ "overlap_checked": {
+  "date": "2026-12-04",
+  "hash": "0c5b8bc401deeb1966de3e97bf344486fe49b07848764fe24e5c4b4d0a9beb49",
+  "source": "owner-provided 1st-edition PDF, text extracted outside the repo, scanned by the main session 2026-12-04"
+ }
+}

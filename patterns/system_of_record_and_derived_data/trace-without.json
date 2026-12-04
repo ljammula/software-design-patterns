@@ -1,0 +1,251 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "system_of_record_and_derived_data",
+  "scenario": "without",
+  "seed": 7,
+  "example_sha256": "6a75c2351c9b8cad9539fae1b82051417c3ab9a298495ef28c4cb3676cc47f01",
+  "stdout": "\nwithout a change log (the app writes the database, then the search index)\n  edits confirmed to the editor: 4 of 6\n  database holds 3 items: i1 i2 i4\n  search index holds 2 entries: i1 i4\n  index matches the database: no\n",
+  "outcome": "index matches the database: no",
+  "steps": [
+    {
+      "n": 1,
+      "at": 20,
+      "lane": "editor",
+      "name": "send main.editReq",
+      "to": "app",
+      "input": "{1 i1 Blue Umbrella}"
+    },
+    {
+      "n": 2,
+      "at": 25,
+      "lane": "app",
+      "name": "send main.dbWrite",
+      "to": "db",
+      "input": "{1 i1 Blue Umbrella}"
+    },
+    {
+      "n": 3,
+      "at": 30,
+      "lane": "db",
+      "name": "mark edit_stored"
+    },
+    {
+      "n": 4,
+      "at": 30,
+      "lane": "db",
+      "name": "send main.dbAck",
+      "to": "app",
+      "input": "{1}"
+    },
+    {
+      "n": 5,
+      "at": 35,
+      "lane": "app",
+      "name": "send main.indexWrite",
+      "to": "index",
+      "input": "{i1 Blue Umbrella}"
+    },
+    {
+      "n": 6,
+      "at": 35,
+      "lane": "app",
+      "name": "send main.editAck",
+      "to": "editor",
+      "input": "{1}"
+    },
+    {
+      "n": 7,
+      "at": 40,
+      "lane": "index",
+      "name": "mark index_updated"
+    },
+    {
+      "n": 8,
+      "at": 70,
+      "lane": "editor",
+      "name": "send main.editReq",
+      "to": "app",
+      "input": "{2 i2 Red Scarf}"
+    },
+    {
+      "n": 9,
+      "at": 75,
+      "lane": "app",
+      "name": "send main.dbWrite",
+      "to": "db",
+      "input": "{2 i2 Red Scarf}"
+    },
+    {
+      "n": 10,
+      "at": 80,
+      "lane": "db",
+      "name": "send main.dbAck",
+      "to": "app",
+      "input": "{2}"
+    },
+    {
+      "n": 11,
+      "at": 83,
+      "lane": "app",
+      "name": "crash"
+    },
+    {
+      "n": 12,
+      "at": 120,
+      "lane": "editor",
+      "name": "send main.editReq",
+      "to": "app",
+      "input": "{3 i3 House Keys}"
+    },
+    {
+      "n": 13,
+      "at": 140,
+      "lane": "app",
+      "name": "restart"
+    },
+    {
+      "n": 14,
+      "at": 170,
+      "lane": "editor",
+      "name": "send main.editReq",
+      "to": "app",
+      "input": "{4 i1 Blue Golf Umbrella}"
+    },
+    {
+      "n": 15,
+      "at": 175,
+      "lane": "app",
+      "name": "send main.dbWrite",
+      "to": "db",
+      "input": "{4 i1 Blue Golf Umbrella}"
+    },
+    {
+      "n": 16,
+      "at": 180,
+      "lane": "db",
+      "name": "send main.dbAck",
+      "to": "app",
+      "input": "{4}"
+    },
+    {
+      "n": 17,
+      "at": 185,
+      "lane": "app",
+      "name": "send main.indexWrite",
+      "to": "index",
+      "input": "{i1 Blue Golf Umbrella}"
+    },
+    {
+      "n": 18,
+      "at": 185,
+      "lane": "app",
+      "name": "send main.editAck",
+      "to": "editor",
+      "input": "{4}"
+    },
+    {
+      "n": 19,
+      "at": 220,
+      "lane": "editor",
+      "name": "send main.editReq",
+      "to": "app",
+      "input": "{5 i4 Reading Glasses}"
+    },
+    {
+      "n": 20,
+      "at": 225,
+      "lane": "app",
+      "name": "send main.dbWrite",
+      "to": "db",
+      "input": "{5 i4 Reading Glasses}"
+    },
+    {
+      "n": 21,
+      "at": 230,
+      "lane": "db",
+      "name": "send main.dbAck",
+      "to": "app",
+      "input": "{5}"
+    },
+    {
+      "n": 22,
+      "at": 235,
+      "lane": "app",
+      "name": "send main.indexWrite",
+      "to": "index",
+      "input": "{i4 Reading Glasses}"
+    },
+    {
+      "n": 23,
+      "at": 235,
+      "lane": "app",
+      "name": "send main.editAck",
+      "to": "editor",
+      "input": "{5}"
+    },
+    {
+      "n": 24,
+      "at": 270,
+      "lane": "editor",
+      "name": "send main.editReq",
+      "to": "app",
+      "input": "{6 i4 Glasses In Case}"
+    },
+    {
+      "n": 25,
+      "at": 275,
+      "lane": "app",
+      "name": "send main.dbWrite",
+      "to": "db",
+      "input": "{6 i4 Glasses In Case}"
+    },
+    {
+      "n": 26,
+      "at": 280,
+      "lane": "db",
+      "name": "send main.dbAck",
+      "to": "app",
+      "input": "{6}"
+    },
+    {
+      "n": 27,
+      "at": 285,
+      "lane": "app",
+      "name": "send main.indexWrite",
+      "to": "index",
+      "input": "{i4 Glasses In Case}"
+    },
+    {
+      "n": 28,
+      "at": 285,
+      "lane": "app",
+      "name": "send main.editAck",
+      "to": "editor",
+      "input": "{6}"
+    },
+    {
+      "n": 29,
+      "at": 360,
+      "lane": "editor",
+      "name": "mark audit"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "edit_stored",
+      "first": 1,
+      "last": 6
+    },
+    {
+      "tag": "index_updated",
+      "first": 7,
+      "last": 28
+    },
+    {
+      "tag": "audit",
+      "first": 29,
+      "last": 29
+    }
+  ]
+}

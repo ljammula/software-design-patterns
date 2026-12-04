@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>{{title}}</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#map">Skip to patterns</a>
+<header class="topbar">
+  <a class="brand" href="#top">{{title}}</a>
+  <nav aria-label="Sections">{{paths_link}} <a href="#map">Patterns</a> <a href="#review" id="nav-review" hidden>Review</a> <a href="#progress" id="nav-progress" hidden>Progress</a> {{measured_link}} {{coverage_link}} {{notes_link}} {{glossary_link}}</nav>
+  {{start_link}}
+  <fieldset class="level" id="level-control" hidden>
+    <legend>Show me:</legend>
+    <label><input type="radio" name="level" value="1"> Basics</label>
+    <label><input type="radio" name="level" value="2"> Standard</label>
+    <label><input type="radio" name="level" value="3"> Deep</label>
+  </fieldset>
+</header>
+<main id="top">
+{{hero}}
+{{paths}}
+<noscript><p class="muted">Scripts add: the run stays hidden until you predict, review cards, search, and progress saved in this browser. Everything else reads without them.</p></noscript>
+<section class="map" id="map" aria-labelledby="map-h">
+  <h2 id="map-h">Patterns ({{count}} written)</h2>
+  <div class="search" id="search" hidden>
+    <label for="search-q">Search patterns</label>
+    <input type="search" id="search-q" autocomplete="off">
+    <span id="search-status" role="status" aria-live="polite"></span>
+  </div>
+  <p class="muted" id="search-planned" hidden></p>
+  {{map}}
+</section>
+<section class="band" id="review" aria-labelledby="review-h" hidden>
+  <h2 id="review-h">Review</h2>
+  <p id="review-stats"></p>
+  <p id="review-notice" class="notice" hidden></p>
+  <div id="review-app"></div>
+  <p><button type="button" id="review-start">Start review</button></p>
+</section>
+<section class="band" id="progress" aria-labelledby="progress-h" hidden>
+  <h2 id="progress-h">Progress</h2>
+  <p class="muted" id="privacy">Stored only in this browser. Nothing is sent anywhere.</p>
+  <p class="controls">
+    <button type="button" id="progress-export">Export progress</button>
+    <label class="file-button" for="progress-import">Import progress</label>
+    <input type="file" id="progress-import" accept="application/json,.json">
+    <button type="button" id="progress-erase">Erase progress</button>
+  </p>
+  <p id="progress-confirm" class="confirm" hidden></p>
+  <p id="progress-msg" role="status" aria-live="polite"></p>
+</section>
+{{units}}
+{{coverage}}
+{{measured}}
+{{notes}}
+{{glossary}}
+</main>
+{{footer}}
+<script type="application/json" id="sdp-data">{{data}}</script>
+<script src="app.js"></script>
+</body>
+</html>

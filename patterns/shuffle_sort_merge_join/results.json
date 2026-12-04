@@ -1,0 +1,240 @@
+{
+  "kind": "cost",
+  "without": "one worker compares every pair",
+  "with": "split by key, sort each share, merge",
+  "distribution": "No faults. Each case joins two inputs of n records, with n 100, 400 or 1600. The left input holds each key from 0 to n-1 once; the right input holds n records whose keys are drawn uniformly from 0 to n-1, so some repeat. The with arm splits the records over 1, 4 or 16 workers by a hash of the key; the without arm always uses one worker, which holds the whole left input and checks each right record against all of it. All nine pairs of size and workers run with two seeds. The network keeps messages in order. Comparisons count every key comparison, in sorting, merging and nested checking. Peak records are the records a worker holds at once; results are written out as they are found. The memory bound is observed over the drawn seeds, not proved: it needs an even spread of keys. The with arm holds more than the plain check at one worker, because a shuffled worker must hold both sides of its keys to sort them while the plain check streams the right input; at small n the plain check is cheap anyway, 10000 comparisons at n of 100.",
+  "metrics": [
+    {
+      "name": "comparisons",
+      "unit": "comparisons",
+      "better": "lower"
+    },
+    {
+      "name": "peak_records_per_worker",
+      "unit": "records",
+      "better": "lower"
+    }
+  ],
+  "arms": {
+    "without": {
+      "all": {
+        "cases": 18,
+        "correct": 18,
+        "errors": 0,
+        "acked": 12600,
+        "attempted": 12600,
+        "metrics": [
+          {
+            "name": "comparisons",
+            "min": 10000,
+            "n": 18,
+            "median": 160000,
+            "max": 2560000
+          },
+          {
+            "name": "peak_records_per_worker",
+            "min": 100,
+            "n": 18,
+            "median": 400,
+            "max": 1600
+          }
+        ]
+      },
+      "fault": {
+        "cases": 0,
+        "correct": 0,
+        "errors": 0,
+        "acked": 0,
+        "attempted": 0,
+        "metrics": [
+          {
+            "name": "comparisons",
+            "n": 0
+          },
+          {
+            "name": "peak_records_per_worker",
+            "n": 0
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 18,
+        "correct": 18,
+        "errors": 0,
+        "acked": 12600,
+        "attempted": 12600,
+        "metrics": [
+          {
+            "name": "comparisons",
+            "min": 10000,
+            "n": 18,
+            "median": 160000,
+            "max": 2560000
+          },
+          {
+            "name": "peak_records_per_worker",
+            "min": 100,
+            "n": 18,
+            "median": 400,
+            "max": 1600
+          }
+        ]
+      }
+    },
+    "with": {
+      "all": {
+        "cases": 18,
+        "correct": 18,
+        "errors": 0,
+        "acked": 12600,
+        "attempted": 12600,
+        "metrics": [
+          {
+            "name": "comparisons",
+            "min": 688,
+            "n": 18,
+            "median": 6348,
+            "max": 39616
+          },
+          {
+            "name": "peak_records_per_worker",
+            "min": 22,
+            "n": 18,
+            "median": 208,
+            "max": 3200
+          }
+        ]
+      },
+      "fault": {
+        "cases": 0,
+        "correct": 0,
+        "errors": 0,
+        "acked": 0,
+        "attempted": 0,
+        "metrics": [
+          {
+            "name": "comparisons",
+            "n": 0
+          },
+          {
+            "name": "peak_records_per_worker",
+            "n": 0
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 18,
+        "correct": 18,
+        "errors": 0,
+        "acked": 12600,
+        "attempted": 12600,
+        "metrics": [
+          {
+            "name": "comparisons",
+            "min": 688,
+            "n": 18,
+            "median": 6348,
+            "max": 39616
+          },
+          {
+            "name": "peak_records_per_worker",
+            "min": 22,
+            "n": 18,
+            "median": 208,
+            "max": 3200
+          }
+        ]
+      }
+    }
+  },
+  "claim": {
+    "ok": true,
+    "statement": "The with arm made at most 20 (n+m) log2(n+m) comparisons in 18 of 18 cases (worst: 51 per thousand of the bound), and no worker held more than 2 (n+m) / workers plus the largest key group records in 18 of 18 cases. Both arms produced the right rows in 18 of 18 cases. The with arm made fewer comparisons in 18 cases, and held more records per worker than the single worker in 6."
+  },
+  "params": [
+    {
+      "name": "records_per_side",
+      "rows": [
+        {
+          "value": 100,
+          "without": [
+            10000,
+            100
+          ],
+          "with": [
+            1052,
+            64
+          ],
+          "loses": false
+        },
+        {
+          "value": 400,
+          "without": [
+            160000,
+            400
+          ],
+          "with": [
+            6348,
+            208
+          ],
+          "loses": false
+        },
+        {
+          "value": 1600,
+          "without": [
+            2560000,
+            1600
+          ],
+          "with": [
+            32247,
+            845
+          ],
+          "loses": false
+        }
+      ],
+      "claim_metric": "comparisons"
+    },
+    {
+      "name": "workers",
+      "rows": [
+        {
+          "value": 1,
+          "without": [
+            160000,
+            400
+          ],
+          "with": [
+            8118,
+            800
+          ],
+          "loses": true
+        },
+        {
+          "value": 4,
+          "without": [
+            160000,
+            400
+          ],
+          "with": [
+            6348,
+            208
+          ],
+          "loses": false
+        },
+        {
+          "value": 16,
+          "without": [
+            160000,
+            400
+          ],
+          "with": [
+            4434,
+            64
+          ],
+          "loses": false
+        }
+      ],
+      "claim_metric": "peak_records_per_worker"
+    }
+  ]
+}

@@ -1,0 +1,209 @@
+{
+  "kind": "safety",
+  "without": "overwrite the sheets in place",
+  "with": "write a new folder, then move a pointer",
+  "distribution": "Each fault case crashes the job once, at a time drawn evenly from 10 to 140 ms, and restarts it a time drawn evenly from 100 to 500 ms later; after a restart the job begins again from the first sheet. Every case, with or without a crash, has the reader fetch the whole guide three times, at times drawn evenly from 250 to 1000 ms. The job normally finishes before 250 ms, so a case with no crash has no read during an update. A crash at the very start leaves nothing written, so some fault cases cannot fail. The ten no-fault cases have no crash.",
+  "metrics": [
+    {
+      "name": "messages",
+      "unit": "messages",
+      "better": "lower"
+    },
+    {
+      "name": "virtual_ms_to_new_edition",
+      "unit": "ms",
+      "better": "lower"
+    },
+    {
+      "name": "sheet_files_stored",
+      "unit": "files",
+      "better": "lower"
+    }
+  ],
+  "arms": {
+    "without": {
+      "all": {
+        "cases": 40,
+        "correct": 25,
+        "errors": 0,
+        "acked": 120,
+        "attempted": 120,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 40,
+            "n": 40,
+            "median": 44,
+            "max": 50
+          },
+          {
+            "name": "virtual_ms_to_new_edition",
+            "min": 120,
+            "n": 40,
+            "median": 388,
+            "max": 739
+          },
+          {
+            "name": "sheet_files_stored",
+            "min": 5,
+            "n": 40,
+            "median": 5,
+            "max": 5
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 15,
+        "errors": 0,
+        "acked": 90,
+        "attempted": 90,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 40,
+            "n": 30,
+            "median": 46,
+            "max": 50
+          },
+          {
+            "name": "virtual_ms_to_new_edition",
+            "min": 120,
+            "n": 30,
+            "median": 475,
+            "max": 739
+          },
+          {
+            "name": "sheet_files_stored",
+            "min": 5,
+            "n": 30,
+            "median": 5,
+            "max": 5
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 30,
+        "attempted": 30,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 40,
+            "n": 10,
+            "median": 40,
+            "max": 40
+          },
+          {
+            "name": "virtual_ms_to_new_edition",
+            "min": 121,
+            "n": 10,
+            "median": 129,
+            "max": 153
+          },
+          {
+            "name": "sheet_files_stored",
+            "min": 5,
+            "n": 10,
+            "median": 5,
+            "max": 5
+          }
+        ]
+      }
+    },
+    "with": {
+      "all": {
+        "cases": 40,
+        "correct": 40,
+        "errors": 0,
+        "acked": 120,
+        "attempted": 120,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 48,
+            "n": 40,
+            "median": 52,
+            "max": 60
+          },
+          {
+            "name": "virtual_ms_to_new_edition",
+            "min": 127,
+            "n": 40,
+            "median": 403,
+            "max": 753
+          },
+          {
+            "name": "sheet_files_stored",
+            "min": 10,
+            "n": 40,
+            "median": 10,
+            "max": 10
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 30,
+        "errors": 0,
+        "acked": 90,
+        "attempted": 90,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 48,
+            "n": 30,
+            "median": 54,
+            "max": 60
+          },
+          {
+            "name": "virtual_ms_to_new_edition",
+            "min": 127,
+            "n": 30,
+            "median": 484,
+            "max": 753
+          },
+          {
+            "name": "sheet_files_stored",
+            "min": 10,
+            "n": 30,
+            "median": 10,
+            "max": 10
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 30,
+        "attempted": 30,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 48,
+            "n": 10,
+            "median": 48,
+            "max": 48
+          },
+          {
+            "name": "virtual_ms_to_new_edition",
+            "min": 128,
+            "n": 10,
+            "median": 137,
+            "max": 159
+          },
+          {
+            "name": "sheet_files_stored",
+            "min": 10,
+            "n": 10,
+            "median": 10,
+            "max": 10
+          }
+        ]
+      }
+    }
+  }
+}

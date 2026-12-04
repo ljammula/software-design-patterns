@@ -1,0 +1,263 @@
+{
+ "id": "rolling_upgrade_compatibility",
+ "title": "Compatibility during rolling upgrades",
+ "aliases": [
+  "forward and backward compatibility",
+  "tolerant reader",
+  "mixed-version fleet"
+ ],
+ "canonical": "Rolling upgrade compatibility",
+ "summary": "While a fleet is upgraded one node at a time, old and new releases swap messages. New code must read old messages, and old code must read new ones. Skip fields you do not know, give missing fields a default, and add fields in two steps.",
+ "problem": "Three air monitors send each other readings. Release 2 adds a site field and requires it, and each release refuses any message shape it does not expect. While the operator upgrades the monitors one at a time, every message between a new and an old monitor is refused, so a third of the readings are lost.",
+ "use_when": "A service must stay up while it is upgraded node by node, and messages or stored records cross between releases. You can ship a lenient reader before the release that changes the format.",
+ "not_for": "Changes that cannot be made compatible, such as altering what a field means. For those, stop the fleet, or run old and new side by side and migrate in steps. Also small fleets that can safely stop for a moment.",
+ "cost": "Readers must be lenient, which can hide typos and bad data. Each change takes two releases: first readers that tolerate it, then senders that use it. Old fields stay for as long as any old node, or a rollback, can run.",
+ "breaks_when": "The old release was written strict, so nothing tolerates the new shape and the first upgrade breaks. Or a change alters meaning without changing shape, such as a unit, and every reader accepts it while misreading it. A rolled-back node sees newer messages.",
+ "flow": [
+  {
+   "tag": "first_upgraded",
+   "label": "The first monitor switches to release 2"
+  },
+  {
+   "tag": "cross_release",
+   "label": "A message crosses between the two releases and is read or refused"
+  },
+  {
+   "tag": "fleet_upgraded",
+   "label": "The last monitor switches and the fleet is on one release again"
+  }
+ ],
+ "lanes": [
+  {
+   "name": "m1",
+   "kind": "node"
+  },
+  {
+   "name": "m2",
+   "kind": "node"
+  },
+  {
+   "name": "m3",
+   "kind": "node"
+  }
+ ],
+ "confused_with": [
+  {
+   "id": "schema_evolution",
+   "difference": "Schema evolution is the set of encoding rules, such as tags that let a reader skip a field. This pattern is the rollout discipline that depends on those rules while two releases run at once."
+  }
+ ],
+ "requires": [
+  "schema_evolution"
+ ],
+ "path": "storage_and_encoding",
+ "level": 3,
+ "plain": "In a rolling upgrade, old and new code run side by side and swap messages. Use a tolerant reader: new code accepts old messages, and old code skips any unknown field. Then every message is read, whichever release sent it.",
+ "everyday": "A school changes its lunch form one class at a time. The new form adds a box for allergies. Cooks who skip unknown boxes, and assume none for a blank one, can read both forms all week.",
+ "terms": [
+  "rolling upgrade",
+  "tolerant reader",
+  "unknown field"
+ ],
+ "deep_dive": [
+  {
+   "point": "Compatibility runs in two directions",
+   "why": "Backward compatible means new code reads old data. Forward compatible means old code reads new data. A rolling upgrade needs both, and the second is harder because the old code is already deployed and cannot be changed."
+  },
+  {
+   "point": "Ship the tolerant reader first",
+   "why": "If the old release is strict, an extra release must first teach it to skip an unknown field. Only then can a later release add one. F1 applies the same idea to schemas: servers one state apart never break each other's data."
+  },
+  {
+   "point": "A default can mislead",
+   "why": "A missing field filled with a default is read as real data. An unset district is harmless, but a missing price read as zero is not. Choose defaults that mean unknown rather than a value."
+  },
+  {
+   "point": "A rollback is a second upgrade",
+   "why": "If release 2 is rolled back, release 1 reads messages and stored records written in the new shape. Keep the new field optional until nobody will go back."
+  }
+ ],
+ "origin": {
+  "title": "Online, Asynchronous Schema Change in F1",
+  "authors": "Ian Rae et al.",
+  "year": 2013,
+  "url": "https://www.vldb.org/pvldb/vol6/p1045-rae.pdf"
+ },
+ "references": [
+  {
+   "title": "Online, Asynchronous Schema Change in F1, Rae et al., PVLDB 2013",
+   "url": "https://www.vldb.org/pvldb/vol6/p1045-rae.pdf",
+   "kind": "paper"
+  },
+  {
+   "title": "Protocol Buffers language guide: updating a message type",
+   "url": "https://protobuf.dev/programming-guides/proto3/",
+   "kind": "vendor"
+  },
+  {
+   "title": "Designing Data-Intensive Applications, 1st ed., ch. 4: Encoding and Evolution",
+   "url": "https://martin.kleppmann.com/",
+   "kind": "book"
+  }
+ ],
+ "chapters": {
+  "1": [
+   4
+  ]
+ },
+ "chapter_checked": [
+  {
+   "by": "main session (owner-delegated 2026-12-03), against the 1st-edition contents pages",
+   "date": "2026-12-04",
+   "edition": "1",
+   "hash": "21ee6cf58b1e945dd501b44a52abbffb586cf38c9dcc2dcd60adab1ce3a2ada1"
+  }
+ ],
+ "checks": [
+  {
+   "question": "During a rolling upgrade, what must new code do with a message from the old release?",
+   "options": [
+    {
+     "text": "Refuse it, since it lacks the new field",
+     "correct": false,
+     "why": "Refusing it loses every message an old node sends until it is upgraded."
+    },
+    {
+     "text": "Read it and fill in a default for what is missing",
+     "correct": true,
+     "why": "That is backward compatibility: the new release understands the old shape."
+    },
+    {
+     "text": "Ask the sender to upgrade first",
+     "correct": false,
+     "why": "The sender cannot change until its turn comes. The new code must cope meanwhile."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "Release 1 skips unknown fields. Release 2 adds an optional one. Is the rollout safe?",
+   "options": [
+    {
+     "text": "Yes, release 1 reads release 2's messages and ignores the new field",
+     "correct": true,
+     "why": "That is forward compatibility, and the optional field keeps old messages readable too."
+    },
+    {
+     "text": "No, release 1 must be upgraded first",
+     "correct": false,
+     "why": "Release 1 already tolerates the extra field, so the order does not matter."
+    },
+    {
+     "text": "No, every field must be required",
+     "correct": false,
+     "why": "A required field is what breaks readers that never send it."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "Release 1 refuses unknown fields. How can a later release add a field safely?",
+   "options": [
+    {
+     "text": "Add it and upgrade quickly",
+     "correct": false,
+     "why": "Any message with the field reaches an old node that refuses it."
+    },
+    {
+     "text": "First ship a release that skips unknown fields, then add the field",
+     "correct": true,
+     "why": "Once no strict node is left, senders may use the new field."
+    },
+    {
+     "text": "Reuse an existing field for the new data",
+     "correct": false,
+     "why": "Old readers then read the new data as the old meaning, which fails silently."
+    }
+   ],
+   "level": 3
+  },
+  {
+   "question": "Which change can a tolerant reader not save?",
+   "options": [
+    {
+     "text": "A new optional field",
+     "correct": false,
+     "why": "A tolerant reader skips it."
+    },
+    {
+     "text": "A field that changes unit but keeps its name",
+     "correct": true,
+     "why": "Both releases accept the message and read it differently, so nothing fails loudly."
+    },
+    {
+     "text": "A removed optional field",
+     "correct": false,
+     "why": "The reader fills in a default."
+    }
+   ],
+   "level": 2
+  }
+ ],
+ "pitch": {
+  "prompt": "In 60 seconds, explain to a colleague why a rolling upgrade breaks with strict readers and how tolerant readers fix it.",
+  "rubric": [
+   "Says old and new releases run at once and exchange messages during the upgrade",
+   "Names both directions: new code reads old messages, old code skips fields it does not know",
+   "Gives a default for a missing field and says a strict old release needs a tolerant release first",
+   "Names a cost or limit, such as hidden bad data or a change of meaning that stays invisible"
+  ]
+ },
+ "predict": {
+  "question": "With strict readers, how many of the 24 readings are processed?",
+  "options": [
+   {
+    "text": "All 24: the readings mean the same in both releases",
+    "correct": false,
+    "why": "A strict reader checks the shape, not the meaning, and refuses a shape it does not expect."
+   },
+   {
+    "text": "16: monitors on different releases refuse each other's messages",
+    "correct": true,
+    "why": "Two of the four rounds fall in the mixed window, and four of the six messages in each cross releases."
+   },
+   {
+    "text": "None: the fleet stops while it is mixed",
+    "correct": false,
+    "why": "Monitors on the same release still read each other, so most of the traffic continues."
+   }
+  ],
+  "why_prompt": "Tolerant monitors processed all 24 in the same run. Why?",
+  "why_answer": "New monitors fill in the missing site field and old monitors skip the extra one. A message in either shape is then readable by both releases."
+ },
+ "example": {
+  "file": "example.go",
+  "run": "go run ./patterns/rolling_upgrade_compatibility",
+  "expect": "Three air monitors, m1 m2 m3, send each other a reading every 25 ms for four rounds.\nRelease 1 sends id and ppm. Release 2 adds a site field and reads every message as having one.\nThe operator upgrades one monitor at a time: m3 at 42 ms, m1 at 62 ms, m2 at 87 ms.\n\nwithout compatibility (strict readers)\n  messages sent: 24\n  processed: 16, rejected: 8: messages lost\n\nwith compatibility (tolerant readers)\n  messages sent: 24\n  processed: 24, rejected: 0: every message processed\n\nBetween 42 and 87 ms the fleet ran both releases at once.\nA strict reader refused a field it did not know, or a field it needed and did not get.\nA tolerant reader skipped the extra field and filled in the missing one, so nothing was refused.\n",
+  "glosses": {
+   "without compatibility (strict readers)": "Each monitor refuses any message whose fields differ from the ones its release expects.",
+   "with compatibility (tolerant readers)": "Each monitor skips fields it does not know and fills in fields it did not get.",
+   "messages sent: 24": "Three monitors send two readings each in each of four rounds.",
+   "processed: 16, rejected: 8: messages lost": "Eight messages crossed between a new and an old monitor and were refused.",
+   "processed: 24, rejected: 0: every message processed": "Every message was read, whichever release sent it and whichever received it."
+  },
+  "trace_filter": [
+   "send",
+   "result",
+   "mark"
+  ]
+ },
+ "compare_why": {
+  "prompt": "The strict arm fails in 29 of 30 upgrade cases and the tolerant arm in none. Which change to the tolerant arm would make it fail too?",
+  "answer": "Make the old release strict again. Then the old monitors refuse the new shape, as in the strict arm, and the mixed window loses messages. Tolerance is needed in both directions."
+ },
+ "reviewed": {
+  "by": "main session (owner-delegated): read prose, sources (links checked), comparison",
+  "date": "2026-12-04"
+ },
+ "overlap_checked": {
+  "date": "2026-12-04",
+  "hash": "f1004bb0966cf6668444127c7da936383253437a5dde2c47b78d42c3fbdf0a46",
+  "source": "owner-provided 1st-edition PDF, text extracted outside the repo, scanned by the main session 2026-12-04"
+ }
+}

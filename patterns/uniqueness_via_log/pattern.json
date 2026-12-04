@@ -1,0 +1,271 @@
+{
+ "id": "uniqueness_via_log",
+ "title": "Uniqueness through a single log",
+ "aliases": [
+  "uniqueness via a partitioned log",
+  "claim ordering",
+  "single-writer claim"
+ ],
+ "canonical": "Uniqueness through a single log",
+ "summary": "Decide a unique value, such as a seat or a bib number, by sending every claim for it through one log. The log is split by value, so all claims for one value land in the same partition and have one order. The first claim in that order wins, and each later claim is refused.",
+ "problem": "A fun run lets each runner pick a bib number, and no two runners may hold one. Each runner checks a replica to see that the bib is free, then asks the primary to record the claim. Two runners check before news of the first claim reaches the replica, both see the bib as free, and both are granted it.",
+ "use_when": "A value must belong to at most one claimant, such as a seat, a plot or a booking slot, and claims can arrive from many places at once. You can send all claims for one value to the same partition, and a refused claimant can try another value.",
+ "not_for": "Rules that span several values at once, such as claiming a pair of seats together: they sit in different partitions with no shared order. Nor for systems that must answer a claim while its partition is unreachable.",
+ "cost": "Every claim waits for the one partition that owns its value, so that partition limits throughput and a popular value queues behind itself. An answer takes a round trip to the log. If the partition is down, claims for its values stop.",
+ "breaks_when": "Claims for one value reach different partitions, for example after a split that moves values without moving their log, so each is decided separately. A claimant that retries after a lost reply is refused as a rival unless claims carry request ids.",
+ "flow": [
+  {
+   "tag": "claim",
+   "label": "A runner asks for a bib number"
+  },
+  {
+   "tag": "check",
+   "label": "Without a log, the runner first reads a replica to see whether the bib looks free"
+  },
+  {
+   "tag": "decide",
+   "label": "The claim is decided: recorded by the primary, or decided by its position in the log"
+  },
+  {
+   "tag": "reply",
+   "label": "Each runner is told whether it holds the bib"
+  }
+ ],
+ "lanes": [
+  {
+   "name": "runner1",
+   "kind": "client"
+  },
+  {
+   "name": "runner2",
+   "kind": "client"
+  },
+  {
+   "name": "replica",
+   "kind": "node"
+  },
+  {
+   "name": "primary",
+   "kind": "node"
+  },
+  {
+   "name": "log",
+   "kind": "storage"
+  }
+ ],
+ "confused_with": [
+  {
+   "id": "total_order_log",
+   "difference": "A total order log gives one order to every update of shared state. Here the log is split by value, and only the claims for one value need an order."
+  },
+  {
+   "id": "lost_update_guard",
+   "difference": "A guard makes a store reject a write based on a stale read, by version or compare and set. Here no check is made against stored state at all: claims are decided in one place, in order."
+  }
+ ],
+ "requires": [
+  "log_broker_offsets"
+ ],
+ "path": "derived_data",
+ "level": 3,
+ "plain": "Checking that a number is free and then claiming it leaves a gap, since two people can check at once. Instead, send every claim for a number to the same partition of a log. The first claim in the log gets the number. Later claims are refused.",
+ "everyday": "An open-air concert sells seats from one hatch. Two people call out the same seat together. The clerk notes whose request she heard first and gives the seat to that person only.",
+ "terms": [
+  "log",
+  "partition",
+  "replica",
+  "replication lag"
+ ],
+ "deep_dive": [
+  {
+   "point": "The partition key is the whole guarantee",
+   "why": "Order exists only inside one partition. If the bib number is the key, every claim for a bib meets the same order. A claim that spans two bibs has no shared order, so it needs another tool, such as a commit across partitions."
+  },
+  {
+   "point": "A claimant learns the result by waiting for the decision",
+   "why": "Appending a claim to the log is not the same as winning. A system that answers accepted at append time must later tell some claimants that they lost. This example replies only after the claim is decided."
+  },
+  {
+   "point": "Retries need request ids",
+   "why": "If a reply is lost and the runner asks again, the second claim looks like a rival and is refused, although the runner holds the bib. A request id on each claim lets the log recognise the runner and repeat the first answer."
+  },
+  {
+   "point": "A check at a lagging replica proves nothing",
+   "why": "A replica answers from state that trails the primary by the replication lag. A check against it can be right when read and wrong when the claim lands. Only a place that sees every claim in order can decide."
+  }
+ ],
+ "origin": {
+  "title": "Life beyond Distributed Transactions: an Apostate's Opinion",
+  "authors": "Pat Helland",
+  "year": 2007,
+  "url": "https://www.cidrdb.org/cidr2007/papers/cidr07p15.pdf"
+ },
+ "references": [
+  {
+   "title": "Life beyond Distributed Transactions: an Apostate's Opinion, Pat Helland, CIDR 2007",
+   "url": "https://www.cidrdb.org/cidr2007/papers/cidr07p15.pdf",
+   "kind": "paper"
+  },
+  {
+   "title": "Designing Data-Intensive Applications, 1st ed., ch. 12: The Future of Data Systems",
+   "url": "https://martin.kleppmann.com/",
+   "kind": "book"
+  }
+ ],
+ "chapters": {
+  "1": [
+   12
+  ]
+ },
+ "chapter_checked": [
+  {
+   "by": "main session (owner-delegated 2026-12-03), against the 1st-edition contents pages",
+   "date": "2026-12-04",
+   "edition": "1",
+   "hash": "7efc926145491899d586b4bb7693aa8a92ededad5be98a0abd604ba8eb83eec2"
+  }
+ ],
+ "checks": [
+  {
+   "question": "Two runners read a replica at the same moment and both see bib 12 as free. Why can both then be granted it?",
+   "options": [
+    {
+     "text": "The check does not stop a later claim, and neither runner is recorded yet",
+     "correct": true,
+     "why": "A check only reports what the replica knew then. Nothing holds the bib between the check and the claim."
+    },
+    {
+     "text": "The replica gave both runners the bib",
+     "correct": false,
+     "why": "The replica only answers questions. The primary records the claims."
+    },
+    {
+     "text": "The primary refuses claims it cannot order",
+     "correct": false,
+     "why": "In this arm the primary records every claim it is sent without checking."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "With the log, what decides which of two claims for bib 12 wins?",
+   "options": [
+    {
+     "text": "Which runner's clock showed the earlier time",
+     "correct": false,
+     "why": "Clocks on different machines can disagree. The log's own order is the one everyone sees."
+    },
+    {
+     "text": "Which claim lands first in the bib's partition",
+     "correct": true,
+     "why": "The partition gives its claims one order, and the first claim for a bib finds it free."
+    },
+    {
+     "text": "Which runner has the lower number",
+     "correct": false,
+     "why": "The runner's number plays no part. Only the order in the log matters."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "A runner wants bibs 4 and 5 together, both or neither. Why does the partitioned log not settle this?",
+   "options": [
+    {
+     "text": "The two bibs may sit in different partitions, which share no order",
+     "correct": true,
+     "why": "Each partition orders only its own claims, so nothing makes the two decisions agree."
+    },
+    {
+     "text": "The log can only hold one claim at a time",
+     "correct": false,
+     "why": "A partition holds many claims, each in its own position."
+    },
+    {
+     "text": "A refused claim cannot be asked again",
+     "correct": false,
+     "why": "A runner can always ask for another bib. The problem is deciding two at once."
+    }
+   ],
+   "level": 3
+  },
+  {
+   "question": "A runner's claim is granted, but the reply is lost, so it asks again. With no request ids, what does the log do?",
+   "options": [
+    {
+     "text": "Grants it again, since the runner is the same",
+     "correct": false,
+     "why": "Without a request id the log cannot tell a repeat from a rival."
+    },
+    {
+     "text": "Refuses it as a rival, though the runner already holds the bib",
+     "correct": true,
+     "why": "The second claim finds the bib taken, and the log cannot see it came from the owner."
+    },
+    {
+     "text": "Frees the bib and starts again",
+     "correct": false,
+     "why": "Nothing in the log frees a bib on a repeated claim."
+    }
+   ],
+   "level": 3
+  }
+ ],
+ "pitch": {
+  "prompt": "In 60 seconds, explain to a colleague why checking that a value is free before claiming it can grant it twice, and how sending claims through a partitioned log prevents that.",
+  "rubric": [
+   "Uses the bib numbers to show that two checks can both pass before either claim is recorded",
+   "Says claims for one value go to the same partition, which gives them one order, and the first wins",
+   "Names the limit: the guarantee covers one value at a time, not claims that span several partitions",
+   "Says a claimant must wait for the decision, and retries need request ids"
+  ]
+ },
+ "predict": {
+  "question": "Both runners check the replica before the first claim reaches it. Who gets bib 12?",
+  "options": [
+   {
+    "text": "Only runner 1: the first claim wins",
+    "correct": false,
+    "why": "Nothing in this arm decides a winner. The primary records every claim it is sent."
+   },
+   {
+    "text": "Both runners: each saw the bib as free",
+    "correct": true,
+    "why": "Each check ran before the replica heard of the first claim, so both claims were sent and the primary recorded both."
+   },
+   {
+    "text": "Neither: the primary spots the clash",
+    "correct": false,
+    "why": "The primary does not check. It trusts the earlier read of the replica."
+   }
+  ],
+  "why_prompt": "With the log, runner 2 asked for the same bib and was refused. What made the refusal possible?",
+  "why_answer": "Both claims went to the same partition of the log, which put one of them first. It decided the first claim, then found the bib taken when it reached the second."
+ },
+ "example": {
+  "file": "example.go",
+  "run": "go run ./patterns/uniqueness_via_log",
+  "expect": "A fun run gives each runner a bib number, and no two runners may hold the same one.\nRunner 1 asks for bib 12 at 0 ms. Runner 2 asks for bib 12 at 10 ms.\nEvery message takes 5 ms, except that the primary's updates to the replica take 40 ms.\nWe list what each runner is told, and which bibs went to more than one runner.\n\nwithout a log (a runner checks a replica, then asks the primary to record its claim)\n  runner 1: bib 12 granted\n  runner 2: bib 12 granted\n  bibs held by more than one runner: 12\n\nwith a partitioned log (each claim is decided in the order it lands in the log)\n  runner 1: bib 12 granted\n  runner 2: bib 12 refused (taken)\n  bibs held by more than one runner: none\n\nBoth runners read the replica before the primary's news of the first claim reached it.\nEach saw the bib as free, and the primary recorded both claims.\nIn the log, one claim landed first in bib 12's partition, so it was decided first.\nThe second claim found the bib taken, and nothing could grant it again.\n",
+  "glosses": {
+   "without a log (a runner checks a replica, then asks the primary to record its claim)": "Each runner reads a replica to see whether the bib is free, then sends a claim to the primary, which records it.",
+   "with a partitioned log (each claim is decided in the order it lands in the log)": "Each runner sends its claim straight to the log. The log orders the claims for a bib and decides them one at a time.",
+   "runner 2: bib 12 granted": "The replica still said the bib was free when runner 2 checked, so it claimed, and the primary recorded it.",
+   "runner 2: bib 12 refused (taken)": "Runner 2's claim landed after runner 1's in the log, so the log found the bib already taken.",
+   "bibs held by more than one runner: 12": "Two runners were told they hold bib 12, which breaks the rule that a bib belongs to one runner.",
+   "bibs held by more than one runner: none": "No bib was granted to two runners."
+  }
+ },
+ "compare_why": {
+  "prompt": "The check-then-claim arm failed in 22 of 30 fault cases. What kept it right in the other 8?",
+  "answer": "A second claim for a bib had to check the replica before news of the first claim arrived. In the 8 cases, no two runners wanted the same bib, or their claims were too far apart in time for that."
+ },
+ "reviewed": {
+  "by": "main session (owner-delegated): read prose, sources (DOIs and links checked), comparison",
+  "date": "2026-12-04"
+ },
+ "overlap_checked": {
+  "date": "2026-12-04",
+  "hash": "a62ff6d20794024aa1d9e83c285d7fb57c09c01b56244c92d95a9d79b6e39d84",
+  "source": "owner-provided 1st-edition PDF, text extracted outside the repo, scanned by the main session 2026-12-04"
+ }
+}

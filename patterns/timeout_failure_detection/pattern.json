@@ -1,0 +1,261 @@
+{
+ "id": "timeout_failure_detection",
+ "title": "Failure detection by timeout",
+ "aliases": [
+  "heartbeat timeout",
+  "adaptive failure detector",
+  "phi accrual detector"
+ ],
+ "canonical": "Failure detection by timeout",
+ "summary": "Expect a heartbeat from each machine at a steady rate. Instead of one fixed timeout, keep the recent gaps between arrivals and suspect a machine when the wait passes their mean plus a few mean deviations. The timeout stretches on noisy links and shrinks on steady ones, trading false suspicions against detection time.",
+ "problem": "A dispatcher hears from each radio taxi every 100 ms, but each message crosses a link that adds up to 200 ms of delay, so two arrivals can be 300 ms apart. With a fixed 150 ms timeout the dispatcher keeps suspecting taxis that are fine. A longer timeout stops that, but then a real failure goes unnoticed for longer.",
+ "use_when": "You must decide that a remote machine is gone from messages alone, and the delay on its link varies from link to link or from hour to hour. A wrong suspicion must be cheap to take back, because no timeout can tell a slow machine from a dead one.",
+ "not_for": "Cases where a wrong suspicion does harm that cannot be undone, such as handing a lock to a second holder. Suspicion is only a guess about the other machine, so it needs a safeguard like a fencing token. Not for links whose delay has rare huge spikes.",
+ "cost": "Each machine must send a steady stream of heartbeats, and the monitor keeps a window of recent gaps per machine. The adaptive timeout is slower than a short fixed one to notice a real failure, and it needs a bootstrap value before it has learned anything.",
+ "breaks_when": "The delay changes faster than the window can follow, for example a link that turns slow all at once, so the learned timeout is too short until the window catches up. Rare long delays also defeat a rule built on a mean and a deviation.",
+ "flow": [
+  {
+   "tag": "beat",
+   "label": "The first heartbeat from the taxi arrives and starts the monitor's timer"
+  },
+  {
+   "tag": "suspect",
+   "label": "No heartbeat arrives within the timeout, so the dispatcher suspects the taxi"
+  },
+  {
+   "tag": "recant",
+   "label": "A heartbeat arrives after a suspicion, so the dispatcher trusts the taxi again"
+  }
+ ],
+ "lanes": [
+  {
+   "name": "taxi",
+   "kind": "client"
+  },
+  {
+   "name": "dispatcher",
+   "kind": "node"
+  }
+ ],
+ "confused_with": [
+  {
+   "id": "fencing_tokens",
+   "difference": "Failure detection guesses that a holder is gone from silence and can be wrong. A fencing token makes storage refuse a stale holder's write even when the guess was wrong."
+  },
+  {
+   "id": "leader_election_consensus",
+   "difference": "Election uses timeouts to start a vote. Timeout failure detection only produces the suspicion, and says nothing about who takes over."
+  }
+ ],
+ "requires": [],
+ "path": "transactions_and_consensus",
+ "level": 1,
+ "plain": "Each machine sends a heartbeat every so often. A monitor suspects a machine has failed when the next one is late. A fixed wait fires on slow links, so the monitor learns the gaps it usually sees and waits a little longer than that.",
+ "everyday": "A parent waits for a text from a child walking home. A fixed rule of ten minutes raises the alarm on a slow day. A parent who knows the child's usual walk waits a bit past it.",
+ "terms": [
+  "false suspicion",
+  "heartbeat",
+  "timeout"
+ ],
+ "deep_dive": [
+  {
+   "point": "The phi accrual detector reports a level, not a yes or no",
+   "why": "Hayashibara and colleagues fit a distribution to the recent gaps and report phi, which grows as the current silence becomes less likely. Each caller picks its own threshold. This example uses a simpler rule, mean plus four mean deviations, that has the same shape."
+  },
+  {
+   "point": "Silence cannot tell slow from dead",
+   "why": "Chandra and Toueg call such detectors unreliable: they may suspect a live machine and later take it back. Any use must stay safe when a suspicion is wrong, or add a check at the resource, as a fencing token does."
+  },
+  {
+   "point": "The window and the bootstrap set how fast it adapts",
+   "why": "A window of 20 gaps forgets old delays but also lags behind a link that changes at once. Before it has 8 gaps the monitor waits a fixed 400 ms, so a taxi that is slow from the start can be suspected early."
+  },
+  {
+   "point": "A mean and a deviation assume a steady spread",
+   "why": "If delays are mostly small with rare large spikes, the deviation stays small and the spike still trips the timeout. The comparison shows the adaptive arm suspecting a live taxi up to 3 times in some cases."
+  }
+ ],
+ "origin": {
+  "title": "The φ Accrual Failure Detector",
+  "authors": "Naohiro Hayashibara, Xavier Défago, Rami Yared and Takuya Katayama",
+  "year": 2004,
+  "url": "https://doi.org/10.1109/RELDIS.2004.1353004"
+ },
+ "references": [
+  {
+   "title": "The φ Accrual Failure Detector, Hayashibara et al., SRDS 2004",
+   "url": "https://doi.org/10.1109/RELDIS.2004.1353004",
+   "kind": "paper"
+  },
+  {
+   "title": "Unreliable Failure Detectors for Reliable Distributed Systems, Chandra and Toueg, JACM 1996",
+   "url": "https://doi.org/10.1145/226643.226647",
+   "kind": "paper"
+  },
+  {
+   "title": "Designing Data-Intensive Applications, 1st ed., ch. 8: The Trouble with Distributed Systems",
+   "url": "https://martin.kleppmann.com/",
+   "kind": "book"
+  }
+ ],
+ "chapters": {
+  "1": [
+   8
+  ]
+ },
+ "chapter_checked": [
+  {
+   "by": "main session (owner-delegated 2026-12-03), against the 1st-edition contents pages",
+   "date": "2026-12-04",
+   "edition": "1",
+   "hash": "39b7e1ede3b86dd298fc65fafd8cbc33fe4899b8e7337bf504504f929a5fd81f"
+  }
+ ],
+ "checks": [
+  {
+   "question": "Messages arrive about 100 ms apart, but one gap was 280 ms. A fixed 150 ms timeout fires. What does that show?",
+   "options": [
+    {
+     "text": "The taxi has failed",
+     "correct": false,
+     "why": "The late message may simply have been slow. The timer cannot tell a slow message from a missing one."
+    },
+    {
+     "text": "Only that no message came within 150 ms",
+     "correct": true,
+     "why": "The timeout is a guess. The taxi may be alive with a slow link, and the next message will take the suspicion back."
+    },
+    {
+     "text": "The link has lost the message",
+     "correct": false,
+     "why": "A lost message and a late one look the same to the monitor, so it cannot say which happened."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "Recent gaps alternate 60 ms and 140 ms. What timeout does mean plus 4 mean deviations give?",
+   "options": [
+    {
+     "text": "140 ms, the longest gap",
+     "correct": false,
+     "why": "The rule adds four mean deviations to the mean, so it goes well past the longest gap seen."
+    },
+    {
+     "text": "260 ms",
+     "correct": true,
+     "why": "The mean is 100 and each gap is 40 from it, so the mean deviation is 40 and 100 plus 4 times 40 is 260."
+    },
+    {
+     "text": "100 ms, the mean",
+     "correct": false,
+     "why": "The mean alone would fire on every gap longer than average, about half of them."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "You raise a fixed timeout from 150 ms to 400 ms. What changes?",
+   "options": [
+    {
+     "text": "Fewer false suspicions, slower detection of a real failure",
+     "correct": true,
+     "why": "A longer wait lets slow messages arrive in time, and it also lets a dead taxi go unnoticed for longer."
+    },
+    {
+     "text": "Fewer false suspicions and faster detection",
+     "correct": false,
+     "why": "Waiting longer cannot detect sooner. One number trades one against the other."
+    },
+    {
+     "text": "The same false suspicions, faster detection",
+     "correct": false,
+     "why": "A longer timeout detects later, never sooner."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "The detector starts with no gaps. Why does the adaptive arm wait a fixed 400 ms at first?",
+   "options": [
+    {
+     "text": "A mean of no values is not defined, and a few early gaps can mislead",
+     "correct": true,
+     "why": "With too few gaps the mean and deviation are not trustworthy, so it uses a safe value until it has 8."
+    },
+    {
+     "text": "To save messages",
+     "correct": false,
+     "why": "The wait does not change how many messages the taxi sends."
+    },
+    {
+     "text": "Because the taxi always starts slow",
+     "correct": false,
+     "why": "Nothing about the taxi is assumed. The detector simply has nothing to learn from yet."
+    }
+   ],
+   "level": 3
+  }
+ ],
+ "pitch": {
+  "prompt": "In 60 seconds, explain to a colleague why a fixed heartbeat timeout either raises false alarms or notices failures late, and how an adaptive timeout helps.",
+  "rubric": [
+   "Says silence cannot tell a slow machine from a dead one, so every timeout is a guess",
+   "Shows that one fixed value trades false suspicions against detection time",
+   "Describes learning the recent gaps and waiting for their mean plus a few deviations",
+   "Names the cost: slower detection on noisy links and a bootstrap before it has learned"
+  ]
+ },
+ "predict": {
+  "question": "Which monitor raises false alarms while the taxi is alive?",
+  "options": [
+   {
+    "text": "The fixed 150 ms timeout",
+    "correct": true,
+    "why": "Two delays can differ by 200 ms, so an arrival gap can reach 300 ms, and 150 ms runs out on many of them."
+   },
+   {
+    "text": "The adaptive timeout",
+    "correct": false,
+    "why": "It learns that gaps reach about 300 ms and waits longer than that, so it stays quiet here."
+   },
+   {
+    "text": "Both do, the same number of times",
+    "correct": false,
+    "why": "They wait for different times, so they fire on different gaps."
+   }
+  ],
+  "why_prompt": "The adaptive monitor was quiet but noticed the dead radio later. Why?",
+  "why_answer": "It had learned that gaps can be long, so after the real failure it waited just as long before suspecting. A short fixed timeout fires fast but also fires on slow messages."
+ },
+ "example": {
+  "file": "example.go",
+  "run": "go run ./patterns/timeout_failure_detection",
+  "glosses": {
+   "without adaptation (fixed timeout 150 ms)": "The dispatcher waits 150 ms after each message and then suspects the taxi.",
+   "with adaptation (mean gap plus 4 mean deviations of the last 20 gaps)": "The dispatcher waits for the recent mean gap plus four mean deviations, so its wait follows the delays it sees.",
+   "false suspicions while the taxi was alive: 4": "Four times the dispatcher gave up on a taxi that was still sending.",
+   "false suspicions while the taxi was alive: 0": "The wait never ran out while the taxi was alive.",
+   "suspicions taken back: 5": "A late message showed the taxi was there, five times in all.",
+   "dead radio suspected 220 ms after it died": "The short timeout noticed the dead radio quickly.",
+   "dead radio suspected 313 ms after it died": "The learned timeout is longer, so it took longer to suspect the dead radio."
+  },
+  "trace_filter": [
+   "crash"
+  ],
+  "expect": "A radio taxi sends a still-here message to its dispatcher every 100 ms.\nThe dispatcher suspects the taxi when the next message is late.\nThe taxi is on the road until 3000 ms, then its radio dies.\nEach message takes 20 to 220 ms to arrive.\n\nwithout adaptation (fixed timeout 150 ms)\n  false suspicions while the taxi was alive: 4\n  suspicions taken back: 5\n  dead radio suspected 220 ms after it died\n\nwith adaptation (mean gap plus 4 mean deviations of the last 20 gaps)\n  false suspicions while the taxi was alive: 0\n  suspicions taken back: 0\n  dead radio suspected 313 ms after it died\n\nTwo delays differ by up to 200 ms, so a gap between arrivals can reach 300 ms.\nA fixed 150 ms timeout fires on those gaps while the taxi is fine.\nThe adaptive timeout grows with the gaps it has seen,\nso it stayed quiet here, and it took longer to notice the dead radio.\n"
+ },
+ "compare_why": {
+  "prompt": "A fixed timeout of 400 ms had no false suspicions at any spread, yet the adaptive arm still had some. Which arm would you choose for a link you know?",
+  "answer": "If the delay spread is known and steady, a fixed timeout above the longest gap is simple and has no false suspicions. The adaptive arm earns its place when the spread differs between links or changes over time."
+ },
+ "reviewed": {
+  "by": "main session (owner-delegated): read prose, sources (DOIs checked on Crossref), comparison",
+  "date": "2026-12-04"
+ },
+ "overlap_checked": {
+  "date": "2026-12-04",
+  "hash": "88ba3fdc4a9d5ec43f5eb3dbe62e88f16fab6c0a0b7fd423bb5de527fa024f85",
+  "source": "owner-provided 1st-edition PDF, text extracted outside the repo, scanned by the main session 2026-12-04"
+ }
+}

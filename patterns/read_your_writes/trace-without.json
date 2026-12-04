@@ -1,0 +1,168 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "read_your_writes",
+  "scenario": "without",
+  "seed": 7,
+  "example_sha256": "c397e20b551abd4b956b05007ef04b35d9fe385bd191b8b59ae62422825221b1",
+  "stdout": "\nwithout a check on the parent's own change\n  change confirmed: true (version 2)\n  reload answered by r2 with Elm St (version 1): stale\n  messages sent: 6\n",
+  "outcome": "reload answered by r2 with Elm St (version 1): stale",
+  "steps": [
+    {
+      "n": 1,
+      "at": 0,
+      "lane": "leader",
+      "name": "fault-start delay",
+      "to": "r2"
+    },
+    {
+      "n": 2,
+      "at": 0,
+      "lane": "parent",
+      "name": "mark write"
+    },
+    {
+      "n": 3,
+      "at": 0,
+      "lane": "parent",
+      "name": "send main.writeReq",
+      "to": "leader",
+      "input": "{Oak St}"
+    },
+    {
+      "n": 4,
+      "at": 1,
+      "lane": "parent",
+      "name": "deliver main.writeReq",
+      "to": "leader",
+      "input": "{Oak St}"
+    },
+    {
+      "n": 5,
+      "at": 1,
+      "lane": "leader",
+      "name": "send main.writeAck",
+      "to": "parent",
+      "input": "{2}"
+    },
+    {
+      "n": 6,
+      "at": 1,
+      "lane": "leader",
+      "name": "send main.copyReq",
+      "to": "r2",
+      "input": "{Oak St 2}"
+    },
+    {
+      "n": 7,
+      "at": 1,
+      "lane": "leader",
+      "name": "send main.copyReq",
+      "to": "r3",
+      "input": "{Oak St 2}"
+    },
+    {
+      "n": 8,
+      "at": 4,
+      "lane": "leader",
+      "name": "deliver main.writeAck",
+      "to": "parent",
+      "input": "{2}"
+    },
+    {
+      "n": 9,
+      "at": 4,
+      "lane": "parent",
+      "name": "mark write_acked"
+    },
+    {
+      "n": 10,
+      "at": 5,
+      "lane": "leader",
+      "name": "deliver main.copyReq",
+      "to": "r3",
+      "input": "{Oak St 2}"
+    },
+    {
+      "n": 11,
+      "at": 40,
+      "lane": "parent",
+      "name": "mark read"
+    },
+    {
+      "n": 12,
+      "at": 40,
+      "lane": "parent",
+      "name": "send main.readReq",
+      "to": "r2",
+      "input": "{}"
+    },
+    {
+      "n": 13,
+      "at": 46,
+      "lane": "parent",
+      "name": "deliver main.readReq",
+      "to": "r2",
+      "input": "{}"
+    },
+    {
+      "n": 14,
+      "at": 46,
+      "lane": "r2",
+      "name": "send main.readResp",
+      "to": "parent",
+      "input": "{Elm St 1}"
+    },
+    {
+      "n": 15,
+      "at": 54,
+      "lane": "r2",
+      "name": "deliver main.readResp",
+      "to": "parent",
+      "input": "{Elm St 1}"
+    },
+    {
+      "n": 16,
+      "at": 54,
+      "lane": "parent",
+      "name": "mark read_resolved"
+    },
+    {
+      "n": 17,
+      "at": 260,
+      "lane": "leader",
+      "name": "deliver main.copyReq",
+      "to": "r2",
+      "input": "{Oak St 2}"
+    },
+    {
+      "n": 18,
+      "at": 600,
+      "lane": "leader",
+      "name": "fault-end delay",
+      "to": "r2"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "write",
+      "first": 1,
+      "last": 8
+    },
+    {
+      "tag": "write_acked",
+      "first": 9,
+      "last": 10
+    },
+    {
+      "tag": "read",
+      "first": 11,
+      "last": 15
+    },
+    {
+      "tag": "read_resolved",
+      "first": 16,
+      "last": 18
+    }
+  ]
+}

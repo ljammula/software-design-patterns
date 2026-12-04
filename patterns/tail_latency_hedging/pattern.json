@@ -1,0 +1,256 @@
+{
+ "id": "tail_latency_hedging",
+ "title": "Hedged requests against tail latency",
+ "aliases": [
+  "hedged requests",
+  "backup requests"
+ ],
+ "canonical": "Hedged requests",
+ "summary": "A page that waits for k servers is as slow as the slowest one. A hedged request sends a second copy of a call once it outlasts the usual 95th percentile. The first reply wins and the other is ignored, which trims tail latency at the cost of a few extra calls.",
+ "problem": "A trip planner builds one screen by asking k timetable lookups at once and waits for every answer. If one call in a hundred stalls, a screen of 20 lookups meets a stall about once in five. The rare slowness of one server becomes the usual speed of the whole screen.",
+ "use_when": "Many calls fan out in parallel, a few are far slower than the rest, and the work is safe to run twice. Another server can answer the same call, and you can afford a few percent more load.",
+ "not_for": "Calls that change state and are not safe to repeat. Overload, where extra copies join the queue that made calls slow. Cases where both servers are slow together, since the second copy then stalls too.",
+ "cost": "About five extra calls in every hundred when stalls are rare, plus one for each stalled call. You must know the usual p95, keep a second server able to answer, and make repeats harmless. A delay set too short hedges too often and adds load.",
+ "breaks_when": "Slowness is shared by both servers, such as one slow disk, a hot key or a busy link, so the second copy stalls as well. Or the system is near capacity, so the extra calls queue behind the slow one and slow everything.",
+ "flow": [
+  {
+   "tag": "ask",
+   "label": "The planner sends every lookup to replica-a and starts a timer for each"
+  },
+  {
+   "tag": "hedge",
+   "label": "A lookup still waiting after the usual p95 gets a second copy on replica-b"
+  },
+  {
+   "tag": "ready",
+   "label": "The first reply to each lookup wins, and the screen is ready when every lookup has one"
+  }
+ ],
+ "lanes": [
+  {
+   "name": "planner",
+   "kind": "client"
+  },
+  {
+   "name": "replica-a",
+   "kind": "node"
+  },
+  {
+   "name": "replica-b",
+   "kind": "node"
+  }
+ ],
+ "confused_with": [
+  {
+   "id": "idempotent_retries",
+   "difference": "A retry waits until the first try has failed or timed out, then sends again. A hedge sends the copy while the first call is still pending, to cut the wait rather than to recover from an error."
+  },
+  {
+   "id": "load_shedding",
+   "difference": "Load shedding refuses work to protect a server that is overloaded. Hedging adds work to cut the wait, so it suits spare capacity and makes overload worse."
+  }
+ ],
+ "requires": [],
+ "path": "foundations",
+ "level": 2,
+ "plain": "A screen needs answers from many servers, so it is only as fast as the slowest one. If one call is slow, send the same call to a second server. Use whichever reply arrives first. The extra calls cost little.",
+ "everyday": "You ring five friends to settle a plan and wait until all five answer. One does not pick up. After a short wait you try a second number for that friend. Whoever answers first settles it.",
+ "terms": [
+  "hedged request",
+  "latency",
+  "percentile",
+  "tail latency"
+ ],
+ "deep_dive": [
+  {
+   "point": "Wait for the usual p95 before sending the copy",
+   "why": "Sending the copy at once doubles the load. Dean and Barroso defer it until the first call has been outstanding longer than the 95th percentile of expected latency. They report that this adds only a few percent more load while shortening the tail a great deal."
+  },
+  {
+   "point": "Hedging helps only when stalls are not shared",
+   "why": "A stall on one server is independent of the other. If both copies meet the same slow disk, hot key or busy link, the second copy is as late as the first. In this simulation, at 50 stalls per thousand copies and 20 lookups, p99 fell but did not halve."
+  },
+  {
+   "point": "Both copies may run to the end",
+   "why": "The loser is only ignored, not stopped. Reads are safe, but a write could happen twice, so the call needs a request id the server checks. The paper also describes tied requests, where each copy tells the other server and the loser is cancelled."
+  },
+  {
+   "point": "The delay must be measured",
+   "why": "A delay far below the p95 hedges most calls and doubles the load. A delay far above it sends copies after the damage is done. The planner here knows the exact p95 of healthy calls. A real system estimates it from recent measurements and keeps updating it."
+  }
+ ],
+ "origin": {
+  "title": "The Tail at Scale",
+  "authors": "Jeffrey Dean, Luiz Andre Barroso",
+  "year": 2013,
+  "url": "https://research.google/pubs/the-tail-at-scale/"
+ },
+ "references": [
+  {
+   "title": "The Tail at Scale, Jeffrey Dean and Luiz Andre Barroso, Communications of the ACM 2013",
+   "url": "https://research.google/pubs/the-tail-at-scale/",
+   "kind": "paper"
+  },
+  {
+   "title": "Designing Data-Intensive Applications, 1st ed., ch. 1: Reliable, Scalable, and Maintainable Applications",
+   "url": "https://martin.kleppmann.com/",
+   "kind": "book"
+  }
+ ],
+ "chapters": {
+  "1": [
+   1
+  ]
+ },
+ "chapter_checked": [
+  {
+   "by": "main session (owner-delegated 2026-12-03), against the 1st-edition contents pages",
+   "date": "2026-12-04",
+   "edition": "1",
+   "hash": "d50e19e921444738bd1c18f00bc765ce576157e6eb081a1c97e57c3dd2229772"
+  }
+ ],
+ "checks": [
+  {
+   "question": "A screen waits for 20 calls, and one call in 100 is slow. About how often does a screen meet a slow call?",
+   "options": [
+    {
+     "text": "About 1 screen in 100",
+     "correct": false,
+     "why": "That is the rate for one call. A screen has 20 calls, each with its own chance of being slow."
+    },
+    {
+     "text": "About 1 screen in 5",
+     "correct": true,
+     "why": "All 20 calls are fast with probability 0.99 to the power 20, about 0.82. So about 18 screens in 100 meet a slow call."
+    },
+    {
+     "text": "Never, because the calls run at the same time",
+     "correct": false,
+     "why": "Running in parallel does not remove the slow call. The screen still waits for it."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "When does a hedged request send its second copy?",
+   "options": [
+    {
+     "text": "At once, together with the first copy",
+     "correct": false,
+     "why": "That would double the load on every call, and the extra copies would mostly be wasted."
+    },
+    {
+     "text": "When the first copy has waited longer than the usual p95",
+     "correct": true,
+     "why": "Only the few calls slower than 95 in 100 get a copy, so the extra load stays small."
+    },
+    {
+     "text": "Only after the first copy fails with an error",
+     "correct": false,
+     "why": "That is a retry. A stalled call returns no error, so the planner would wait for it."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "A hedged call adds a row to a list. What keeps the list correct?",
+   "options": [
+    {
+     "text": "Nothing is needed, since the first reply cancels the other copy",
+     "correct": false,
+     "why": "The other copy still runs on its server and may add a second row."
+    },
+    {
+     "text": "The server treats a repeated request as harmless, for example by checking a request id",
+     "correct": true,
+     "why": "Both copies can reach the server, so a repeat must change nothing."
+    },
+    {
+     "text": "Hedging only the calls that are slower than p99",
+     "correct": false,
+     "why": "A later hedge reduces how many copies run but does not stop a copy from running twice."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "Stalls are common, so many calls stall on both servers. What happens to p99?",
+   "options": [
+    {
+     "text": "It stays high, because the second copy is often slow too",
+     "correct": true,
+     "why": "The first reply wins, but if both replies are slow the screen still waits for a stalled one."
+    },
+    {
+     "text": "It halves anyway, because the first reply wins",
+     "correct": false,
+     "why": "The first reply is only fast when at least one copy is healthy."
+    },
+    {
+     "text": "It drops to the median",
+     "correct": false,
+     "why": "Hedging helps the calls where the second copy is healthy. It cannot bring the tail down to the median."
+    }
+   ],
+   "level": 3
+  }
+ ],
+ "pitch": {
+  "prompt": "In 60 seconds, explain to a colleague why a screen that asks 20 servers is slow far more often than one call, and how a second copy sent after the usual p95 helps.",
+  "rubric": [
+   "States that a 20-way request meets a slow call far more often than one call does, with the 1 in 100 example",
+   "Says the copy goes out only after the first call outlasts the usual p95, so the extra load stays small",
+   "Says the first reply wins and the other is ignored",
+   "Names the limits: stalls shared by both servers, and calls that are not safe to run twice"
+  ]
+ },
+ "predict": {
+  "question": "One of 5 lookups stalls. How long does the page take without hedging?",
+  "options": [
+   {
+    "text": "About 70 ms, the speed of the healthy lookups",
+    "correct": false,
+    "why": "The page waits for every lookup, so one stalled lookup holds the whole page."
+   },
+   {
+    "text": "Several hundred ms, the time of the stalled lookup",
+    "correct": true,
+    "why": "The page is ready only when all five lookups have answered, so the slowest one sets the time."
+   },
+   {
+    "text": "It never finishes",
+    "correct": false,
+    "why": "The stalled server does answer in the end. It is only slow."
+   }
+  ],
+  "why_prompt": "With hedging, the same page was ready in about 70 ms. Why did the stall not matter?",
+  "why_answer": "After 35 ms the stalled lookup had no answer, so a second copy went to the other server. That server was healthy and answered quickly, and its reply was used. The stalled copy's late reply was ignored."
+ },
+ "example": {
+  "file": "example.go",
+  "run": "go run ./patterns/tail_latency_hedging",
+  "expect": "A trip planner builds one page by asking 5 lookups at once.\nTwo timetable servers, replica-a and replica-b, can each answer any lookup.\nThe page is ready when every lookup has an answer.\nLookup 3 happens to land on a server that is stalling.\n\nwithout hedging\n  page ready after 404 ms\n  backend calls: 5\n\nwith hedging (second copy once a lookup has waited over 35 ms, the usual p95)\n  page ready after 68 ms\n  backend calls: 6\n\nThe page waits for its slowest lookup.\nHedging sent the stalled lookup's second copy to the other server,\nwhich was not stalling, and the first reply won.\nThe price is the extra calls.\n",
+  "glosses": {
+   "without hedging": "The planner asks each lookup once and waits for all five answers.",
+   "with hedging (second copy once a lookup has waited over 35 ms, the usual p95)": "A lookup that has waited more than 35 ms, which 95 in 100 healthy lookups beat, gets a second copy on the other server.",
+   "page ready after 404 ms": "The stalled lookup took about 400 ms, and the page waited for it.",
+   "backend calls: 5": "One call per lookup, nothing extra.",
+   "page ready after 68 ms": "The second copy of the stalled lookup answered quickly, and the page used that reply.",
+   "backend calls: 6": "The five first calls plus one second copy: the price of hedging here."
+  }
+ },
+ "compare_why": {
+  "prompt": "At 50 stalls per thousand, hedging no longer halves p99 for 20 lookups. Why does a second copy stop helping as stalls get common?",
+  "answer": "The second copy helps only when it lands on a healthy server. At 50 per thousand, some lookups stall on both copies. With 20 lookups per page, enough pages meet one that the slowest hundredth of pages still waits for a stall. The p99 falls but stays high."
+ },
+ "reviewed": {
+  "by": "main session (owner-delegated): read prose, sources, comparison, outcomes",
+  "date": "2026-12-04"
+ },
+ "overlap_checked": {
+  "date": "2026-12-04",
+  "hash": "86543caa8d5251cdeae00c1d9776b177f76f88599ceae2b62beb7eb99d375624",
+  "source": "owner-provided 1st-edition PDF, text extracted outside the repo, scanned by the main session 2026-12-04"
+ }
+}

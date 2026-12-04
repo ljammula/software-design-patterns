@@ -1,0 +1,307 @@
+{
+  "kind": "cost",
+  "without": "bare append-only log, scanned back from its end",
+  "with": "hash index from key to position, with compaction",
+  "distribution": "No faults. Each case writes three records for every key: one for each key in random order, then two more drawn uniformly, so the log holds 30, 300, 3000 or 24000 records. It then looks up 200 keys drawn uniformly from the keys. A record is 40 bytes and a page 4096 bytes, so 102 records fit on a page. The log's last page is held in memory until it fills, and the whole log is written out before the lookups. The bare log reads pages from the newest backwards and stops at the first record of the key, the kindest scan that has no index. The index names the record's position, so a lookup reads one page. An index entry counts 24 bytes: the key, a position and the table's overhead, 8 bytes each. Compaction is part of the indexed arm: it rewrites the live records into a new log once the log holds twice the records it needs. Counted: the lookups' page reads; the index's memory; every page compaction reads; and every byte written over the whole run, compaction's included, which is the pages ever allocated times 4096, since old pages are never freed or reused. The lookups' page reads leave out compaction's. Each size runs with three seeds.",
+  "metrics": [
+    {
+      "name": "page_reads_per_1000_lookups",
+      "unit": "pages",
+      "better": "lower"
+    },
+    {
+      "name": "index_memory_bytes",
+      "unit": "bytes",
+      "better": "lower"
+    },
+    {
+      "name": "compaction_page_reads",
+      "unit": "pages",
+      "better": "lower"
+    },
+    {
+      "name": "bytes_written_per_1000_stored",
+      "unit": "bytes",
+      "better": "lower"
+    }
+  ],
+  "arms": {
+    "without": {
+      "all": {
+        "cases": 12,
+        "correct": 12,
+        "errors": 0,
+        "acked": 81990,
+        "attempted": 81990,
+        "metrics": [
+          {
+            "name": "page_reads_per_1000_lookups",
+            "min": 1000,
+            "n": 12,
+            "median": 1530,
+            "max": 79285
+          },
+          {
+            "name": "index_memory_bytes",
+            "min": 0,
+            "n": 12,
+            "median": 0,
+            "max": 0
+          },
+          {
+            "name": "compaction_page_reads",
+            "min": 0,
+            "n": 12,
+            "median": 0,
+            "max": 0
+          },
+          {
+            "name": "bytes_written_per_1000_stored",
+            "min": 1006,
+            "n": 12,
+            "median": 1024,
+            "max": 3413
+          }
+        ]
+      },
+      "fault": {
+        "cases": 0,
+        "correct": 0,
+        "errors": 0,
+        "acked": 0,
+        "attempted": 0,
+        "metrics": [
+          {
+            "name": "page_reads_per_1000_lookups",
+            "n": 0
+          },
+          {
+            "name": "index_memory_bytes",
+            "n": 0
+          },
+          {
+            "name": "compaction_page_reads",
+            "n": 0
+          },
+          {
+            "name": "bytes_written_per_1000_stored",
+            "n": 0
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 12,
+        "correct": 12,
+        "errors": 0,
+        "acked": 81990,
+        "attempted": 81990,
+        "metrics": [
+          {
+            "name": "page_reads_per_1000_lookups",
+            "min": 1000,
+            "n": 12,
+            "median": 1530,
+            "max": 79285
+          },
+          {
+            "name": "index_memory_bytes",
+            "min": 0,
+            "n": 12,
+            "median": 0,
+            "max": 0
+          },
+          {
+            "name": "compaction_page_reads",
+            "min": 0,
+            "n": 12,
+            "median": 0,
+            "max": 0
+          },
+          {
+            "name": "bytes_written_per_1000_stored",
+            "min": 1006,
+            "n": 12,
+            "median": 1024,
+            "max": 3413
+          }
+        ]
+      }
+    },
+    "with": {
+      "all": {
+        "cases": 12,
+        "correct": 12,
+        "errors": 0,
+        "acked": 81990,
+        "attempted": 81990,
+        "metrics": [
+          {
+            "name": "page_reads_per_1000_lookups",
+            "min": 1000,
+            "n": 12,
+            "median": 1000,
+            "max": 1000
+          },
+          {
+            "name": "index_memory_bytes",
+            "min": 240,
+            "n": 12,
+            "median": 2400,
+            "max": 192000
+          },
+          {
+            "name": "compaction_page_reads",
+            "min": 0,
+            "n": 12,
+            "median": 0,
+            "max": 312
+          },
+          {
+            "name": "bytes_written_per_1000_stored",
+            "min": 1024,
+            "n": 12,
+            "median": 1638,
+            "max": 3413
+          }
+        ]
+      },
+      "fault": {
+        "cases": 0,
+        "correct": 0,
+        "errors": 0,
+        "acked": 0,
+        "attempted": 0,
+        "metrics": [
+          {
+            "name": "page_reads_per_1000_lookups",
+            "n": 0
+          },
+          {
+            "name": "index_memory_bytes",
+            "n": 0
+          },
+          {
+            "name": "compaction_page_reads",
+            "n": 0
+          },
+          {
+            "name": "bytes_written_per_1000_stored",
+            "n": 0
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 12,
+        "correct": 12,
+        "errors": 0,
+        "acked": 81990,
+        "attempted": 81990,
+        "metrics": [
+          {
+            "name": "page_reads_per_1000_lookups",
+            "min": 1000,
+            "n": 12,
+            "median": 1000,
+            "max": 1000
+          },
+          {
+            "name": "index_memory_bytes",
+            "min": 240,
+            "n": 12,
+            "median": 2400,
+            "max": 192000
+          },
+          {
+            "name": "compaction_page_reads",
+            "min": 0,
+            "n": 12,
+            "median": 0,
+            "max": 312
+          },
+          {
+            "name": "bytes_written_per_1000_stored",
+            "min": 1024,
+            "n": 12,
+            "median": 1638,
+            "max": 3413
+          }
+        ]
+      }
+    }
+  },
+  "claim": {
+    "ok": true,
+    "statement": "The indexed arm read exactly one page per lookup in 12 of 12 cases. With 8000 keys the bare log read at least 10 times as many pages in 3 of 3 cases. The index held about 187 KB at that size, which is not claimed to be small."
+  },
+  "params": [
+    {
+      "name": "keys",
+      "rows": [
+        {
+          "value": 10,
+          "without": [
+            1000,
+            0,
+            0,
+            3413
+          ],
+          "with": [
+            1000,
+            240,
+            0,
+            3413
+          ],
+          "loses": true
+        },
+        {
+          "value": 100,
+          "without": [
+            1505,
+            0,
+            0,
+            1024
+          ],
+          "with": [
+            1000,
+            2400,
+            0,
+            1024
+          ],
+          "loses": true
+        },
+        {
+          "value": 1000,
+          "without": [
+            10645,
+            0,
+            0,
+            1024
+          ],
+          "with": [
+            1000,
+            24000,
+            38,
+            1638
+          ],
+          "loses": true
+        },
+        {
+          "value": 8000,
+          "without": [
+            76325,
+            0,
+            0,
+            1006
+          ],
+          "with": [
+            1000,
+            192000,
+            312,
+            1668
+          ],
+          "loses": true
+        }
+      ]
+    }
+  ]
+}

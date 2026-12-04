@@ -1,0 +1,259 @@
+{
+ "id": "materialised_view_maintenance",
+ "title": "Materialised view maintenance",
+ "aliases": [
+  "incremental view maintenance",
+  "maintained aggregate",
+  "stored summary"
+ ],
+ "canonical": "Materialised view maintenance",
+ "summary": "Instead of computing a total over all rows each time it is read, store the result as a materialised view. Each insert or delete adjusts the stored result by its own difference. A read becomes one lookup, and a write pays a little extra to keep the view current.",
+ "problem": "A recycling centre shows a board with the total kilos for each material. Every time the board is shown, the program adds up every delivery on record. With hundreds of deliveries and the board shown again and again, each view reads dozens of pages, and most of that work repeats the last view.",
+ "use_when": "Reads of a summary, count or total far outnumber the changes to the rows behind it, and the summary can be adjusted from each change alone. The rows are many or large, and a read must be quick.",
+ "not_for": "Data that changes more often than it is read, where the extra work on every write is never repaid. Also summaries that need more than one change to adjust, such as a median or a rank, which need the rows again.",
+ "cost": "Every write also reads and rewrites the stored view, so writes cost more, and the view takes space. It must change in the same step as the rows, or a crash between the two leaves them disagreeing. Each kind of summary needs its own rule for inserts and deletes.",
+ "breaks_when": "The view and the rows are updated in two steps and a failure falls between them, so the view is wrong until rebuilt. A rule that mishandles deletes, or a summary that cannot be adjusted from the change alone, lets the stored total drift from the truth.",
+ "flow": [
+  {
+   "tag": "weigh",
+   "label": "A delivery is weighed or voided and its delivery page is rewritten"
+  },
+  {
+   "tag": "update_view",
+   "label": "With a view, the same step reads and rewrites the stored totals by that delivery's kilos"
+  },
+  {
+   "tag": "board",
+   "label": "A board is shown: from the stored totals, or by adding up every delivery page"
+  }
+ ],
+ "lanes": [
+  {
+   "name": "client",
+   "kind": "client"
+  },
+  {
+   "name": "register",
+   "kind": "node"
+  },
+  {
+   "name": "disk",
+   "kind": "storage"
+  }
+ ],
+ "confused_with": [
+  {
+   "id": "normalised_vs_denormalised",
+   "difference": "A denormalised copy repeats one value inside each row so a row can be read alone. A view stores a summary computed from many rows."
+  },
+  {
+   "id": "column_storage",
+   "difference": "Column storage makes scanning every value of one column cheap. A view avoids the scan altogether by keeping the answer up to date."
+  }
+ ],
+ "requires": [],
+ "path": "derived_data",
+ "level": 2,
+ "plain": "A board shows totals worked out from many rows. Adding up every row at each read is slow when reads are common. Keep the totals stored instead. Each added or removed row nudges them by its own amount, so a read just fetches them.",
+ "everyday": "At a bowling night, one keeper re-adds every score card whenever asked who leads. Another keeps a running total and adjusts it after each frame. Asking is instant; each frame costs one small sum.",
+ "terms": [
+  "materialised view"
+ ],
+ "deep_dive": [
+  {
+   "point": "A delete needs the old row's contribution",
+   "why": "A total drops a voided delivery only by subtracting that delivery's own amount, so the old row is read first. Counts need care too: a group should leave the view when its last row goes, so Gupta and Mumick keep a count beside each stored result."
+  },
+  {
+   "point": "The view and the rows must change together",
+   "why": "If a crash falls between writing the delivery and writing the view, the two disagree for good. Put both writes in one atomic step, or build the view from a log of changes that can be replayed."
+  },
+  {
+   "point": "Not every summary adjusts from the change",
+   "why": "Sums and counts adjust by a difference. A maximum can be kept on insert, but when it is voided the next one needs the rows again. An average needs a sum and a count kept side by side."
+  },
+  {
+   "point": "The crossover depends on the read-to-write ratio and table size",
+   "why": "Each write pays about two extra operations. Each read saves about one operation per page of rows. With few reads, or few rows, the view loses, as the comparison shows."
+  }
+ ],
+ "origin": {
+  "title": "Maintaining Views Incrementally",
+  "authors": "Ashish Gupta, Inderpal Singh Mumick, V. S. Subrahmanian",
+  "year": 1993,
+  "url": "https://doi.org/10.1145/170035.170066"
+ },
+ "references": [
+  {
+   "title": "Maintaining Views Incrementally, Gupta, Mumick and Subrahmanian, SIGMOD 1993",
+   "url": "https://doi.org/10.1145/170035.170066",
+   "kind": "paper"
+  },
+  {
+   "title": "Designing Data-Intensive Applications, 1st ed., ch. 12: The Future of Data Systems",
+   "url": "https://martin.kleppmann.com/",
+   "kind": "book"
+  }
+ ],
+ "chapters": {
+  "1": [
+   12
+  ]
+ },
+ "chapter_checked": [
+  {
+   "by": "main session (owner-delegated 2026-12-03), against the 1st-edition contents pages",
+   "date": "2026-12-04",
+   "edition": "1",
+   "hash": "7efc926145491899d586b4bb7693aa8a92ededad5be98a0abd604ba8eb83eec2"
+  }
+ ],
+ "checks": [
+  {
+   "question": "A board is shown often and weighings are rare. What does a stored view change?",
+   "options": [
+    {
+     "text": "Each board is one read instead of a scan, and each weighing costs a little more",
+     "correct": true,
+     "why": "The totals are kept ready, so a board reads them once, while every update also adjusts them."
+    },
+    {
+     "text": "Each weighing becomes cheaper",
+     "correct": false,
+     "why": "A weighing now also reads and rewrites the stored totals, so it costs more."
+    },
+    {
+     "text": "The totals can no longer be wrong",
+     "correct": false,
+     "why": "A view that is adjusted wrongly, or not in step with the rows, gives a wrong total."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "A delivery of 12 kg of glass is voided. How is the stored glass total corrected?",
+   "options": [
+    {
+     "text": "Add up every delivery page again",
+     "correct": false,
+     "why": "That works, but it is the cost the view was meant to avoid."
+    },
+    {
+     "text": "Read the delivery's weight and subtract it from the glass total",
+     "correct": true,
+     "why": "The change alone says how much to remove, so no other rows are read."
+    },
+    {
+     "text": "Leave it: totals only grow",
+     "correct": false,
+     "why": "Then the board would show kilos that are no longer on record."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "In which workload does the view cost more disk operations in total?",
+   "options": [
+    {
+     "text": "Many updates and very few boards",
+     "correct": true,
+     "why": "Each update pays extra to adjust the view, and few reads repay it."
+    },
+    {
+     "text": "Few updates and very many boards",
+     "correct": false,
+     "why": "Each board saves a scan, so many boards repay the extra at once."
+    },
+    {
+     "text": "A very large table with many boards",
+     "correct": false,
+     "why": "A large table makes each scan longer, which favours the view."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "The centre crashes after writing a delivery page but before writing the view page. What is wrong afterwards?",
+   "options": [
+    {
+     "text": "Nothing: the view is rebuilt on its own",
+     "correct": false,
+     "why": "Nothing rebuilds it unless the design does so."
+    },
+    {
+     "text": "The board omits that delivery until the view is rebuilt, unless both writes are one atomic step",
+     "correct": true,
+     "why": "The rows and the view are separate pages, so a crash between them leaves them disagreeing."
+    },
+    {
+     "text": "The delivery page is lost",
+     "correct": false,
+     "why": "The delivery page was written. It is the view that fell behind."
+    }
+   ],
+   "level": 3
+  }
+ ],
+ "pitch": {
+  "prompt": "In 60 seconds, explain to a colleague when it pays to store a total and adjust it at each write instead of adding up all the rows at each read.",
+  "rubric": [
+   "Uses the recycling board to show that recomputing repeats the same work on every read",
+   "Says each insert or delete adjusts the stored total by its own amount, and a delete needs the old row's amount",
+   "Gives the cost: every write does extra work, so the view loses when reads are rare or the table is small",
+   "Says the rows and the view must change together, or a crash leaves them different"
+  ]
+ },
+ "predict": {
+  "question": "Without a view, how many disk reads does one board need?",
+  "options": [
+   {
+    "text": "One: the totals are stored",
+    "correct": false,
+    "why": "That is the view arm. Without a view nothing stores the totals."
+   },
+   {
+    "text": "One for every page of deliveries",
+    "correct": true,
+    "why": "A material's deliveries are spread over all the pages, so a board reads every page and adds up the live rows."
+   },
+   {
+    "text": "One for each of the five materials",
+    "correct": false,
+    "why": "A material has no page of its own, so its total cannot be read from one place."
+   }
+  ],
+  "why_prompt": "With the view, a board cost one read, yet the 50 updates cost twice as much. Why?",
+  "why_answer": "Each update also reads and rewrites the stored totals, which raises its work from 2 operations to 4. The boards saved far more than the updates paid."
+ },
+ "example": {
+  "file": "example.go",
+  "run": "go run ./patterns/materialised_view_maintenance",
+  "trace_filter": [
+   "mark"
+  ],
+  "expect": "A recycling centre weighs each delivery and stores it on a page of 8 deliveries.\nA board shows the total kilos for each of 5 materials.\nThere are 256 deliveries on record. Then 50 more are weighed or voided,\nand the board is shown 200 times, in a mixed order.\n\nwithout a view (each board adds up every delivery page)\n  disk operations for the 200 boards: 7043\n  disk operations for the 50 updates: 100\n  disk operations in all: 7143\n  boards showing a wrong total: 0\n\nwith a view (the totals are stored and adjusted at each update)\n  disk operations for the 200 boards: 200\n  disk operations for the 50 updates: 200\n  disk operations in all: 400\n  boards showing a wrong total: 0\n\nA board needs one read per delivery page without the view, and one read with it.\nWith the view, every weighing or void also reads and rewrites the stored totals.\nThe view moves work from the many reads to the fewer updates.\n",
+  "glosses": {
+   "without a view (each board adds up every delivery page)": "Totals are worked out from scratch at each board: every delivery page is read and added up.",
+   "with a view (the totals are stored and adjusted at each update)": "The totals sit on one stored page. Each weighing or void adjusts it, and a board just reads it.",
+   "disk operations for the 200 boards: 7043": "Each board read every delivery page, about 35 reads, so 200 boards cost thousands of reads.",
+   "disk operations for the 200 boards: 200": "One read of the stored totals per board.",
+   "disk operations for the 50 updates: 100": "Each update read and rewrote one delivery page: two operations.",
+   "disk operations for the 50 updates: 200": "Each update also read and rewrote the stored totals: four operations.",
+   "boards showing a wrong total: 0": "Every board matched the true total of the deliveries not voided at that moment."
+  }
+ },
+ "compare_why": {
+  "prompt": "The view lost at 2 boards per 100 updates on the smaller tables. What would move that break-even point to fewer boards?",
+  "answer": "A bigger table. A board without the view reads every delivery page, so more deliveries mean more pages to scan, while the view's extra cost stays at two operations per update."
+ },
+ "headline_metric": "total_disk_ops",
+ "reviewed": {
+  "by": "main session (owner-delegated): read prose, sources (DOIs and links checked), comparison",
+  "date": "2026-12-04"
+ },
+ "overlap_checked": {
+  "date": "2026-12-04",
+  "hash": "dfad6f9734e79e480736f7aa74e36efffe2ecbed07206ae8c98a861ebe7aaf06",
+  "source": "owner-provided 1st-edition PDF, text extracted outside the repo, scanned by the main session 2026-12-04"
+ }
+}

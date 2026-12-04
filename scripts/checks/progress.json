@@ -1,0 +1,86 @@
+[
+ {
+  "expectText": {
+   "selector": "#privacy",
+   "includes": "Stored only in this browser. Nothing is sent anywhere."
+  }
+ },
+ {
+  "click": "#hero input[type=radio][value=\"2\"]"
+ },
+ {
+  "click": "#hero button[data-sure=\"1\"]"
+ },
+ {
+  "expectText": {
+   "selector": "#progress-msg",
+   "includes": "sdp-review and sdp-learn"
+  }
+ },
+ {
+  "click": "#cmp-quorum_reads_writes"
+ },
+ {
+  "reload": true
+ },
+ {
+  "expectHidden": "#cmp-quorum_reads_writes:not(:checked)"
+ },
+ {
+  "click": "#progress-export"
+ },
+ {
+  "expectText": {
+   "selector": "#progress-msg",
+   "includes": "Exported patterns-progress.json."
+  }
+ },
+ {
+  "click": "#progress-erase"
+ },
+ {
+  "expectText": {
+   "selector": "#progress-confirm",
+   "includes": "Erase 1 answer stored in this browser, and any kept -corrupt copies?"
+  }
+ },
+ {
+  "screenshot": "/tmp/sdp-shots/erase-confirm.png"
+ },
+ {
+  "click": "#progress-confirm button:nth-of-type(3)"
+ },
+ {
+  "expectText": {
+   "selector": "#progress-msg",
+   "includes": "Progress erased from this browser."
+  }
+ },
+ {
+  "expectFocusWithin": "#progress-msg"
+ },
+ {
+  "expectHidden": "#hero .reveal[tabindex]"
+ },
+ {
+  "expectHidden": "#cmp-quorum_reads_writes:checked"
+ },
+ {
+  "expectHidden": "#hero .verdict"
+ },
+ {
+  "expectText": {
+   "selector": "#hero .predict-form",
+   "includes": "Run it, I'm sure"
+  }
+ },
+ {
+  "reload": true
+ },
+ {
+  "expectText": {
+   "selector": "#hero .predict-form",
+   "includes": "Run it, I'm guessing"
+  }
+ }
+]

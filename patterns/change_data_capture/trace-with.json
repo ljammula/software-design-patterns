@@ -1,0 +1,202 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "change_data_capture",
+  "scenario": "with",
+  "seed": 7,
+  "example_sha256": "e06750f84c790d3aeec86ba3286ec4c965fb1d2388411efbf1da64a219aeb46c",
+  "stdout": "\nwith a change log\n  price in the database: 15\n  price in the cache: 15\n  cache agrees with the database: true\n",
+  "outcome": "cache agrees with the database: true",
+  "steps": [
+    {
+      "n": 1,
+      "at": 0,
+      "lane": "clerk1",
+      "name": "mark write"
+    },
+    {
+      "n": 2,
+      "at": 0,
+      "lane": "clerk1",
+      "name": "send main.dbWrite",
+      "to": "database",
+      "input": "{15}"
+    },
+    {
+      "n": 3,
+      "at": 0,
+      "lane": "cache",
+      "name": "send main.pull",
+      "to": "database",
+      "input": "{0}"
+    },
+    {
+      "n": 4,
+      "at": 5,
+      "lane": "clerk2",
+      "name": "send main.dbWrite",
+      "to": "database",
+      "input": "{14}"
+    },
+    {
+      "n": 5,
+      "at": 5,
+      "lane": "database",
+      "name": "send main.changes",
+      "to": "cache",
+      "input": "{[]}"
+    },
+    {
+      "n": 6,
+      "at": 7,
+      "lane": "database",
+      "name": "mark db_commit"
+    },
+    {
+      "n": 7,
+      "at": 50,
+      "lane": "cache",
+      "name": "send main.pull",
+      "to": "database",
+      "input": "{0}"
+    },
+    {
+      "n": 8,
+      "at": 55,
+      "lane": "database",
+      "name": "send main.changes",
+      "to": "cache",
+      "input": "{[{1 14} {2 15}]}"
+    },
+    {
+      "n": 9,
+      "at": 60,
+      "lane": "cache",
+      "name": "mark cache_update"
+    },
+    {
+      "n": 10,
+      "at": 100,
+      "lane": "cache",
+      "name": "send main.pull",
+      "to": "database",
+      "input": "{2}"
+    },
+    {
+      "n": 11,
+      "at": 105,
+      "lane": "database",
+      "name": "send main.changes",
+      "to": "cache",
+      "input": "{[]}"
+    },
+    {
+      "n": 12,
+      "at": 150,
+      "lane": "cache",
+      "name": "send main.pull",
+      "to": "database",
+      "input": "{2}"
+    },
+    {
+      "n": 13,
+      "at": 155,
+      "lane": "database",
+      "name": "send main.changes",
+      "to": "cache",
+      "input": "{[]}"
+    },
+    {
+      "n": 14,
+      "at": 200,
+      "lane": "cache",
+      "name": "send main.pull",
+      "to": "database",
+      "input": "{2}"
+    },
+    {
+      "n": 15,
+      "at": 205,
+      "lane": "database",
+      "name": "send main.changes",
+      "to": "cache",
+      "input": "{[]}"
+    },
+    {
+      "n": 16,
+      "at": 250,
+      "lane": "cache",
+      "name": "send main.pull",
+      "to": "database",
+      "input": "{2}"
+    },
+    {
+      "n": 17,
+      "at": 255,
+      "lane": "database",
+      "name": "send main.changes",
+      "to": "cache",
+      "input": "{[]}"
+    },
+    {
+      "n": 18,
+      "at": 300,
+      "lane": "cache",
+      "name": "send main.pull",
+      "to": "database",
+      "input": "{2}"
+    },
+    {
+      "n": 19,
+      "at": 305,
+      "lane": "database",
+      "name": "send main.changes",
+      "to": "cache",
+      "input": "{[]}"
+    },
+    {
+      "n": 20,
+      "at": 350,
+      "lane": "cache",
+      "name": "send main.pull",
+      "to": "database",
+      "input": "{2}"
+    },
+    {
+      "n": 21,
+      "at": 355,
+      "lane": "database",
+      "name": "send main.changes",
+      "to": "cache",
+      "input": "{[]}"
+    },
+    {
+      "n": 22,
+      "at": 400,
+      "lane": "cache",
+      "name": "mark settled"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "write",
+      "first": 1,
+      "last": 5
+    },
+    {
+      "tag": "db_commit",
+      "first": 6,
+      "last": 8
+    },
+    {
+      "tag": "cache_update",
+      "first": 9,
+      "last": 21
+    },
+    {
+      "tag": "settled",
+      "first": 22,
+      "last": 22
+    }
+  ]
+}

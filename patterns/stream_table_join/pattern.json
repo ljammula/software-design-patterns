@@ -1,0 +1,265 @@
+{
+ "id": "stream_table_join",
+ "title": "Stream-table join",
+ "aliases": [
+  "stream enrichment",
+  "KStream-KTable join",
+  "table lookup join"
+ ],
+ "canonical": "Stream-table join",
+ "summary": "Join a stream of events with a table by keeping a local copy of the table inside the stream processor. Load it from a snapshot, then update it from the table's change log as changes arrive. Each event is joined with the version of the table that is current when it is processed.",
+ "problem": "A car park company bills each car when it leaves. The billing service reads the table of hourly rates once, at the start, and joins every exit with that copy. When one lot's rate rises part way through, nothing tells the service. Every car leaving after the change is billed at the old rate.",
+ "use_when": "Each event needs facts from a table that changes slowly compared with the events, such as rates, accounts or product details. You want the lookup to be local and fast, and a copy that trails the table by a short delay is acceptable.",
+ "not_for": "Tables too large for the processor's memory or disk, or events that must see a change within a single message delay. A lookup in the live table is simpler when the table is small and the number of events is low.",
+ "cost": "The processor stores a copy of the table and applies every change, even for rows no event uses. Starting a copy needs a snapshot plus the change log from that point. Joins reflect the table only up to the last change delivered, so they lag by the delivery delay.",
+ "breaks_when": "A change reaches the processor after an event that should have seen it, because the two travel separately, so that event joins the old row. A lost or repeated change leaves the copy wrong unless changes carry versions. Replaying old events later joins them with today's table.",
+ "flow": [
+  {
+   "tag": "snapshot",
+   "label": "The service reads the whole rate table once, at the start"
+  },
+  {
+   "tag": "join",
+   "label": "Each exit joins the rate in the service's copy and is billed"
+  },
+  {
+   "tag": "update",
+   "label": "A rate changes in the table; with a stream, the table publishes the change"
+  }
+ ],
+ "lanes": [
+  {
+   "name": "gate",
+   "kind": "client"
+  },
+  {
+   "name": "tariff",
+   "kind": "storage"
+  },
+  {
+   "name": "joiner",
+   "kind": "node"
+  }
+ ],
+ "confused_with": [
+  {
+   "id": "change_data_capture",
+   "difference": "Change capture is the feed of changes out of a database. A stream-table join is one use of that feed: the processor applies it to a local table and joins events against it."
+  },
+  {
+   "id": "shuffle_sort_merge_join",
+   "difference": "A sort-merge join matches two finite inputs in a batch. A stream-table join matches an unending stream of events against a table that keeps changing."
+  }
+ ],
+ "requires": [
+  "change_data_capture"
+ ],
+ "path": "derived_data",
+ "level": 2,
+ "plain": "A stream processor joins each event with a table. Read the table once and later changes are missed. Instead, keep a local copy and update it from the table's change log. Each event then joins the version that is current.",
+ "everyday": "A tram conductor sells tickets from a fare card. When a fare changes, a runner brings a note and she corrects her card at once. Each rider pays the fare on her card as they board.",
+ "terms": [
+  "change log",
+  "join",
+  "log",
+  "stream processor",
+  "version"
+ ],
+ "deep_dive": [
+  {
+   "point": "Versions make the start safe",
+   "why": "The snapshot and the change stream overlap in time. If each row has a version and a change replaces a row only when its version is higher, a change that arrives before the snapshot, after it, or twice still leaves the newest value."
+  },
+  {
+   "point": "Current depends on time, not on arrival",
+   "why": "Events and changes travel on different paths, so an event can join an old row while its change is still in flight. Stream processors such as Kafka Streams line inputs up by timestamp before joining. This simulation keeps every change well clear of every exit."
+  },
+  {
+   "point": "A later replay joins today's table",
+   "why": "The join uses the table as it is when the event is processed. Replaying old events months later gives them today's rates. A table that keeps old rows by time, and joins on the event's time, gives the answer of the day."
+  },
+  {
+   "point": "Compare with a lookup in the live table",
+   "why": "Calling the table for every event is always current, but adds a round trip and load per event and fails when the table is down. A local copy trades a short lag for speed and independence."
+  }
+ ],
+ "origin": {
+  "title": "Streams and Tables: Two Sides of the Same Coin",
+  "authors": "Matthias J. Sax, Guozhang Wang, Matthias Weidlich, Johann-Christoph Freytag",
+  "year": 2018,
+  "url": "https://doi.org/10.1145/3242153.3242155"
+ },
+ "references": [
+  {
+   "title": "Streams and Tables: Two Sides of the Same Coin, Sax et al., BIRTE 2018",
+   "url": "https://doi.org/10.1145/3242153.3242155",
+   "kind": "paper"
+  },
+  {
+   "title": "Apache Kafka Streams documentation: joining streams and tables",
+   "url": "https://kafka.apache.org/documentation/streams/developer-guide/dsl-api.html#joining",
+   "kind": "vendor"
+  },
+  {
+   "title": "Designing Data-Intensive Applications, 1st ed., ch. 11: Stream Processing",
+   "url": "https://martin.kleppmann.com/",
+   "kind": "book"
+  }
+ ],
+ "chapters": {
+  "1": [
+   11
+  ]
+ },
+ "chapter_checked": [
+  {
+   "by": "main session (owner-delegated 2026-12-03), against the 1st-edition contents pages",
+   "date": "2026-12-04",
+   "edition": "1",
+   "hash": "4462cd625190722fcae803165c4cef5b3c0bb08aaa4d265ca6826f7af4137577"
+  }
+ ],
+ "checks": [
+  {
+   "question": "A service reads a rate table once and bills exits for an hour. Why are late exits billed at an old rate?",
+   "options": [
+    {
+     "text": "Nothing tells the service when the table changes",
+     "correct": true,
+     "why": "Its copy stays as it was at the first read, however often the table changes afterwards."
+    },
+    {
+     "text": "The table refuses a second read",
+     "correct": false,
+     "why": "The table would answer again. The service simply never asks."
+    },
+    {
+     "text": "Exits reach the service out of order",
+     "correct": false,
+     "why": "The order of exits does not change which rate the copy holds."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "A rate change reaches the service before its snapshot, and the snapshot holds an older version. What does the service keep?",
+   "options": [
+    {
+     "text": "The snapshot's rate, because it arrived last",
+     "correct": false,
+     "why": "Arrival order says nothing about which is newer; the version does."
+    },
+    {
+     "text": "The change's rate, because its version is higher",
+     "correct": true,
+     "why": "A row is replaced only by a higher version, so the older snapshot entry is ignored."
+    },
+    {
+     "text": "Neither: it asks the table again",
+     "correct": false,
+     "why": "The versions already settle it, so no extra request is needed."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "Why is a local table copy faster than a lookup in the live table for each exit?",
+   "options": [
+    {
+     "text": "It is always newer than the live table",
+     "correct": false,
+     "why": "A copy trails the table by the time changes take to arrive."
+    },
+    {
+     "text": "It holds only the rows that changed",
+     "correct": false,
+     "why": "It holds every row, and the changes keep it current."
+    },
+    {
+     "text": "There is no network round trip per exit",
+     "correct": true,
+     "why": "The rate is read from the processor's own memory, so the cost of a lookup is paid once at the start, not for every event."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "A change is made 3 ms before an exit, but its message is still travelling when the exit arrives. Which rate does the exit get?",
+   "options": [
+    {
+     "text": "The new rate, because the change happened first",
+     "correct": false,
+     "why": "The copy holds only what has arrived, so it cannot know about a change still on the way."
+    },
+    {
+     "text": "The old rate, unless the processor holds the exit until the table's changes have caught up to its time",
+     "correct": true,
+     "why": "Waiting until the table feed has passed the exit's timestamp is how such processors keep the join right, at the cost of delay."
+    },
+    {
+     "text": "An error, because the table and the stream disagree",
+     "correct": false,
+     "why": "Nothing detects the disagreement. The join just uses what the copy holds."
+    }
+   ],
+   "level": 3
+  }
+ ],
+ "pitch": {
+  "prompt": "In 60 seconds, explain to a colleague why joining events with a table read once goes stale, and how a local copy fed by the table's change log fixes it.",
+  "rubric": [
+   "Uses the car park rates to show that events after a change get the old rate",
+   "Says the processor starts from a snapshot and then applies each change from the table's change log",
+   "Says versions make a snapshot and a change that cross, or repeat, harmless",
+   "Names the limits: the copy lags, and events joined too early see the old row"
+  ]
+ },
+ "predict": {
+  "question": "Lot B's rate rises at 90 ms. Which rate does a 110 ms exit pay?",
+  "options": [
+   {
+    "text": "9: the billing service sees the table change",
+    "correct": false,
+    "why": "Without a stream nothing tells the service. It still holds the rate it read at the start."
+   },
+   {
+    "text": "6: the rate the service read at the start",
+    "correct": true,
+    "why": "The service read the table once at 0 ms and never again, so its copy still holds lot B's old rate."
+   },
+   {
+    "text": "No bill: the rate is unknown after a change",
+    "correct": false,
+    "why": "The copy never loses a rate. It stays as it was, so the exit is billed, at the old rate."
+   }
+  ],
+  "why_prompt": "With the table stream, the 110 ms exit paid 27. Where did the service get the new rate?",
+  "why_answer": "The table published its change to the service at 90 ms. The service replaced lot B's rate in its own copy, so the exit joined the new rate with no call to the table."
+ },
+ "example": {
+  "file": "example.go",
+  "run": "go run ./patterns/stream_table_join",
+  "expect": "A car park company bills each car when it leaves, hours times the lot's hourly rate.\nLots A, B and C charge 4, 6 and 3 an hour. A billing service reads the rate table at 0 ms.\nSix cars leave, 40 ms apart from 30 ms. At 90 ms, lot B's rate changes to 9.\nWe list each bill, and how many were charged at a rate that was out of date.\n\nwithout a table stream (the rates are read once, at the start)\n  30 ms lot A, 2 h: bill 8\n  70 ms lot B, 1 h: bill 6\n  110 ms lot B, 3 h: bill 18\n  150 ms lot C, 1 h: bill 3\n  190 ms lot B, 2 h: bill 12\n  230 ms lot A, 1 h: bill 4\n  bills charged at an out-of-date rate: 2\n\nwith a table stream (the service keeps its copy of the rates current)\n  30 ms lot A, 2 h: bill 8\n  70 ms lot B, 1 h: bill 6\n  110 ms lot B, 3 h: bill 27\n  150 ms lot C, 1 h: bill 3\n  190 ms lot B, 2 h: bill 18\n  230 ms lot A, 1 h: bill 4\n  bills charged at an out-of-date rate: 0\n\nThe rate change happened in the table, not in the billing service's copy.\nNothing told the service about it, so it kept billing lot B at the rate it had read.\nThe table's change stream carried each new rate to the service as it happened.\nEvery exit after 90 ms in lot B was billed at 9.\n",
+  "glosses": {
+   "without a table stream (the rates are read once, at the start)": "The service asks the table for every rate once. Its copy never changes after that.",
+   "with a table stream (the service keeps its copy of the rates current)": "The service reads the table once, then applies each change the table publishes to its own copy.",
+   "110 ms lot B, 3 h: bill 18": "Three hours at the old rate of 6. The change at 90 ms never reached the service's copy.",
+   "110 ms lot B, 3 h: bill 27": "Three hours at the new rate of 9. The change reached the copy before this car left.",
+   "bills charged at an out-of-date rate: 2": "Two exits in lot B left after the change but were billed at the old rate.",
+   "bills charged at an out-of-date rate: 0": "Every exit was billed at the rate in force when the car left."
+  }
+ },
+ "compare_why": {
+  "prompt": "The once-read table billed every exit right in 4 of 30 fault cases. What did those four have in common?",
+  "answer": "No change could affect a bill: each fell after the last exit, hit a lot no later car used, or came before the first read of the table. The stream arm needs no such luck."
+ },
+ "reviewed": {
+  "by": "main session (owner-delegated): read prose, sources (DOIs and links checked), comparison",
+  "date": "2026-12-04"
+ },
+ "overlap_checked": {
+  "date": "2026-12-04",
+  "hash": "14fa39e0322eb226343440771528d9e68f4ffa6927e0eb32c82f75636669d8aa",
+  "source": "owner-provided 1st-edition PDF, text extracted outside the repo, scanned by the main session 2026-12-04"
+ }
+}

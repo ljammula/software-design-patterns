@@ -1,0 +1,162 @@
+{
+  "kind": "safety",
+  "without": "each window applies updates as they arrive",
+  "with": "a sequencer numbers the updates and windows apply them in number order",
+  "distribution": "Every case sends six price changes 15 ms apart from two managers in turn; each change doubles the price with probability 0.5 and otherwise adds an amount drawn from 1 to 5. Each fault case gives each of the three windows, with probability 0.6, inbound delays of 1 to H ms on every link, with H drawn from 10 to 100 for each such window; if none is drawn, one random window gets one, so there is at least one fault per fault case. The ten no-fault cases leave every delay at the default 1 to 10 ms.",
+  "metrics": [
+    {
+      "name": "messages",
+      "unit": "messages",
+      "better": "lower"
+    },
+    {
+      "name": "virtual_ms_to_last_window",
+      "unit": "ms",
+      "better": "lower"
+    }
+  ],
+  "arms": {
+    "without": {
+      "all": {
+        "cases": 40,
+        "correct": 16,
+        "errors": 0,
+        "acked": 120,
+        "attempted": 120,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 18,
+            "n": 40,
+            "median": 18,
+            "max": 18
+          },
+          {
+            "name": "virtual_ms_to_last_window",
+            "min": 78,
+            "n": 40,
+            "median": 112,
+            "max": 168
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 6,
+        "errors": 0,
+        "acked": 90,
+        "attempted": 90,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 18,
+            "n": 30,
+            "median": 18,
+            "max": 18
+          },
+          {
+            "name": "virtual_ms_to_last_window",
+            "min": 87,
+            "n": 30,
+            "median": 123,
+            "max": 168
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 30,
+        "attempted": 30,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 18,
+            "n": 10,
+            "median": 18,
+            "max": 18
+          },
+          {
+            "name": "virtual_ms_to_last_window",
+            "min": 78,
+            "n": 10,
+            "median": 83,
+            "max": 85
+          }
+        ]
+      }
+    },
+    "with": {
+      "all": {
+        "cases": 40,
+        "correct": 40,
+        "errors": 0,
+        "acked": 120,
+        "attempted": 120,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 24,
+            "n": 40,
+            "median": 24,
+            "max": 24
+          },
+          {
+            "name": "virtual_ms_to_last_window",
+            "min": 84,
+            "n": 40,
+            "median": 119,
+            "max": 162
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 30,
+        "errors": 0,
+        "acked": 90,
+        "attempted": 90,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 24,
+            "n": 30,
+            "median": 24,
+            "max": 24
+          },
+          {
+            "name": "virtual_ms_to_last_window",
+            "min": 84,
+            "n": 30,
+            "median": 127,
+            "max": 162
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 30,
+        "attempted": 30,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 24,
+            "n": 10,
+            "median": 24,
+            "max": 24
+          },
+          {
+            "name": "virtual_ms_to_last_window",
+            "min": 84,
+            "n": 10,
+            "median": 89,
+            "max": 94
+          }
+        ]
+      }
+    }
+  }
+}

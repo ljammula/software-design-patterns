@@ -1,0 +1,282 @@
+{
+ "id": "version_vectors",
+ "title": "Version vectors",
+ "aliases": [
+  "vector clocks",
+  "dotted version vectors",
+  "causality tracking"
+ ],
+ "canonical": "Version vectors",
+ "summary": "Give each copy of a value a vector of counters, one per replica, that records which edits it has seen. When two copies meet, compare vectors. If one has seen everything the other has, keep it. If neither has, the edits were concurrent, so keep both as siblings for a person or a rule to merge.",
+ "problem": "A wedding guest list keeps each guest's meal choice on two copies. Two relatives edit the same entry, one on each copy, before the copies have swapped state. When they swap, the later clock stamp wins and the other edit is dropped without a word, although both edits were acknowledged.",
+ "use_when": "Several replicas accept writes to the same item, copies can be cut off from each other, and silently losing an acknowledged edit is not acceptable. Someone or something can merge siblings: a person, a rule such as union, or a mergeable type.",
+ "not_for": "Data where one order of writes is enough, since a single leader can number every write. Vectors do not choose between siblings or say which edit was right. They also grow with the number of writers, so thousands of writers need pruning or another design.",
+ "cost": "Every value carries a vector with one counter per writer, and a copy may hold several siblings after a conflict. Readers get a set of values and must merge them. Vectors grow with the number of replicas that take writes.",
+ "breaks_when": "Siblings that nobody merges pile up. A vector entry dropped to save space can make an old edit look concurrent with a newer one that had seen it. A client that writes without returning the vector it read creates false siblings.",
+ "flow": [
+  {
+   "tag": "write",
+   "label": "A relative sends an edit to the copy next to them"
+  },
+  {
+   "tag": "write_acked",
+   "label": "The copy stores the edit, counts it in its own vector entry and acknowledges"
+  },
+  {
+   "tag": "merge",
+   "label": "The copies swap state: one that has seen the other wins, and when neither has, both values stay"
+  },
+  {
+   "tag": "settled",
+   "label": "Both copies hold the same values, and more than one value is a reported conflict"
+  }
+ ],
+ "lanes": [
+  {
+   "name": "aunt",
+   "kind": "client"
+  },
+  {
+   "name": "cousin",
+   "kind": "client"
+  },
+  {
+   "name": "r1",
+   "kind": "node"
+  },
+  {
+   "name": "r2",
+   "kind": "node"
+  }
+ ],
+ "confused_with": [
+  {
+   "id": "crdt_merge",
+   "difference": "A mergeable data type resolves concurrent edits by a rule built into the type, so no siblings reach the user. Version vectors only detect concurrency and keep every value for someone to resolve."
+  },
+  {
+   "id": "logical_clocks",
+   "difference": "A logical clock gives each event one number that respects cause and effect. A vector has one counter per replica, which also shows when two events are unrelated."
+  },
+  {
+   "id": "quorum_reads_writes",
+   "difference": "Quorums make a read meet an acknowledged write. They do not say whether two writes were concurrent, which is what vectors detect."
+  }
+ ],
+ "requires": [],
+ "path": "replication_and_sharding",
+ "level": 3,
+ "plain": "Two people edit one entry on two copies before the copies talk. A clock stamp would keep one edit and quietly drop the other. A version vector counts the edits each replica has made. If neither count covers the other, keep both siblings.",
+ "everyday": "Two relatives each pencil a change to Rosa's meal on their own copy of the guest list. Each copy notes which changes its owner has seen. At the meeting, neither saw the other's, so both changes stay.",
+ "terms": [
+  "last writer wins",
+  "replica",
+  "sibling",
+  "version",
+  "version vector"
+ ],
+ "deep_dive": [
+  {
+   "point": "Vectors say ordered or concurrent, never which is right",
+   "why": "Comparing two vectors gives one of three answers: the first edit saw the second, the second saw the first, or neither did. Neither means concurrent, and a person or a rule must choose. The vector cannot say which concurrent edit is better."
+  },
+  {
+   "point": "A clock stamp turns concurrency into a coin toss",
+   "why": "Under last writer wins the larger stamp survives, so which concurrent edit is lost depends on clock skew. A copy whose clock runs ahead wins every time, and a later edit made on a slow clock can lose to an earlier edit it had seen."
+  },
+  {
+   "point": "Vector size grows with the writers",
+   "why": "One counter per replica that takes writes is small for three copies and large for thousands of clients. Systems cap the length and drop the oldest entries, which can make an old edit look concurrent with a newer one and bring back siblings already merged."
+  },
+  {
+   "point": "The writer must hand the vector back",
+   "why": "A client that reads a value and writes a new one must return the vector it read. Without it the copy cannot tell that the new value saw the old ones, so it keeps both. In Parker's setting each site edits its own copy, which makes this implicit."
+  }
+ ],
+ "origin": {
+  "title": "Detection of Mutual Inconsistency in Distributed Systems",
+  "authors": "D. Stott Parker, Jr. et al.",
+  "year": 1983,
+  "url": "https://doi.org/10.1109/TSE.1983.236733"
+ },
+ "references": [
+  {
+   "title": "Detection of Mutual Inconsistency in Distributed Systems, D. Stott Parker, Jr. et al., IEEE Transactions on Software Engineering, 1983",
+   "url": "https://doi.org/10.1109/TSE.1983.236733",
+   "kind": "paper"
+  },
+  {
+   "title": "Dynamo: Amazon's Highly Available Key-value Store, DeCandia et al., SOSP 2007",
+   "url": "https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf",
+   "kind": "paper"
+  },
+  {
+   "title": "Designing Data-Intensive Applications, 1st ed., ch. 5: Replication",
+   "url": "https://martin.kleppmann.com/",
+   "kind": "book"
+  }
+ ],
+ "chapters": {
+  "1": [
+   5
+  ]
+ },
+ "chapter_checked": [
+  {
+   "by": "main session (owner-delegated 2026-12-03), against the 1st-edition contents pages",
+   "date": "2026-12-04",
+   "edition": "1",
+   "hash": "f2bc03c3eead9a168950974c7e44d832c24bd3764dccebdd112af6c40aa185be"
+  }
+ ],
+ "checks": [
+  {
+   "question": "Two edits were made on two copies, and neither copy had seen the other's edit. A clock-stamp rule keeps one. What happens to the other?",
+   "options": [
+    {
+     "text": "It is dropped without any report",
+     "correct": true,
+     "why": "The rule compares stamps only, so the loser disappears and no reader is told that an edit was lost."
+    },
+    {
+     "text": "It is kept as a sibling",
+     "correct": false,
+     "why": "Siblings need a way to tell that the edits were concurrent, which a stamp cannot give."
+    },
+    {
+     "text": "It is merged into the winner",
+     "correct": false,
+     "why": "A stamp rule has no merge step: it keeps one value and drops the other."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "The cousin edits after copy r2 has received the aunt's edit. What do version vectors keep after the next merge?",
+   "options": [
+    {
+     "text": "Only the cousin's edit",
+     "correct": true,
+     "why": "The cousin's vector counts the aunt's edit, so it has seen it and replaces it."
+    },
+    {
+     "text": "Both edits as siblings",
+     "correct": false,
+     "why": "Siblings are kept only when neither edit saw the other."
+    },
+    {
+     "text": "Only the aunt's edit",
+     "correct": false,
+     "why": "The aunt's edit is older in cause and effect, and the cousin's edit supersedes it."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "Copy A holds the vector (2, 0) and copy B holds (1, 1). What does a merge conclude?",
+   "options": [
+    {
+     "text": "The edits were concurrent, so keep both",
+     "correct": true,
+     "why": "A has seen two edits by the first replica and none by the second. B has seen one by each. Neither covers the other."
+    },
+    {
+     "text": "A is newer, so keep A",
+     "correct": false,
+     "why": "A has not seen B's edit by the second replica, so A cannot replace it."
+    },
+    {
+     "text": "B is newer, so keep B",
+     "correct": false,
+     "why": "B has seen only one edit by the first replica, and A has seen two."
+    }
+   ],
+   "level": 3
+  },
+  {
+   "question": "Why can dropping the oldest vector entries to save space cause trouble?",
+   "options": [
+    {
+     "text": "An old edit can look concurrent with a newer one that saw it",
+     "correct": true,
+     "why": "The newer vector no longer shows it covered the old one, so the two are kept as siblings again."
+    },
+    {
+     "text": "It makes every edit look older than it is",
+     "correct": false,
+     "why": "The danger is the opposite: ordered edits can look unordered."
+    },
+    {
+     "text": "It makes clocks drift",
+     "correct": false,
+     "why": "Vectors use counters, not clocks, so dropping entries cannot change a clock."
+    }
+   ],
+   "level": 3
+  }
+ ],
+ "pitch": {
+  "prompt": "In 60 seconds, explain to a colleague why last writer wins can lose an acknowledged edit, and how version vectors avoid it.",
+  "rubric": [
+   "Tells the guest-list story: two edits on two copies before they swap state",
+   "Says the clock stamp keeps one edit and drops the other without any report",
+   "Says each copy counts the edits it has seen per replica, and neither vector covering the other means concurrent",
+   "Says both values are kept as siblings for a person or a rule to merge, at the cost of larger values"
+  ]
+ },
+ "predict": {
+  "question": "Without version vectors, what do r1 and r2 hold at the end?",
+  "options": [
+   {
+    "text": "Fish on both: Ben's veg edit is gone",
+    "correct": true,
+    "why": "r1's clock runs 250 ms ahead, so Mae's edit carries the larger stamp and replaces Ben's, although Ben edited later."
+   },
+   {
+    "text": "Fish and veg, both kept",
+    "correct": false,
+    "why": "A stamp rule keeps one value. It has no way to know that the edits were concurrent."
+   },
+   {
+    "text": "Veg on both, because Ben edited later",
+    "correct": false,
+    "why": "Ben edited later by the clock on the wall, but r1's clock reads 250 ms ahead, so Mae's stamp is larger."
+   }
+  ],
+  "why_prompt": "With version vectors, both copies held fish and veg. How did a copy know the two edits were concurrent?",
+  "why_answer": "r1's vector counted one edit by r1 and none by r2. r2's counted one by r2 and none by r1. Neither vector covered the other, so neither edit had seen the other, and both stayed."
+ },
+ "example": {
+  "file": "example.go",
+  "run": "go run ./patterns/version_vectors",
+  "expect": "A wedding guest list keeps one meal choice for Rosa on two copies, r1 and r2.\nAt 0 ms Aunt Mae sets it to fish on r1.\nAt 100 ms Cousin Ben sets it to veg on r2.\nThe copies swap what they hold every 50 ms.\nThe link between them is cut until 150 ms, and r1's clock runs 250 ms ahead.\n\nwithout version vectors (the later clock stamp wins)\n  both edits acknowledged: true\n  r1 holds: fish\n  r2 holds: fish\n  a conflict was reported: false\n  no acknowledged edit lost without a report: false\n  bytes sent: 212\n\nwith version vectors\n  both edits acknowledged: true\n  r1 holds: fish, veg\n  r2 holds: fish, veg\n  a conflict was reported: true\n  no acknowledged edit lost without a report: true\n  bytes sent: 314\n\nBen's edit was made while r2 had not heard of Mae's, and Mae's was not made after his.\nA clock stamp cannot say that, so one edit replaced the other without a word.\nA version vector shows that neither edit had seen the other, and keeps both.\n",
+  "glosses": {
+   "without version vectors (the later clock stamp wins)": "Each copy stamps an edit with its own clock, and the larger stamp replaces the other value when the copies swap state.",
+   "with version vectors": "Each copy counts the edits it has seen per replica, and keeps both values when neither count covers the other.",
+   "both edits acknowledged: true": "Each copy told its relative the edit was stored, so both edits count as done.",
+   "r1 holds: fish": "r1 kept Mae's edit, whose stamp was larger because r1's clock runs ahead.",
+   "r2 holds: fish": "r2 took Mae's edit over its own, so Ben's veg is gone from both copies.",
+   "a conflict was reported: false": "Nothing tells a reader that two edits competed, so nobody can recover Ben's choice.",
+   "no acknowledged edit lost without a report: false": "Ben's edit was acknowledged and then lost with no sibling and no warning.",
+   "bytes sent: 212": "Only a value and a stamp travel with each state swap.",
+   "r1 holds: fish, veg": "Both edits are kept as siblings, so a reader sees that two choices exist.",
+   "r2 holds: fish, veg": "r2 holds the same two siblings, so the copies agree on the set.",
+   "a conflict was reported: true": "A copy holding two values is how it tells a reader that the edits were concurrent.",
+   "no acknowledged edit lost without a report: true": "Both acknowledged edits are still there, so someone can pick or merge them.",
+   "bytes sent: 314": "More bytes than before, because every value travels with its version vector."
+  }
+ },
+ "compare_why": {
+  "prompt": "Clock stamps lost no edit in a few fault cases. What did those cases have in common?",
+  "answer": "The edits were not concurrent. The cut ended before the cousin edited, or r1's clock was not far enough ahead to make the earlier edit look later. The later edit then had the larger stamp, and the stamp rule happened to be right."
+ },
+ "reviewed": {
+  "by": "main session (owner-delegated): read prose, sources (DOIs checked on Crossref), comparison",
+  "date": "2026-12-04"
+ },
+ "overlap_checked": {
+  "date": "2026-12-04",
+  "hash": "46c96e9bea07c2ad2b064b9d63acf24d087939a501606880b81a7e7b6e9bafd0",
+  "source": "owner-provided 1st-edition PDF, text extracted outside the repo, scanned by the main session 2026-12-04"
+ }
+}

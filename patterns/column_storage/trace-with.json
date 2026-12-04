@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "column_storage",
+  "scenario": "with",
+  "seed": 6,
+  "example_sha256": "5610ea0cd0dfbe956a7bfa773d747c7c72a6f72c167c18d902054594f3c510d4",
+  "stdout": "\nwith column storage (a file for each column, repeats stored as runs)\n  bytes read to add up the final time of 1200 results: 8192\n  bytes read to pull up 20 whole results: 983040\n  bytes stored on disk: 479232\n  answers that differed from the table's own: 0\n",
+  "outcome": "answers that differed from the table's own: 0",
+  "steps": [
+    {
+      "n": 1,
+      "at": 0,
+      "lane": "store",
+      "name": "mark column_compressed"
+    },
+    {
+      "n": 2,
+      "at": 0,
+      "lane": "store",
+      "name": "mark table_written"
+    },
+    {
+      "n": 3,
+      "at": 0,
+      "lane": "client",
+      "name": "mark column_summed"
+    },
+    {
+      "n": 4,
+      "at": 0,
+      "lane": "client",
+      "name": "mark rows_fetched"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "column_compressed",
+      "first": 1,
+      "last": 1
+    },
+    {
+      "tag": "table_written",
+      "first": 2,
+      "last": 2
+    },
+    {
+      "tag": "column_summed",
+      "first": 3,
+      "last": 3
+    },
+    {
+      "tag": "rows_fetched",
+      "first": 4,
+      "last": 4
+    }
+  ]
+}

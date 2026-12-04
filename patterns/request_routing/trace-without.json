@@ -1,0 +1,426 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "request_routing",
+  "scenario": "without",
+  "seed": 7,
+  "example_sha256": "1dd19d7c475042fc9f3cdf5a40acacb68ab5f6aafcc2f121bd07471dadfa38ea",
+  "stdout": "\nwithout an ownership check\n  reads answered by a hut that no longer held the row: 3 of 6\n  reads of pitch 5 that still said free after the booking: 2\n  redirects followed by the app: 0\n",
+  "outcome": "reads answered by a hut that no longer held the row: 3 of 6",
+  "steps": [
+    {
+      "n": 1,
+      "at": 20,
+      "lane": "app",
+      "name": "send main.readReq",
+      "to": "hut-2",
+      "input": "{1 5}"
+    },
+    {
+      "n": 2,
+      "at": 21,
+      "lane": "app",
+      "name": "deliver main.readReq",
+      "to": "hut-2",
+      "input": "{1 5}"
+    },
+    {
+      "n": 3,
+      "at": 21,
+      "lane": "hut-2",
+      "name": "send main.answer",
+      "to": "app",
+      "input": "{1 5 hut-2 {free 1}}"
+    },
+    {
+      "n": 4,
+      "at": 24,
+      "lane": "hut-2",
+      "name": "deliver main.answer",
+      "to": "app",
+      "input": "{1 5 hut-2 {free 1}}"
+    },
+    {
+      "n": 5,
+      "at": 80,
+      "lane": "app",
+      "name": "send main.readReq",
+      "to": "hut-2",
+      "input": "{2 5}"
+    },
+    {
+      "n": 6,
+      "at": 85,
+      "lane": "app",
+      "name": "deliver main.readReq",
+      "to": "hut-2",
+      "input": "{2 5}"
+    },
+    {
+      "n": 7,
+      "at": 85,
+      "lane": "hut-2",
+      "name": "send main.answer",
+      "to": "app",
+      "input": "{2 5 hut-2 {free 1}}"
+    },
+    {
+      "n": 8,
+      "at": 89,
+      "lane": "hut-2",
+      "name": "deliver main.answer",
+      "to": "app",
+      "input": "{2 5 hut-2 {free 1}}"
+    },
+    {
+      "n": 9,
+      "at": 100,
+      "lane": "placement",
+      "name": "mark move"
+    },
+    {
+      "n": 10,
+      "at": 100,
+      "lane": "placement",
+      "name": "send main.release",
+      "to": "hut-2",
+      "input": "{1 {2 [hut-1 hut-3 hut-3]}}"
+    },
+    {
+      "n": 11,
+      "at": 106,
+      "lane": "placement",
+      "name": "deliver main.release",
+      "to": "hut-2",
+      "input": "{1 {2 [hut-1 hut-3 hut-3]}}"
+    },
+    {
+      "n": 12,
+      "at": 106,
+      "lane": "hut-2",
+      "name": "send main.handoff",
+      "to": "hut-3",
+      "input": "{1 [{free 1} {free 1} {free 1}] {2 [hut-1 hut-3 hut-3]}}"
+    },
+    {
+      "n": 13,
+      "at": 114,
+      "lane": "hut-2",
+      "name": "deliver main.handoff",
+      "to": "hut-3",
+      "input": "{1 [{free 1} {free 1} {free 1}] {2 [hut-1 hut-3 hut-3]}}"
+    },
+    {
+      "n": 14,
+      "at": 114,
+      "lane": "hut-3",
+      "name": "send main.moved",
+      "to": "placement",
+      "input": "{{2 [hut-1 hut-3 hut-3]}}"
+    },
+    {
+      "n": 15,
+      "at": 121,
+      "lane": "hut-3",
+      "name": "deliver main.moved",
+      "to": "placement",
+      "input": "{{2 [hut-1 hut-3 hut-3]}}"
+    },
+    {
+      "n": 16,
+      "at": 121,
+      "lane": "placement",
+      "name": "mark moved"
+    },
+    {
+      "n": 17,
+      "at": 140,
+      "lane": "app",
+      "name": "send main.readReq",
+      "to": "hut-2",
+      "input": "{3 5}"
+    },
+    {
+      "n": 18,
+      "at": 142,
+      "lane": "app",
+      "name": "deliver main.readReq",
+      "to": "hut-2",
+      "input": "{3 5}"
+    },
+    {
+      "n": 19,
+      "at": 142,
+      "lane": "hut-2",
+      "name": "mark old_owner_asked"
+    },
+    {
+      "n": 20,
+      "at": 142,
+      "lane": "hut-2",
+      "name": "send main.answer",
+      "to": "app",
+      "input": "{3 5 hut-2 {free 1}}"
+    },
+    {
+      "n": 21,
+      "at": 145,
+      "lane": "hut-2",
+      "name": "deliver main.answer",
+      "to": "app",
+      "input": "{3 5 hut-2 {free 1}}"
+    },
+    {
+      "n": 22,
+      "at": 145,
+      "lane": "app",
+      "name": "mark read_resolved"
+    },
+    {
+      "n": 23,
+      "at": 150,
+      "lane": "warden",
+      "name": "send main.mapReq",
+      "to": "placement",
+      "input": "{}"
+    },
+    {
+      "n": 24,
+      "at": 159,
+      "lane": "warden",
+      "name": "deliver main.mapReq",
+      "to": "placement",
+      "input": "{}"
+    },
+    {
+      "n": 25,
+      "at": 159,
+      "lane": "placement",
+      "name": "send main.mapReply",
+      "to": "warden",
+      "input": "{{2 [hut-1 hut-3 hut-3]}}"
+    },
+    {
+      "n": 26,
+      "at": 160,
+      "lane": "placement",
+      "name": "deliver main.mapReply",
+      "to": "warden",
+      "input": "{{2 [hut-1 hut-3 hut-3]}}"
+    },
+    {
+      "n": 27,
+      "at": 160,
+      "lane": "warden",
+      "name": "send main.writeReq",
+      "to": "hut-3",
+      "input": "{1 5 booked}"
+    },
+    {
+      "n": 28,
+      "at": 166,
+      "lane": "warden",
+      "name": "deliver main.writeReq",
+      "to": "hut-3",
+      "input": "{1 5 booked}"
+    },
+    {
+      "n": 29,
+      "at": 166,
+      "lane": "hut-3",
+      "name": "send main.answer",
+      "to": "warden",
+      "input": "{1 5 hut-3 {booked 2}}"
+    },
+    {
+      "n": 30,
+      "at": 175,
+      "lane": "hut-3",
+      "name": "deliver main.answer",
+      "to": "warden",
+      "input": "{1 5 hut-3 {booked 2}}"
+    },
+    {
+      "n": 31,
+      "at": 200,
+      "lane": "app",
+      "name": "send main.readReq",
+      "to": "hut-2",
+      "input": "{4 5}"
+    },
+    {
+      "n": 32,
+      "at": 206,
+      "lane": "app",
+      "name": "deliver main.readReq",
+      "to": "hut-2",
+      "input": "{4 5}"
+    },
+    {
+      "n": 33,
+      "at": 206,
+      "lane": "hut-2",
+      "name": "send main.answer",
+      "to": "app",
+      "input": "{4 5 hut-2 {free 1}}"
+    },
+    {
+      "n": 34,
+      "at": 215,
+      "lane": "hut-2",
+      "name": "deliver main.answer",
+      "to": "app",
+      "input": "{4 5 hut-2 {free 1}}"
+    },
+    {
+      "n": 35,
+      "at": 260,
+      "lane": "app",
+      "name": "send main.readReq",
+      "to": "hut-2",
+      "input": "{5 5}"
+    },
+    {
+      "n": 36,
+      "at": 267,
+      "lane": "app",
+      "name": "deliver main.readReq",
+      "to": "hut-2",
+      "input": "{5 5}"
+    },
+    {
+      "n": 37,
+      "at": 267,
+      "lane": "hut-2",
+      "name": "send main.answer",
+      "to": "app",
+      "input": "{5 5 hut-2 {free 1}}"
+    },
+    {
+      "n": 38,
+      "at": 269,
+      "lane": "hut-2",
+      "name": "deliver main.answer",
+      "to": "app",
+      "input": "{5 5 hut-2 {free 1}}"
+    },
+    {
+      "n": 39,
+      "at": 280,
+      "lane": "app",
+      "name": "send main.mapReq",
+      "to": "placement",
+      "input": "{}"
+    },
+    {
+      "n": 40,
+      "at": 286,
+      "lane": "app",
+      "name": "deliver main.mapReq",
+      "to": "placement",
+      "input": "{}"
+    },
+    {
+      "n": 41,
+      "at": 286,
+      "lane": "placement",
+      "name": "send main.mapReply",
+      "to": "app",
+      "input": "{{2 [hut-1 hut-3 hut-3]}}"
+    },
+    {
+      "n": 42,
+      "at": 296,
+      "lane": "placement",
+      "name": "deliver main.mapReply",
+      "to": "app",
+      "input": "{{2 [hut-1 hut-3 hut-3]}}"
+    },
+    {
+      "n": 43,
+      "at": 320,
+      "lane": "app",
+      "name": "send main.readReq",
+      "to": "hut-3",
+      "input": "{6 5}"
+    },
+    {
+      "n": 44,
+      "at": 327,
+      "lane": "app",
+      "name": "deliver main.readReq",
+      "to": "hut-3",
+      "input": "{6 5}"
+    },
+    {
+      "n": 45,
+      "at": 327,
+      "lane": "hut-3",
+      "name": "send main.answer",
+      "to": "app",
+      "input": "{6 5 hut-3 {booked 2}}"
+    },
+    {
+      "n": 46,
+      "at": 331,
+      "lane": "hut-3",
+      "name": "deliver main.answer",
+      "to": "app",
+      "input": "{6 5 hut-3 {booked 2}}"
+    },
+    {
+      "n": 47,
+      "at": 560,
+      "lane": "app",
+      "name": "send main.mapReq",
+      "to": "placement",
+      "input": "{}"
+    },
+    {
+      "n": 48,
+      "at": 561,
+      "lane": "app",
+      "name": "deliver main.mapReq",
+      "to": "placement",
+      "input": "{}"
+    },
+    {
+      "n": 49,
+      "at": 561,
+      "lane": "placement",
+      "name": "send main.mapReply",
+      "to": "app",
+      "input": "{{2 [hut-1 hut-3 hut-3]}}"
+    },
+    {
+      "n": 50,
+      "at": 565,
+      "lane": "placement",
+      "name": "deliver main.mapReply",
+      "to": "app",
+      "input": "{{2 [hut-1 hut-3 hut-3]}}"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "move",
+      "first": 1,
+      "last": 15
+    },
+    {
+      "tag": "moved",
+      "first": 16,
+      "last": 18
+    },
+    {
+      "tag": "old_owner_asked",
+      "first": 19,
+      "last": 21
+    },
+    {
+      "tag": "read_resolved",
+      "first": 22,
+      "last": 50
+    }
+  ]
+}

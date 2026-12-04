@@ -1,0 +1,312 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "end_to_end_idempotency",
+  "scenario": "without",
+  "seed": 7,
+  "example_sha256": "2fea8c944860897f96ec6568b8e898794a725c0d3128ce3feea2089263f8c2b2",
+  "stdout": "\nwithout a request id\n  logbook total: 14 km\n  additions made: 4 for 2 requests\n  repeats answered from a stored reply: 0\n  total is the sum of what the hiker logged: false\n",
+  "outcome": "logbook total: 14 km",
+  "steps": [
+    {
+      "n": 1,
+      "at": 0,
+      "lane": "phone",
+      "name": "mark send"
+    },
+    {
+      "n": 2,
+      "at": 0,
+      "lane": "phone",
+      "name": "send main.addReq",
+      "to": "logbook",
+      "input": "{1 4}"
+    },
+    {
+      "n": 3,
+      "at": 1,
+      "lane": "phone",
+      "name": "deliver main.addReq",
+      "to": "logbook",
+      "input": "{1 4}"
+    },
+    {
+      "n": 4,
+      "at": 1,
+      "lane": "logbook",
+      "name": "disk write",
+      "input": "page=0 bytes=11"
+    },
+    {
+      "n": 5,
+      "at": 1,
+      "lane": "logbook",
+      "name": "disk sync"
+    },
+    {
+      "n": 6,
+      "at": 1,
+      "lane": "logbook",
+      "name": "mark apply"
+    },
+    {
+      "n": 7,
+      "at": 15,
+      "lane": "logbook",
+      "name": "crash"
+    },
+    {
+      "n": 8,
+      "at": 80,
+      "lane": "phone",
+      "name": "mark retry"
+    },
+    {
+      "n": 9,
+      "at": 80,
+      "lane": "phone",
+      "name": "send main.addReq",
+      "to": "logbook",
+      "input": "{1 4}"
+    },
+    {
+      "n": 10,
+      "at": 83,
+      "lane": "phone",
+      "name": "drop crashed",
+      "to": "logbook",
+      "input": "{1 4}"
+    },
+    {
+      "n": 11,
+      "at": 115,
+      "lane": "logbook",
+      "name": "restart"
+    },
+    {
+      "n": 12,
+      "at": 115,
+      "lane": "logbook",
+      "name": "disk read",
+      "input": "page=0 bytes=11"
+    },
+    {
+      "n": 13,
+      "at": 160,
+      "lane": "phone",
+      "name": "mark retry"
+    },
+    {
+      "n": 14,
+      "at": 160,
+      "lane": "phone",
+      "name": "send main.addReq",
+      "to": "logbook",
+      "input": "{1 4}"
+    },
+    {
+      "n": 15,
+      "at": 165,
+      "lane": "phone",
+      "name": "deliver main.addReq",
+      "to": "logbook",
+      "input": "{1 4}"
+    },
+    {
+      "n": 16,
+      "at": 165,
+      "lane": "logbook",
+      "name": "disk write",
+      "input": "page=0 bytes=11"
+    },
+    {
+      "n": 17,
+      "at": 165,
+      "lane": "logbook",
+      "name": "disk sync"
+    },
+    {
+      "n": 18,
+      "at": 165,
+      "lane": "logbook",
+      "name": "mark apply"
+    },
+    {
+      "n": 19,
+      "at": 185,
+      "lane": "logbook",
+      "name": "send main.addResp",
+      "to": "phone",
+      "input": "{1 8 false}"
+    },
+    {
+      "n": 20,
+      "at": 189,
+      "lane": "logbook",
+      "name": "deliver main.addResp",
+      "to": "phone",
+      "input": "{1 8 false}"
+    },
+    {
+      "n": 21,
+      "at": 500,
+      "lane": "phone",
+      "name": "mark send"
+    },
+    {
+      "n": 22,
+      "at": 500,
+      "lane": "phone",
+      "name": "send main.addReq",
+      "to": "logbook",
+      "input": "{2 3}"
+    },
+    {
+      "n": 23,
+      "at": 506,
+      "lane": "phone",
+      "name": "deliver main.addReq",
+      "to": "logbook",
+      "input": "{2 3}"
+    },
+    {
+      "n": 24,
+      "at": 506,
+      "lane": "logbook",
+      "name": "disk write",
+      "input": "page=0 bytes=12"
+    },
+    {
+      "n": 25,
+      "at": 506,
+      "lane": "logbook",
+      "name": "disk sync"
+    },
+    {
+      "n": 26,
+      "at": 506,
+      "lane": "logbook",
+      "name": "mark apply"
+    },
+    {
+      "n": 27,
+      "at": 526,
+      "lane": "logbook",
+      "name": "send main.addResp",
+      "to": "phone",
+      "input": "{2 11 false}"
+    },
+    {
+      "n": 28,
+      "at": 526,
+      "lane": "logbook",
+      "name": "drop drop",
+      "to": "phone",
+      "input": "{2 11 false}"
+    },
+    {
+      "n": 29,
+      "at": 580,
+      "lane": "phone",
+      "name": "mark retry"
+    },
+    {
+      "n": 30,
+      "at": 580,
+      "lane": "phone",
+      "name": "send main.addReq",
+      "to": "logbook",
+      "input": "{2 3}"
+    },
+    {
+      "n": 31,
+      "at": 587,
+      "lane": "phone",
+      "name": "deliver main.addReq",
+      "to": "logbook",
+      "input": "{2 3}"
+    },
+    {
+      "n": 32,
+      "at": 587,
+      "lane": "logbook",
+      "name": "disk write",
+      "input": "page=0 bytes=12"
+    },
+    {
+      "n": 33,
+      "at": 587,
+      "lane": "logbook",
+      "name": "disk sync"
+    },
+    {
+      "n": 34,
+      "at": 587,
+      "lane": "logbook",
+      "name": "mark apply"
+    },
+    {
+      "n": 35,
+      "at": 607,
+      "lane": "logbook",
+      "name": "send main.addResp",
+      "to": "phone",
+      "input": "{2 14 false}"
+    },
+    {
+      "n": 36,
+      "at": 609,
+      "lane": "logbook",
+      "name": "deliver main.addResp",
+      "to": "phone",
+      "input": "{2 14 false}"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "send",
+      "first": 1,
+      "last": 5
+    },
+    {
+      "tag": "apply",
+      "first": 6,
+      "last": 7
+    },
+    {
+      "tag": "retry",
+      "first": 8,
+      "last": 12
+    },
+    {
+      "tag": "retry",
+      "first": 13,
+      "last": 17
+    },
+    {
+      "tag": "apply",
+      "first": 18,
+      "last": 20
+    },
+    {
+      "tag": "send",
+      "first": 21,
+      "last": 25
+    },
+    {
+      "tag": "apply",
+      "first": 26,
+      "last": 28
+    },
+    {
+      "tag": "retry",
+      "first": 29,
+      "last": 33
+    },
+    {
+      "tag": "apply",
+      "first": 34,
+      "last": 36
+    }
+  ]
+}

@@ -1,0 +1,344 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "single_leader_failover",
+  "scenario": "with",
+  "seed": 7,
+  "example_sha256": "9f2d8522a418eb3c93136b62cacbcb64ae4e9c6f7aed48eed2965af156782ad3",
+  "stdout": "\nwith safeguards (acknowledge after a back desk has the job, promote the longest log)\n  jobs acknowledged: 1 2 3\n  desk promoted: west\n  acknowledged jobs missing from it: none\n",
+  "outcome": "acknowledged jobs missing from it: none",
+  "steps": [
+    {
+      "n": 1,
+      "at": 1,
+      "lane": "main",
+      "name": "deliver main.heartbeat",
+      "to": "manager",
+      "input": "{}"
+    },
+    {
+      "n": 2,
+      "at": 10,
+      "lane": "client",
+      "name": "mark write"
+    },
+    {
+      "n": 3,
+      "at": 13,
+      "lane": "client",
+      "name": "deliver main.writeReq",
+      "to": "main",
+      "input": "{1 job-1}"
+    },
+    {
+      "n": 4,
+      "at": 17,
+      "lane": "main",
+      "name": "deliver main.replicate",
+      "to": "west",
+      "input": "{1 1 job-1}"
+    },
+    {
+      "n": 5,
+      "at": 23,
+      "lane": "west",
+      "name": "deliver main.replicaAck",
+      "to": "main",
+      "input": "{1 1}"
+    },
+    {
+      "n": 6,
+      "at": 28,
+      "lane": "main",
+      "name": "deliver main.heartbeat",
+      "to": "manager",
+      "input": "{}"
+    },
+    {
+      "n": 7,
+      "at": 30,
+      "lane": "main",
+      "name": "deliver main.writeAck",
+      "to": "client",
+      "input": "{1}"
+    },
+    {
+      "n": 8,
+      "at": 32,
+      "lane": "client",
+      "name": "deliver main.writeReq",
+      "to": "main",
+      "input": "{2 job-2}"
+    },
+    {
+      "n": 9,
+      "at": 41,
+      "lane": "main",
+      "name": "deliver main.replicate",
+      "to": "west",
+      "input": "{1 2 job-2}"
+    },
+    {
+      "n": 10,
+      "at": 41,
+      "lane": "main",
+      "name": "deliver main.heartbeat",
+      "to": "manager",
+      "input": "{}"
+    },
+    {
+      "n": 11,
+      "at": 47,
+      "lane": "west",
+      "name": "deliver main.replicaAck",
+      "to": "main",
+      "input": "{1 2}"
+    },
+    {
+      "n": 12,
+      "at": 56,
+      "lane": "main",
+      "name": "deliver main.writeAck",
+      "to": "client",
+      "input": "{2}"
+    },
+    {
+      "n": 13,
+      "at": 56,
+      "lane": "client",
+      "name": "deliver main.writeReq",
+      "to": "main",
+      "input": "{3 job-3}"
+    },
+    {
+      "n": 14,
+      "at": 62,
+      "lane": "main",
+      "name": "deliver main.heartbeat",
+      "to": "manager",
+      "input": "{}"
+    },
+    {
+      "n": 15,
+      "at": 63,
+      "lane": "main",
+      "name": "deliver main.replicate",
+      "to": "west",
+      "input": "{1 3 job-3}"
+    },
+    {
+      "n": 16,
+      "at": 69,
+      "lane": "west",
+      "name": "deliver main.replicaAck",
+      "to": "main",
+      "input": "{1 3}"
+    },
+    {
+      "n": 17,
+      "at": 79,
+      "lane": "main",
+      "name": "deliver main.writeAck",
+      "to": "client",
+      "input": "{3}"
+    },
+    {
+      "n": 18,
+      "at": 87,
+      "lane": "main",
+      "name": "deliver main.heartbeat",
+      "to": "manager",
+      "input": "{}"
+    },
+    {
+      "n": 19,
+      "at": 100,
+      "lane": "main",
+      "name": "crash"
+    },
+    {
+      "n": 20,
+      "at": 140,
+      "lane": "manager",
+      "name": "mark leader_lost"
+    },
+    {
+      "n": 21,
+      "at": 141,
+      "lane": "manager",
+      "name": "deliver main.logQuery",
+      "to": "west",
+      "input": "{}"
+    },
+    {
+      "n": 22,
+      "at": 144,
+      "lane": "manager",
+      "name": "deliver main.logQuery",
+      "to": "east",
+      "input": "{}"
+    },
+    {
+      "n": 23,
+      "at": 152,
+      "lane": "east",
+      "name": "deliver main.logReport",
+      "to": "manager",
+      "input": "{0}"
+    },
+    {
+      "n": 24,
+      "at": 181,
+      "lane": "west",
+      "name": "deliver main.logReport",
+      "to": "manager",
+      "input": "{3}"
+    },
+    {
+      "n": 25,
+      "at": 181,
+      "lane": "manager",
+      "name": "mark promoted"
+    },
+    {
+      "n": 26,
+      "at": 183,
+      "lane": "manager",
+      "name": "deliver main.announce",
+      "to": "west",
+      "input": "{2 west}"
+    },
+    {
+      "n": 27,
+      "at": 185,
+      "lane": "manager",
+      "name": "deliver main.announce",
+      "to": "east",
+      "input": "{2 west}"
+    },
+    {
+      "n": 28,
+      "at": 188,
+      "lane": "west",
+      "name": "deliver main.replicate",
+      "to": "east",
+      "input": "{2 3 job-3}"
+    },
+    {
+      "n": 29,
+      "at": 189,
+      "lane": "west",
+      "name": "deliver main.replicate",
+      "to": "east",
+      "input": "{2 2 job-2}"
+    },
+    {
+      "n": 30,
+      "at": 191,
+      "lane": "manager",
+      "name": "deliver main.announce",
+      "to": "client",
+      "input": "{2 west}"
+    },
+    {
+      "n": 31,
+      "at": 191,
+      "lane": "west",
+      "name": "deliver main.replicate",
+      "to": "east",
+      "input": "{2 1 job-1}"
+    },
+    {
+      "n": 32,
+      "at": 195,
+      "lane": "east",
+      "name": "deliver main.replicaAck",
+      "to": "west",
+      "input": "{2 1}"
+    },
+    {
+      "n": 33,
+      "at": 199,
+      "lane": "east",
+      "name": "deliver main.replicaAck",
+      "to": "west",
+      "input": "{2 2}"
+    },
+    {
+      "n": 34,
+      "at": 200,
+      "lane": "east",
+      "name": "deliver main.replicaAck",
+      "to": "west",
+      "input": "{2 3}"
+    },
+    {
+      "n": 35,
+      "at": 272,
+      "lane": "main",
+      "name": "deliver main.replicate",
+      "to": "east",
+      "input": "{1 1 job-1}"
+    },
+    {
+      "n": 36,
+      "at": 286,
+      "lane": "main",
+      "name": "deliver main.replicate",
+      "to": "east",
+      "input": "{1 2 job-2}"
+    },
+    {
+      "n": 37,
+      "at": 302,
+      "lane": "client",
+      "name": "deliver main.readLog",
+      "to": "west",
+      "input": "{}"
+    },
+    {
+      "n": 38,
+      "at": 311,
+      "lane": "west",
+      "name": "deliver main.logIs",
+      "to": "client",
+      "input": "{[job-1 job-2 job-3]}"
+    },
+    {
+      "n": 39,
+      "at": 311,
+      "lane": "client",
+      "name": "mark verified"
+    },
+    {
+      "n": 40,
+      "at": 312,
+      "lane": "main",
+      "name": "deliver main.replicate",
+      "to": "east",
+      "input": "{1 3 job-3}"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "write",
+      "first": 1,
+      "last": 19
+    },
+    {
+      "tag": "leader_lost",
+      "first": 20,
+      "last": 24
+    },
+    {
+      "tag": "promoted",
+      "first": 25,
+      "last": 38
+    },
+    {
+      "tag": "verified",
+      "first": 39,
+      "last": 40
+    }
+  ]
+}

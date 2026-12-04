@@ -1,0 +1,162 @@
+{
+  "kind": "safety",
+  "without": "lease only",
+  "with": "lease with fencing tokens",
+  "distribution": "Each fault case freezes editor-a, the first holder, from a uniform start of 10 to 50 ms for a length drawn as follows: with probability 0.75 a uniform 200 to 450 ms, longer than the 100 ms lease, otherwise a uniform 20 to 60 ms. A freeze that starts before editor-a's lease check, or ends within the lease, does no harm. The ten no-fault cases have no freeze.",
+  "metrics": [
+    {
+      "name": "writes_rejected",
+      "unit": "writes",
+      "better": "lower"
+    },
+    {
+      "name": "extra_bytes_per_stored_record",
+      "unit": "bytes",
+      "better": "lower"
+    }
+  ],
+  "arms": {
+    "without": {
+      "all": {
+        "cases": 40,
+        "correct": 22,
+        "errors": 0,
+        "acked": 78,
+        "attempted": 80,
+        "metrics": [
+          {
+            "name": "writes_rejected",
+            "min": 0,
+            "n": 40,
+            "median": 0,
+            "max": 0
+          },
+          {
+            "name": "extra_bytes_per_stored_record",
+            "min": 0,
+            "n": 40,
+            "median": 0,
+            "max": 0
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 12,
+        "errors": 0,
+        "acked": 58,
+        "attempted": 60,
+        "metrics": [
+          {
+            "name": "writes_rejected",
+            "min": 0,
+            "n": 30,
+            "median": 0,
+            "max": 0
+          },
+          {
+            "name": "extra_bytes_per_stored_record",
+            "min": 0,
+            "n": 30,
+            "median": 0,
+            "max": 0
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 20,
+        "attempted": 20,
+        "metrics": [
+          {
+            "name": "writes_rejected",
+            "min": 0,
+            "n": 10,
+            "median": 0,
+            "max": 0
+          },
+          {
+            "name": "extra_bytes_per_stored_record",
+            "min": 0,
+            "n": 10,
+            "median": 0,
+            "max": 0
+          }
+        ]
+      }
+    },
+    "with": {
+      "all": {
+        "cases": 40,
+        "correct": 40,
+        "errors": 0,
+        "acked": 60,
+        "attempted": 80,
+        "metrics": [
+          {
+            "name": "writes_rejected",
+            "min": 0,
+            "n": 40,
+            "median": 0,
+            "max": 1
+          },
+          {
+            "name": "extra_bytes_per_stored_record",
+            "min": 8,
+            "n": 40,
+            "median": 8,
+            "max": 8
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 30,
+        "errors": 0,
+        "acked": 40,
+        "attempted": 60,
+        "metrics": [
+          {
+            "name": "writes_rejected",
+            "min": 0,
+            "n": 30,
+            "median": 1,
+            "max": 1
+          },
+          {
+            "name": "extra_bytes_per_stored_record",
+            "min": 8,
+            "n": 30,
+            "median": 8,
+            "max": 8
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 20,
+        "attempted": 20,
+        "metrics": [
+          {
+            "name": "writes_rejected",
+            "min": 0,
+            "n": 10,
+            "median": 0,
+            "max": 0
+          },
+          {
+            "name": "extra_bytes_per_stored_record",
+            "min": 8,
+            "n": 10,
+            "median": 8,
+            "max": 8
+          }
+        ]
+      }
+    }
+  }
+}

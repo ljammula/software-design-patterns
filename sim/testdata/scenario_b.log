@@ -1,0 +1,18 @@
+3 timer n
+3 disk n write page=1 bytes=8
+3 disk n write page=2 bytes=8
+3 disk n sync
+3 disk n write page=3 bytes=8
+3 disk n write page=4 bytes=8
+3 disk n write page=1 bytes=8
+3 crash n
+3 mark n last=sim: node crashed
+4 restart n
+4 disk n read page=1 bytes=8
+4 mark n page1="XXXXAAAA" ok=true err=<nil>
+4 disk n read page=2 bytes=8
+4 mark n page2="BBBBBBBB" ok=true err=<nil>
+4 disk n read page=3 bytes=0
+4 mark n page3="" ok=false err=<nil>
+4 disk n read page=4 bytes=8
+4 mark n page4="DDDDDDDD" ok=true err=<nil>

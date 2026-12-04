@@ -1,0 +1,271 @@
+{
+ "id": "fencing_tokens",
+ "title": "Fencing tokens",
+ "aliases": [
+  "lock generation numbers",
+  "sequencers",
+  "lease tokens"
+ ],
+ "canonical": "Fencing tokens",
+ "summary": "A lock service attaches a rising number, a fencing token, to every grant of a lock. The holder sends it with each write. The storage server remembers the highest token it has seen and refuses any lower one, so a holder that stalled past its lease is shut out when it wakes.",
+ "problem": "A ferry company's timetable file is rewritten by whoever holds a 100 ms lease. Editor A checks its lease, then freezes for 300 ms. The lease ends, editor B gets it and writes. A wakes, still trusting its check, and writes over B. Nothing in the lease told A that time had passed.",
+ "use_when": "A shared resource is changed under a lock or lease, and a holder can stall between its last check and its write: a garbage-collection pause, a frozen virtual machine, a slow network. The storage layer can keep a number and compare it on each write.",
+ "not_for": "Resources that cannot compare a number on write, such as an outside service with no field for it. Also locks taken only to save effort, where an occasional double run is harmless; a plain lease is enough there.",
+ "cost": "Every write carries a token and the storage must compare it, so the storage layer has to change; the example stores 8 extra bytes per record. A refused writer needs a plan for the refusal. The lock service must keep its numbers rising, even across its own restart.",
+ "breaks_when": "The lock service reissues or forgets a number, for example after a restart that loses its counter. Or the storage checks tokens on some paths only, so a stale writer gets in by the unchecked one.",
+ "flow": [
+  {
+   "tag": "granted",
+   "label": "The lock service grants the lock and numbers the grant"
+  },
+  {
+   "tag": "write_sent",
+   "label": "A holder sends its write with its number"
+  },
+  {
+   "tag": "write_applied",
+   "label": "Storage applies a write whose number is the highest seen"
+  },
+  {
+   "tag": "write_rejected",
+   "label": "Storage refuses a write with a lower number"
+  }
+ ],
+ "lanes": [
+  {
+   "name": "editor-a",
+   "kind": "client"
+  },
+  {
+   "name": "editor-b",
+   "kind": "client"
+  },
+  {
+   "name": "locks",
+   "kind": "node"
+  },
+  {
+   "name": "store",
+   "kind": "storage"
+  }
+ ],
+ "confused_with": [
+  {
+   "id": "leases",
+   "difference": "A lease limits how long a holder may act, and relies on clocks. A fencing token needs no clock: storage orders holders by number, so it also stops a holder that overran its lease."
+  },
+  {
+   "id": "leader_election_consensus",
+   "difference": "Election picks one leader. A term number there plays the part of a token: a message with a lower term is refused."
+  }
+ ],
+ "requires": [],
+ "path": "transactions_and_consensus",
+ "level": 3,
+ "plain": "A lock is lent for a short time. The lender counts each loan and gives the borrower its count. The shelf keeps the highest count it has seen and refuses a note with a lower one, so a borrower who dozed off cannot undo newer work.",
+ "everyday": "A workshop lends one bench key at a time and numbers each loan. The foreman's board keeps the highest number and ignores notes with a lower one, even from a worker who dozed off holding an old key.",
+ "terms": [
+  "clock skew",
+  "fencing token",
+  "lease"
+ ],
+ "deep_dive": [
+  {
+   "point": "The number must come from the lock service",
+   "why": "Storage trusts a token only because the lock service makes the numbers rise. In Chubby, the lock's generation number travels in a sequencer, which a server can check against the lock service or against the newest sequencer it has seen."
+  },
+  {
+   "point": "A lease is still needed, as a hint",
+   "why": "The lease lets others take over a lock that went quiet. Fencing makes a late holder harmless. Gray and Cheriton's leases assume clocks that drift only a little; a long pause or clock skew breaks that assumption, which is why the token is checked at the storage."
+  },
+  {
+   "point": "Storage that cannot compare tokens",
+   "why": "If the resource ignores the number, fencing cannot work there. Put the check in a layer you control in front of it, or use the resource's own conditional write that succeeds only if a stored version still matches."
+  },
+  {
+   "point": "A refused writer should stop, not retry",
+   "why": "A refusal means the writer lost the lock. It should drop its cached work and ask for the lock again. Retrying the same write only gets refused again, and may hide the pause that caused it."
+  }
+ ],
+ "origin": {
+  "title": "The Chubby lock service for loosely-coupled distributed systems",
+  "authors": "Mike Burrows",
+  "year": 2006,
+  "url": "https://www.usenix.org/legacy/event/osdi06/tech/full_papers/burrows/burrows.pdf"
+ },
+ "references": [
+  {
+   "title": "The Chubby lock service for loosely-coupled distributed systems, Mike Burrows, OSDI 2006",
+   "url": "https://www.usenix.org/legacy/event/osdi06/tech/full_papers/burrows/burrows.pdf",
+   "kind": "paper"
+  },
+  {
+   "title": "Leases: An Efficient Fault-Tolerant Mechanism for Distributed File Cache Consistency, Gray and Cheriton, SOSP 1989",
+   "url": "https://doi.org/10.1145/74850.74870",
+   "kind": "paper"
+  },
+  {
+   "title": "Designing Data-Intensive Applications, 1st ed., ch. 8: The Trouble with Distributed Systems",
+   "url": "https://martin.kleppmann.com/",
+   "kind": "book"
+  }
+ ],
+ "chapters": {
+  "1": [
+   8
+  ]
+ },
+ "chapter_checked": [
+  {
+   "by": "main session (owner-delegated 2026-12-03), against the 1st-edition contents pages",
+   "date": "2026-12-04",
+   "edition": "1",
+   "hash": "39b7e1ede3b86dd298fc65fafd8cbc33fe4899b8e7337bf504504f929a5fd81f"
+  }
+ ],
+ "checks": [
+  {
+   "question": "A holder checks its lease, then freezes past the lease's end. What does it believe when it wakes?",
+   "options": [
+    {
+     "text": "That it still holds the lock, since its check passed",
+     "correct": true,
+     "why": "A frozen process does not see time pass. Its last look at the lease said valid, and nothing has told it otherwise."
+    },
+    {
+     "text": "That the lease ran out, because it counts the time",
+     "correct": false,
+     "why": "Its clock keeps running, but it only reads the clock when it checks, and the check came before the freeze."
+    },
+    {
+     "text": "Nothing; it cannot run until it renews",
+     "correct": false,
+     "why": "Nothing forces a renewal before the next write."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "What does the storage server compare with the number on a write?",
+   "options": [
+    {
+     "text": "The highest number it has seen from any write",
+     "correct": true,
+     "why": "Anything lower came from an older grant, so its holder has been replaced."
+    },
+    {
+     "text": "The time the write was sent",
+     "correct": false,
+     "why": "Clocks of different machines disagree, which is the trouble fencing is meant to avoid."
+    },
+    {
+     "text": "The holder's name",
+     "correct": false,
+     "why": "A name does not say which holder is newer; a rising number does."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "Editor A's write carries number 1 and editor B's carries 2. B's arrives first, then A's. What happens with fencing?",
+   "options": [
+    {
+     "text": "A's write is refused",
+     "correct": true,
+     "why": "Storage has seen 2, and 1 is lower."
+    },
+    {
+     "text": "A's write is applied, since it is a valid write",
+     "correct": false,
+     "why": "A valid write from an old holder is exactly what the token exists to refuse."
+    },
+    {
+     "text": "Both are applied in number order",
+     "correct": false,
+     "why": "Storage does not reorder; it applies or refuses each write as it arrives."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "Which failure of the lock service breaks fencing?",
+   "options": [
+    {
+     "text": "It restarts and starts counting again from 1",
+     "correct": true,
+     "why": "A new holder would get a number below one that storage has already seen, and its writes would be refused."
+    },
+    {
+     "text": "It grants the lock more slowly",
+     "correct": false,
+     "why": "Speed does not change the order of the numbers."
+    },
+    {
+     "text": "It grants the lock to two waiting holders in turn",
+     "correct": false,
+     "why": "That is the intended use; each grant gets the next number."
+    }
+   ],
+   "level": 3
+  }
+ ],
+ "pitch": {
+  "prompt": "In 60 seconds, explain to a colleague why a lease alone cannot stop a frozen lock holder from writing, and how fencing tokens fix it.",
+  "rubric": [
+   "Says the holder checked its lease before the freeze and cannot know time passed",
+   "Describes the rising number from the lock service, carried on every write",
+   "States the storage rule: remember the highest number and refuse a lower one",
+   "Names the cost: the storage must store and compare a number, and the lock service must never reuse numbers"
+  ]
+ },
+ "predict": {
+  "question": "Editor A froze after its check; editor B wrote meanwhile. Without tokens, whose write survives?",
+  "options": [
+   {
+    "text": "B's: it holds the newer lease",
+    "correct": false,
+    "why": "The file keeps whichever write arrives last, and A's arrives after B's."
+   },
+   {
+    "text": "A's: its late write replaces B's",
+    "correct": true,
+    "why": "Storage cannot tell that A's lease ended, so it applies the write that arrives last."
+   },
+   {
+    "text": "Neither: storage reports a clash",
+    "correct": false,
+    "why": "Storage sees two separate writes in turn, and nothing marks either as a clash."
+   }
+  ],
+  "why_prompt": "With tokens, storage refused A's write. How did it know?",
+  "why_answer": "The lock service gave A the number 1 and B the number 2. Storage had applied B's write and remembered 2, so a write carrying 1 was lower and was refused."
+ },
+ "compare_why": {
+  "prompt": "The lease-only arm failed in only some fault cases. Why did the others stay correct?",
+  "answer": "A freeze that starts before the holder's check delays the check until the lease has ended, so the holder gives up. A short freeze ends inside the lease, so its write lands before any newer holder's. Only a freeze between check and write, longer than the lease, lets an expired holder write last."
+ },
+ "headline_metric": "writes_rejected",
+ "example": {
+  "file": "example.go",
+  "run": "go run ./patterns/fencing_tokens",
+  "expect": "A ferry company keeps its day timetable in one file on a storage server.\nBefore it writes, an editor takes a 100 ms lease from a lock service\nand checks the lease still holds.\neditor-a gets the lease, checks it,\nthen freezes for 300 ms before it sends its write.\neditor-b asks at 95 ms, gets the lease when a's has run out,\nand writes at once.\n\nwithout fencing tokens (lease only)\n  applied: write from editor-b (lease 2)\n  applied: write from editor-a (lease 1)\n  refused: 0\n  timetable file ends as editor-a wrote it: an expired holder's\n\nwith fencing tokens\n  applied: write from editor-b (lease 2)\n  refused: 1\n  timetable file ends as editor-b wrote it: the newest holder's\n\neditor-a's check came before its freeze,\nand nothing told it the lease ran out meanwhile.\nThe lock service numbers each grant, 1 then 2,\nand a write carries its holder's number.\nThe storage server remembers the highest number it has applied\nand refuses a lower one.\n",
+  "glosses": {
+   "without fencing tokens (lease only)": "Storage accepts every write that reaches it. The lease is the only protection, and it lives in the holders, not in storage.",
+   "with fencing tokens": "The lock service numbers each grant, and storage checks the number on each write against the highest it has seen.",
+   "applied: write from editor-b (lease 2)": "Editor-b held the second lease. Storage applied its write and, with tokens on, remembered number 2.",
+   "applied: write from editor-a (lease 1)": "The first lease had run out long before this write arrived, but nothing at storage could show that.",
+   "refused: 1": "Storage refused one write: the one that carried the lower number.",
+   "timetable file ends as editor-a wrote it: an expired holder's": "The final file holds the work of a holder whose lease had ended, written after a newer holder's work.",
+   "timetable file ends as editor-b wrote it: the newest holder's": "The final file holds the newest holder's work. The late write from the old holder was refused."
+  }
+ },
+ "reviewed": {
+  "by": "main session (owner-delegated): read prose, quiz, deep dive, code and comparison",
+  "date": "2026-12-04"
+ },
+ "overlap_checked": {
+  "date": "2026-12-04",
+  "hash": "e8c7b085ecb4a950996df35821f96a8e2b10d2b07401b7b9e7a23e9b442c3158",
+  "source": "owner-provided 1st-edition PDF, text extracted outside the repo, scanned by the main session 2026-12-04"
+ }
+}

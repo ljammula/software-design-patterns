@@ -1,0 +1,223 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "event_sourcing",
+  "scenario": "with",
+  "seed": 7,
+  "example_sha256": "90397acef13fb8954827e4cd10ccd8285182d2f4d7a52f77d87678af4bc3ba5a",
+  "stdout": "with an event log (every move kept, level rebuilt by replay)\n  records kept: 8\n  reader sees 560 litres; true level 560: correct\n",
+  "outcome": "reader sees 560 litres; true level 560: correct",
+  "steps": [
+    {
+      "n": 1,
+      "at": 20,
+      "lane": "sensor",
+      "name": "send main.moveMsg",
+      "to": "store",
+      "input": "{-150}"
+    },
+    {
+      "n": 2,
+      "at": 21,
+      "lane": "sensor",
+      "name": "deliver main.moveMsg",
+      "to": "store",
+      "input": "{-150}"
+    },
+    {
+      "n": 3,
+      "at": 21,
+      "lane": "store",
+      "name": "mark moves"
+    },
+    {
+      "n": 4,
+      "at": 40,
+      "lane": "sensor",
+      "name": "send main.moveMsg",
+      "to": "store",
+      "input": "{120}"
+    },
+    {
+      "n": 5,
+      "at": 43,
+      "lane": "sensor",
+      "name": "deliver main.moveMsg",
+      "to": "store",
+      "input": "{120}"
+    },
+    {
+      "n": 6,
+      "at": 60,
+      "lane": "sensor",
+      "name": "send main.moveMsg",
+      "to": "store",
+      "input": "{200}"
+    },
+    {
+      "n": 7,
+      "at": 65,
+      "lane": "sensor",
+      "name": "deliver main.moveMsg",
+      "to": "store",
+      "input": "{200}"
+    },
+    {
+      "n": 8,
+      "at": 80,
+      "lane": "sensor",
+      "name": "send main.moveMsg",
+      "to": "store",
+      "input": "{-180}"
+    },
+    {
+      "n": 9,
+      "at": 84,
+      "lane": "sensor",
+      "name": "deliver main.moveMsg",
+      "to": "store",
+      "input": "{-180}"
+    },
+    {
+      "n": 10,
+      "at": 100,
+      "lane": "sensor",
+      "name": "send main.moveMsg",
+      "to": "store",
+      "input": "{90}"
+    },
+    {
+      "n": 11,
+      "at": 106,
+      "lane": "sensor",
+      "name": "deliver main.moveMsg",
+      "to": "store",
+      "input": "{90}"
+    },
+    {
+      "n": 12,
+      "at": 110,
+      "lane": "operator",
+      "name": "send main.deployMsg",
+      "to": "store",
+      "input": "{}"
+    },
+    {
+      "n": 13,
+      "at": 118,
+      "lane": "operator",
+      "name": "deliver main.deployMsg",
+      "to": "store",
+      "input": "{}"
+    },
+    {
+      "n": 14,
+      "at": 118,
+      "lane": "store",
+      "name": "mark fix_deployed"
+    },
+    {
+      "n": 15,
+      "at": 120,
+      "lane": "sensor",
+      "name": "send main.moveMsg",
+      "to": "store",
+      "input": "{-120}"
+    },
+    {
+      "n": 16,
+      "at": 127,
+      "lane": "sensor",
+      "name": "deliver main.moveMsg",
+      "to": "store",
+      "input": "{-120}"
+    },
+    {
+      "n": 17,
+      "at": 140,
+      "lane": "sensor",
+      "name": "send main.moveMsg",
+      "to": "store",
+      "input": "{160}"
+    },
+    {
+      "n": 18,
+      "at": 142,
+      "lane": "sensor",
+      "name": "deliver main.moveMsg",
+      "to": "store",
+      "input": "{160}"
+    },
+    {
+      "n": 19,
+      "at": 160,
+      "lane": "sensor",
+      "name": "send main.moveMsg",
+      "to": "store",
+      "input": "{-60}"
+    },
+    {
+      "n": 20,
+      "at": 163,
+      "lane": "sensor",
+      "name": "deliver main.moveMsg",
+      "to": "store",
+      "input": "{-60}"
+    },
+    {
+      "n": 21,
+      "at": 400,
+      "lane": "reader",
+      "name": "send main.queryMsg",
+      "to": "store",
+      "input": "{}"
+    },
+    {
+      "n": 22,
+      "at": 409,
+      "lane": "reader",
+      "name": "deliver main.queryMsg",
+      "to": "store",
+      "input": "{}"
+    },
+    {
+      "n": 23,
+      "at": 409,
+      "lane": "store",
+      "name": "send main.levelMsg",
+      "to": "reader",
+      "input": "{560}"
+    },
+    {
+      "n": 24,
+      "at": 410,
+      "lane": "store",
+      "name": "deliver main.levelMsg",
+      "to": "reader",
+      "input": "{560}"
+    },
+    {
+      "n": 25,
+      "at": 410,
+      "lane": "reader",
+      "name": "mark level_read"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "moves",
+      "first": 1,
+      "last": 13
+    },
+    {
+      "tag": "fix_deployed",
+      "first": 14,
+      "last": 24
+    },
+    {
+      "tag": "level_read",
+      "first": 25,
+      "last": 25
+    }
+  ]
+}

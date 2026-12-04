@@ -1,0 +1,287 @@
+{
+ "id": "total_order_log",
+ "title": "Total order log",
+ "aliases": [
+  "total order broadcast",
+  "atomic broadcast",
+  "sequencer log"
+ ],
+ "canonical": "Total order broadcast",
+ "summary": "Replicas that receive the same updates in different orders can end in different states. A sequencer gives every update the next number in one log, and each replica applies updates in number order, holding back any that arrive early. All replicas then pass through the same states.",
+ "problem": "A ski resort's three ticket windows each keep the day's pass price. Two managers send changes to every window: some add a levy, some double the price. Messages arrive in different orders at different windows, and adding then doubling differs from doubling then adding, so the windows end with different prices.",
+ "use_when": "Several replicas must apply the same updates that do not commute, as in a replicated service or database log, and any client may send to any replica. Replicas must end alike without a locking round per update.",
+ "not_for": "Updates that commute, where a merge or a CRDT is enough. A single sequencer is a bottleneck and a single point of failure; surviving its loss needs consensus on who sequences next, not just a spare node.",
+ "cost": "Every update takes an extra hop through the sequencer before any replica applies it, and the sequencer handles all the traffic. Replicas buffer updates that arrive early. If the sequencer fails, ordering stops until a new one takes over safely.",
+ "breaks_when": "The sequencer crashes or is cut off and no safe replacement exists, so no update gets a number. Two nodes both act as sequencer and hand out different orders. A replica never receives a numbered update and waits for it forever.",
+ "path": "transactions_and_consensus",
+ "level": 3,
+ "requires": [
+  "logical_clocks"
+ ],
+ "terms": [
+  "consensus",
+  "log",
+  "replica",
+  "sequencer",
+  "total order"
+ ],
+ "plain": "Several copies of a number get the same changes, but in different orders. Adding then doubling is not doubling then adding, so the copies drift apart. One node numbers every change. Each copy applies them in number order and waits for any gap.",
+ "everyday": "Two teachers shout changes to a class tally at three helpers across a noisy hall. Some add points, some double them. Helpers hear different orders and end with different totals. One caller reading changes out in turn fixes it.",
+ "deep_dive": [
+  {
+   "point": "A fixed sequencer is the simplest of several designs",
+   "why": "The survey groups total order algorithms by who decides the order: a fixed sequencer, a moving sequencer or token, the senders in turn, timestamps from message history, or the receivers agreeing. Each trades load, latency and failure handling differently."
+  },
+  {
+   "point": "Replacing a failed sequencer takes agreement",
+   "why": "If a backup takes over on a timeout, the old sequencer may be only slow and still hand out numbers. Safe replacement needs the nodes to agree on who sequences, so a fault-tolerant total order is as hard as consensus."
+  },
+  {
+   "point": "Gaps stop the log",
+   "why": "A replica applies number 5 only after 1 to 4. If the sequencer's message for number 3 is lost, the replica waits, so it must ask again or fetch the missing number from another replica."
+  },
+  {
+   "point": "Same order gives same state only for deterministic updates",
+   "why": "Replicas that apply the same ordered updates end alike only if each update gives the same result on every replica. An update that reads a clock or a random number breaks that, so the sequencer should send inputs, not results."
+  }
+ ],
+ "flow": [
+  {
+   "tag": "send",
+   "label": "A manager sends a price change"
+  },
+  {
+   "tag": "ordered",
+   "label": "The sequencer gives the first change number 1 and sends it to every window"
+  },
+  {
+   "tag": "out_of_order",
+   "label": "A window receives a change that belongs before one it already holds"
+  },
+  {
+   "tag": "all_applied",
+   "label": "Every window has applied every change; their prices are compared"
+  }
+ ],
+ "lanes": [
+  {
+   "name": "manager-a",
+   "kind": "client"
+  },
+  {
+   "name": "manager-b",
+   "kind": "client"
+  },
+  {
+   "name": "sequencer",
+   "kind": "node"
+  },
+  {
+   "name": "window-1",
+   "kind": "node"
+  },
+  {
+   "name": "window-2",
+   "kind": "node"
+  },
+  {
+   "name": "window-3",
+   "kind": "node"
+  }
+ ],
+ "confused_with": [
+  {
+   "id": "logical_clocks",
+   "difference": "Logical clocks order events that are causally linked and leave the rest unordered. A total order log picks one order for every pair of updates."
+  },
+  {
+   "id": "leader_election_consensus",
+   "difference": "Consensus agrees on one value for each log slot even when the proposer fails. A fixed sequencer is the simple case of one proposer that must not fail."
+  },
+  {
+   "id": "crdt_merge",
+   "difference": "A CRDT lets replicas converge without any order by making updates commute. A total order log keeps arbitrary updates and fixes their order."
+  }
+ ],
+ "origin": {
+  "title": "Total Order Broadcast and Multicast Algorithms: Taxonomy and Survey",
+  "authors": "Xavier Defago, Andre Schiper, Peter Urban",
+  "year": 2004,
+  "url": "https://doi.org/10.1145/1041680.1041682"
+ },
+ "references": [
+  {
+   "title": "Total Order Broadcast and Multicast Algorithms: Taxonomy and Survey, Defago, Schiper and Urban, ACM Computing Surveys, 2004",
+   "url": "https://doi.org/10.1145/1041680.1041682",
+   "kind": "paper"
+  },
+  {
+   "title": "Implementing Fault-Tolerant Services Using the State Machine Approach: A Tutorial, Fred B. Schneider, ACM Computing Surveys, 1990",
+   "url": "https://doi.org/10.1145/98163.98167",
+   "kind": "paper"
+  },
+  {
+   "title": "Designing Data-Intensive Applications, 1st ed., ch. 9: Consistency and Consensus",
+   "url": "https://martin.kleppmann.com/",
+   "kind": "book"
+  }
+ ],
+ "chapters": {
+  "1": [
+   9
+  ]
+ },
+ "chapter_checked": [
+  {
+   "by": "main session (owner-delegated 2026-12-03), against the 1st-edition contents pages",
+   "date": "2026-12-04",
+   "edition": "1",
+   "hash": "27f10c054d79e79d4e861f28e1fa8c11513476b9cb6077ffebd851723976546e"
+  }
+ ],
+ "example": {
+  "file": "example.go",
+  "run": "go run ./patterns/total_order_log",
+  "expect": "A ski resort has three ticket windows, window-1 to window-3, each keeping today's pass price. It starts at 10 coins.\nTwo managers change it in turn, 15 ms apart: manager-a adds a levy, 3 then 2 then 1, and manager-b doubles it, three times.\nEvery window must apply all six changes. Messages to window-2 are slow.\n\nwithout a sequencer (each window applies changes as they arrive)\n  window-1 applied 1 2 3 4 5 6 and charges 114 coins\n  window-2 applied 2 4 6 1 3 5 and charges 86 coins\n  window-3 applied 1 2 3 4 5 6 and charges 114 coins\n  all windows charge the same: no\n\nwith a sequencer (one numbered order, applied in number order)\n  window-1 applied 1 2 3 4 5 6 and charges 114 coins\n  window-2 applied 1 2 3 4 5 6 and charges 114 coins\n  window-3 applied 1 2 3 4 5 6 and charges 114 coins\n  all windows charge the same: yes\n\nAdding then doubling is not doubling then adding, so order matters.\nWindow-2 heard some changes later than others, and without a shared order it applied them differently.\nWith numbers from one sequencer, a window applies changes in number order and holds back any that arrive early.\n",
+  "glosses": {
+   "without a sequencer (each window applies changes as they arrive)": "Managers send each change straight to every window, and a window applies each one the moment it arrives.",
+   "with a sequencer (one numbered order, applied in number order)": "Managers send changes to one node that numbers them, and every window applies them in number order.",
+   "window-1 applied 1 2 3 4 5 6 and charges 114 coins": "Window-1 heard the changes in the order they were sent, so it applied them in that order.",
+   "window-2 applied 2 4 6 1 3 5 and charges 86 coins": "Manager-a's changes reached window-2 late, so it applied the three doublings first and the three additions after.",
+   "window-3 applied 1 2 3 4 5 6 and charges 114 coins": "Window-3 also heard the changes in the order they were sent.",
+   "all windows charge the same: no": "The windows disagree, so a customer's price depends on which window they use.",
+   "window-2 applied 1 2 3 4 5 6 and charges 114 coins": "Window-2 still heard some changes late, but it held them back and applied them in number order.",
+   "all windows charge the same: yes": "Every window applied the same changes in the same order, so every price is 114."
+  }
+ },
+ "predict": {
+  "question": "Without a sequencer, what does window-2 charge after all six changes?",
+  "options": [
+   {
+    "text": "114 coins, the same as the other windows",
+    "correct": false,
+    "why": "Window-2 received the same six changes but in a different order, and these changes do not commute."
+   },
+   {
+    "text": "86 coins, a different price",
+    "correct": true,
+    "why": "Manager-a's messages reached window-2 100 ms late, so it applied the doublings first and the additions last."
+   },
+   {
+    "text": "No price, since it missed some changes",
+    "correct": false,
+    "why": "No message was lost. Window-2 applied all six, only in an order of its own."
+   }
+  ],
+  "why_prompt": "With a sequencer all three windows charged 114. What made window-2 apply the changes in the same order as the others?",
+  "why_answer": "The sequencer gave every change a number and window-2 applied them in number order, holding back any that arrived early. Delays changed when changes arrived, not the order applied."
+ },
+ "checks": [
+  {
+   "question": "Three windows receive the same two updates, add 3 and then double, but in different orders. Why can they end with different prices?",
+   "options": [
+    {
+     "text": "Messages were lost on the way",
+     "correct": false,
+     "why": "Every window received both updates; only the order differed."
+    },
+    {
+     "text": "Adding then doubling is not doubling then adding",
+     "correct": true,
+     "why": "The updates do not commute, so each order gives a different result."
+    },
+    {
+     "text": "Windows ignore updates from two managers",
+     "correct": false,
+     "why": "Both managers' updates were applied everywhere; the results differ only through order."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "A window receives numbered update 4 before number 3. What does it do?",
+   "options": [
+    {
+     "text": "Applies 4 now and then 3",
+     "correct": false,
+     "why": "That would apply the updates in a different order from other windows."
+    },
+    {
+     "text": "Holds 4 back until 3 has been applied",
+     "correct": true,
+     "why": "Applying in number order is what makes every window pass through the same states."
+    },
+    {
+     "text": "Drops 4 and asks for it again",
+     "correct": false,
+     "why": "Update 4 is valid; the window only needs to wait for the gap to fill."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "The sequencer crashes and a backup starts numbering after a timeout. What can go wrong?",
+   "options": [
+    {
+     "text": "Nothing, the numbers are still unique",
+     "correct": false,
+     "why": "The old sequencer may only be slow and still send its own numbers, so two nodes can give out the same number."
+    },
+    {
+     "text": "Two nodes may number updates differently",
+     "correct": true,
+     "why": "A timeout cannot tell a crash from slowness, so replacement must be agreed through consensus."
+    },
+    {
+     "text": "Windows apply updates twice",
+     "correct": false,
+     "why": "Duplicates are a separate problem and are removed by numbering, not caused by it."
+    }
+   ],
+   "level": 3
+  },
+  {
+   "question": "Which updates need no total order log?",
+   "options": [
+    {
+     "text": "Each adds an amount to a counter",
+     "correct": true,
+     "why": "Additions commute, so every order gives the same total and a merge is enough."
+    },
+    {
+     "text": "Each doubles the price or adds a levy",
+     "correct": false,
+     "why": "Doubling and adding do not commute, so order matters."
+    },
+    {
+     "text": "Each sets the price to a new value",
+     "correct": false,
+     "why": "The last set wins, so different orders leave different prices."
+    }
+   ],
+   "level": 2
+  }
+ ],
+ "pitch": {
+  "prompt": "In 60 seconds, explain to a colleague why replicas can diverge when each applies updates as they arrive and how a sequencer prevents it.",
+  "rubric": [
+   "Says messages can arrive in different orders at different replicas",
+   "Says order matters only for updates that do not commute, with an example",
+   "Describes the sequencer numbering updates and replicas applying in number order, holding back early arrivals",
+   "Names the cost or limit: an extra hop, a bottleneck, and the need for consensus to replace the sequencer"
+  ]
+ },
+ "compare_why": {
+  "prompt": "The sequencer arm agreed in every case but sent more messages. Where does the extra cost come from?",
+  "answer": "Each change makes one trip to the sequencer and then three trips out to the windows, where the plain arm sends three. With six changes that is 24 messages against 18, and every change waits for the extra hop."
+ },
+ "reviewed": {
+  "by": "main session (owner-delegated): read prose, sources (DOIs and PDFs checked), comparison",
+  "date": "2026-12-04"
+ },
+ "overlap_checked": {
+  "date": "2026-12-04",
+  "hash": "54ab76ccd3ade9873e127b4f213ff169ea9e7d7232e0eb9b65491fbd9b13558c",
+  "source": "owner-provided 1st-edition PDF, text extracted outside the repo, scanned by the main session 2026-12-04"
+ }
+}

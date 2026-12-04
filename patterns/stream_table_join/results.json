@@ -1,0 +1,162 @@
+{
+  "kind": "safety",
+  "without": "the rate table is read once, at the start",
+  "with": "the service keeps a local copy current from the table's change stream",
+  "distribution": "Every case has six exits 40 ms apart from 30 ms, each in a lot drawn evenly from three and lasting 1 to 4 hours. Each fault case changes the rate of a drawn lot 1, 2 or 3 times (each equally likely), every change in a different one of seven slots, one before the first exit, one between each pair of exits and one after the last. A change falls 11 to 29 ms after the slot's earlier exit, so it reaches the service before the next exit and after the one before. The new rate is drawn evenly from 2 to 12 and differs from that lot's earlier rate. Messages take 1 to 10 ms. A change in the last slot, to a lot no later exit uses, or one that the first read already includes, cannot affect any bill. The ten no-fault cases change no rate.",
+  "metrics": [
+    {
+      "name": "messages",
+      "unit": "messages",
+      "better": "lower"
+    },
+    {
+      "name": "bills_at_out_of_date_rate",
+      "unit": "bills",
+      "better": "lower"
+    }
+  ],
+  "arms": {
+    "without": {
+      "all": {
+        "cases": 40,
+        "correct": 14,
+        "errors": 0,
+        "acked": 240,
+        "attempted": 240,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 8,
+            "n": 40,
+            "median": 8,
+            "max": 8
+          },
+          {
+            "name": "bills_at_out_of_date_rate",
+            "min": 0,
+            "n": 40,
+            "median": 1,
+            "max": 4
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 4,
+        "errors": 0,
+        "acked": 180,
+        "attempted": 180,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 8,
+            "n": 30,
+            "median": 8,
+            "max": 8
+          },
+          {
+            "name": "bills_at_out_of_date_rate",
+            "min": 0,
+            "n": 30,
+            "median": 1,
+            "max": 4
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 60,
+        "attempted": 60,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 8,
+            "n": 10,
+            "median": 8,
+            "max": 8
+          },
+          {
+            "name": "bills_at_out_of_date_rate",
+            "min": 0,
+            "n": 10,
+            "median": 0,
+            "max": 0
+          }
+        ]
+      }
+    },
+    "with": {
+      "all": {
+        "cases": 40,
+        "correct": 40,
+        "errors": 0,
+        "acked": 240,
+        "attempted": 240,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 8,
+            "n": 40,
+            "median": 10,
+            "max": 11
+          },
+          {
+            "name": "bills_at_out_of_date_rate",
+            "min": 0,
+            "n": 40,
+            "median": 0,
+            "max": 0
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 30,
+        "errors": 0,
+        "acked": 180,
+        "attempted": 180,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 9,
+            "n": 30,
+            "median": 10,
+            "max": 11
+          },
+          {
+            "name": "bills_at_out_of_date_rate",
+            "min": 0,
+            "n": 30,
+            "median": 0,
+            "max": 0
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 60,
+        "attempted": 60,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 8,
+            "n": 10,
+            "median": 8,
+            "max": 8
+          },
+          {
+            "name": "bills_at_out_of_date_rate",
+            "min": 0,
+            "n": 10,
+            "median": 0,
+            "max": 0
+          }
+        ]
+      }
+    }
+  }
+}

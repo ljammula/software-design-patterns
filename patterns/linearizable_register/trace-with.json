@@ -1,0 +1,309 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "linearizable_register",
+  "scenario": "with",
+  "seed": 7,
+  "example_sha256": "cfda403061bca3b5951ba53d6977f9bf61e066bb8b6357af464b1e4c4da3c183",
+  "stdout": "\nwith write-back (a read stores what it found on two posts first)\n  hiker-a read: red (version 1)\n  hiker-b read, started after hiker-a had its answer: red (version 1)\n  history can be put in one order: yes\n",
+  "outcome": "history can be put in one order: yes",
+  "steps": [
+    {
+      "n": 1,
+      "at": 0,
+      "lane": "warden",
+      "name": "mark write"
+    },
+    {
+      "n": 2,
+      "at": 1,
+      "lane": "warden",
+      "name": "deliver main.store",
+      "to": "radio-1",
+      "input": "{1 1 1}"
+    },
+    {
+      "n": 3,
+      "at": 5,
+      "lane": "radio-1",
+      "name": "deliver main.storeAck",
+      "to": "warden",
+      "input": "{1}"
+    },
+    {
+      "n": 4,
+      "at": 50,
+      "lane": "hiker-a",
+      "name": "mark read_first"
+    },
+    {
+      "n": 5,
+      "at": 56,
+      "lane": "hiker-a",
+      "name": "deliver main.query",
+      "to": "radio-1",
+      "input": "{1}"
+    },
+    {
+      "n": 6,
+      "at": 58,
+      "lane": "hiker-a",
+      "name": "deliver main.query",
+      "to": "radio-2",
+      "input": "{1}"
+    },
+    {
+      "n": 7,
+      "at": 58,
+      "lane": "radio-1",
+      "name": "deliver main.queryReply",
+      "to": "hiker-a",
+      "input": "{1 1 1}"
+    },
+    {
+      "n": 8,
+      "at": 61,
+      "lane": "radio-2",
+      "name": "deliver main.queryReply",
+      "to": "hiker-a",
+      "input": "{1 0 0}"
+    },
+    {
+      "n": 9,
+      "at": 62,
+      "lane": "hiker-a",
+      "name": "deliver main.store",
+      "to": "radio-2",
+      "input": "{2 1 1}"
+    },
+    {
+      "n": 10,
+      "at": 70,
+      "lane": "hiker-a",
+      "name": "deliver main.store",
+      "to": "radio-1",
+      "input": "{2 1 1}"
+    },
+    {
+      "n": 11,
+      "at": 71,
+      "lane": "radio-2",
+      "name": "deliver main.storeAck",
+      "to": "hiker-a",
+      "input": "{2}"
+    },
+    {
+      "n": 12,
+      "at": 73,
+      "lane": "hiker-a",
+      "name": "deliver main.query",
+      "to": "radio-3",
+      "input": "{1}"
+    },
+    {
+      "n": 13,
+      "at": 76,
+      "lane": "radio-1",
+      "name": "deliver main.storeAck",
+      "to": "hiker-a",
+      "input": "{2}"
+    },
+    {
+      "n": 14,
+      "at": 76,
+      "lane": "hiker-a",
+      "name": "mark read_first_done"
+    },
+    {
+      "n": 15,
+      "at": 82,
+      "lane": "hiker-a",
+      "name": "deliver main.store",
+      "to": "radio-3",
+      "input": "{2 1 1}"
+    },
+    {
+      "n": 16,
+      "at": 96,
+      "lane": "hiker-b",
+      "name": "mark read_second"
+    },
+    {
+      "n": 17,
+      "at": 99,
+      "lane": "radio-3",
+      "name": "deliver main.queryReply",
+      "to": "hiker-a",
+      "input": "{1 0 0}"
+    },
+    {
+      "n": 18,
+      "at": 102,
+      "lane": "hiker-b",
+      "name": "deliver main.query",
+      "to": "radio-2",
+      "input": "{1}"
+    },
+    {
+      "n": 19,
+      "at": 106,
+      "lane": "hiker-b",
+      "name": "deliver main.query",
+      "to": "radio-3",
+      "input": "{1}"
+    },
+    {
+      "n": 20,
+      "at": 109,
+      "lane": "radio-2",
+      "name": "deliver main.queryReply",
+      "to": "hiker-b",
+      "input": "{1 1 1}"
+    },
+    {
+      "n": 21,
+      "at": 110,
+      "lane": "radio-3",
+      "name": "deliver main.queryReply",
+      "to": "hiker-b",
+      "input": "{1 1 1}"
+    },
+    {
+      "n": 22,
+      "at": 112,
+      "lane": "radio-3",
+      "name": "deliver main.storeAck",
+      "to": "hiker-a",
+      "input": "{2}"
+    },
+    {
+      "n": 23,
+      "at": 114,
+      "lane": "hiker-b",
+      "name": "deliver main.store",
+      "to": "radio-2",
+      "input": "{2 1 1}"
+    },
+    {
+      "n": 24,
+      "at": 116,
+      "lane": "hiker-b",
+      "name": "deliver main.query",
+      "to": "radio-1",
+      "input": "{1}"
+    },
+    {
+      "n": 25,
+      "at": 118,
+      "lane": "hiker-b",
+      "name": "deliver main.store",
+      "to": "radio-3",
+      "input": "{2 1 1}"
+    },
+    {
+      "n": 26,
+      "at": 118,
+      "lane": "radio-2",
+      "name": "deliver main.storeAck",
+      "to": "hiker-b",
+      "input": "{2}"
+    },
+    {
+      "n": 27,
+      "at": 128,
+      "lane": "radio-3",
+      "name": "deliver main.storeAck",
+      "to": "hiker-b",
+      "input": "{2}"
+    },
+    {
+      "n": 28,
+      "at": 128,
+      "lane": "hiker-b",
+      "name": "mark read_second_done"
+    },
+    {
+      "n": 29,
+      "at": 133,
+      "lane": "hiker-b",
+      "name": "deliver main.store",
+      "to": "radio-1",
+      "input": "{2 1 1}"
+    },
+    {
+      "n": 30,
+      "at": 138,
+      "lane": "radio-1",
+      "name": "deliver main.queryReply",
+      "to": "hiker-b",
+      "input": "{1 1 1}"
+    },
+    {
+      "n": 31,
+      "at": 156,
+      "lane": "radio-1",
+      "name": "deliver main.storeAck",
+      "to": "hiker-b",
+      "input": "{2}"
+    },
+    {
+      "n": 32,
+      "at": 444,
+      "lane": "warden",
+      "name": "deliver main.store",
+      "to": "radio-2",
+      "input": "{1 1 1}"
+    },
+    {
+      "n": 33,
+      "at": 450,
+      "lane": "radio-2",
+      "name": "deliver main.storeAck",
+      "to": "warden",
+      "input": "{1}"
+    },
+    {
+      "n": 34,
+      "at": 475,
+      "lane": "warden",
+      "name": "deliver main.store",
+      "to": "radio-3",
+      "input": "{1 1 1}"
+    },
+    {
+      "n": 35,
+      "at": 480,
+      "lane": "radio-3",
+      "name": "deliver main.storeAck",
+      "to": "warden",
+      "input": "{1}"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "write",
+      "first": 1,
+      "last": 3
+    },
+    {
+      "tag": "read_first",
+      "first": 4,
+      "last": 13
+    },
+    {
+      "tag": "read_first_done",
+      "first": 14,
+      "last": 15
+    },
+    {
+      "tag": "read_second",
+      "first": 16,
+      "last": 27
+    },
+    {
+      "tag": "read_second_done",
+      "first": 28,
+      "last": 35
+    }
+  ]
+}

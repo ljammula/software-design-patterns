@@ -1,0 +1,162 @@
+{
+  "kind": "safety",
+  "without": "a runner checks a replica, then asks the primary to record its claim",
+  "with": "every claim goes to a log split by bib number and is decided in log order",
+  "distribution": "Every case has six runners, each asking for one of bibs 1 to 4, drawn evenly. In each fault case the runners ask at times drawn evenly from 0 to 39 ms, and the primary's updates to the replica take a fixed time drawn evenly from 20 to 60 ms, so every fault case carries one delay fault. Other messages take 1 to 10 ms. A fault case in which no two runners ask for the same bib at overlapping times cannot fail. In the ten no-fault cases the runners ask 150 ms apart, in turn, over the default delays.",
+  "metrics": [
+    {
+      "name": "messages",
+      "unit": "messages",
+      "better": "lower"
+    },
+    {
+      "name": "virtual_ms_to_last_answer",
+      "unit": "ms",
+      "better": "lower"
+    }
+  ],
+  "arms": {
+    "without": {
+      "all": {
+        "cases": 40,
+        "correct": 18,
+        "errors": 0,
+        "acked": 144,
+        "attempted": 144,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 19,
+            "n": 40,
+            "median": 22,
+            "max": 25
+          },
+          {
+            "name": "virtual_ms_to_last_answer",
+            "min": 84,
+            "n": 40,
+            "median": 125,
+            "max": 630
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 8,
+        "errors": 0,
+        "acked": 107,
+        "attempted": 107,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 19,
+            "n": 30,
+            "median": 25,
+            "max": 25
+          },
+          {
+            "name": "virtual_ms_to_last_answer",
+            "min": 84,
+            "n": 30,
+            "median": 123,
+            "max": 142
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 37,
+        "attempted": 37,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 19,
+            "n": 10,
+            "median": 22,
+            "max": 25
+          },
+          {
+            "name": "virtual_ms_to_last_answer",
+            "min": 604,
+            "n": 10,
+            "median": 616,
+            "max": 630
+          }
+        ]
+      }
+    },
+    "with": {
+      "all": {
+        "cases": 40,
+        "correct": 40,
+        "errors": 0,
+        "acked": 144,
+        "attempted": 144,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 10,
+            "n": 40,
+            "median": 10,
+            "max": 10
+          },
+          {
+            "name": "virtual_ms_to_last_answer",
+            "min": 73,
+            "n": 40,
+            "median": 119,
+            "max": 619
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 30,
+        "errors": 0,
+        "acked": 107,
+        "attempted": 107,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 10,
+            "n": 30,
+            "median": 10,
+            "max": 10
+          },
+          {
+            "name": "virtual_ms_to_last_answer",
+            "min": 73,
+            "n": 30,
+            "median": 113,
+            "max": 137
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 37,
+        "attempted": 37,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 10,
+            "n": 10,
+            "median": 10,
+            "max": 10
+          },
+          {
+            "name": "virtual_ms_to_last_answer",
+            "min": 607,
+            "n": 10,
+            "median": 610,
+            "max": 619
+          }
+        ]
+      }
+    }
+  }
+}

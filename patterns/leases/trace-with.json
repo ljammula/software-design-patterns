@@ -1,0 +1,216 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "leases",
+  "scenario": "with",
+  "seed": 7,
+  "example_sha256": "22a70bf4c0596f733918d718ef03c6026df371ae06b776bd7e10cb01b94f4479",
+  "stdout": "\nwith leases (1000 ms term, the server waits 150 ms more than the term)\n  inspector's answer arrived at 1159 ms\n  reads that started after the answer: 37\n  showing the old limit: 0\n  with no answer: 0\n",
+  "outcome": "with no answer: 0",
+  "steps": [
+    {
+      "n": 1,
+      "at": 0,
+      "lane": "display",
+      "name": "send main.fetch",
+      "to": "server",
+      "input": "{0}"
+    },
+    {
+      "n": 2,
+      "at": 1,
+      "lane": "display",
+      "name": "deliver main.fetch",
+      "to": "server",
+      "input": "{0}"
+    },
+    {
+      "n": 3,
+      "at": 1,
+      "lane": "server",
+      "name": "mark leased"
+    },
+    {
+      "n": 4,
+      "at": 1,
+      "lane": "server",
+      "name": "send main.grant",
+      "to": "display",
+      "input": "{0 80 1 1000}"
+    },
+    {
+      "n": 5,
+      "at": 4,
+      "lane": "server",
+      "name": "deliver main.grant",
+      "to": "display",
+      "input": "{0 80 1 1000}"
+    },
+    {
+      "n": 6,
+      "at": 215,
+      "lane": "server",
+      "name": "fault-start partition",
+      "to": "display"
+    },
+    {
+      "n": 7,
+      "at": 225,
+      "lane": "inspector",
+      "name": "mark change_sent"
+    },
+    {
+      "n": 8,
+      "at": 225,
+      "lane": "inspector",
+      "name": "send main.change",
+      "to": "server",
+      "input": "{60}"
+    },
+    {
+      "n": 9,
+      "at": 230,
+      "lane": "inspector",
+      "name": "deliver main.change",
+      "to": "server",
+      "input": "{60}"
+    },
+    {
+      "n": 10,
+      "at": 230,
+      "lane": "server",
+      "name": "send main.invalidate",
+      "to": "display",
+      "input": "{2}"
+    },
+    {
+      "n": 11,
+      "at": 230,
+      "lane": "server",
+      "name": "drop partition",
+      "to": "display",
+      "input": "{2}"
+    },
+    {
+      "n": 12,
+      "at": 515,
+      "lane": "server",
+      "name": "fault-end partition",
+      "to": "display"
+    },
+    {
+      "n": 13,
+      "at": 1150,
+      "lane": "display",
+      "name": "send main.fetch",
+      "to": "server",
+      "input": "{23}"
+    },
+    {
+      "n": 14,
+      "at": 1151,
+      "lane": "server",
+      "name": "mark applied"
+    },
+    {
+      "n": 15,
+      "at": 1151,
+      "lane": "server",
+      "name": "send main.changed",
+      "to": "inspector",
+      "input": "{}"
+    },
+    {
+      "n": 16,
+      "at": 1156,
+      "lane": "display",
+      "name": "deliver main.fetch",
+      "to": "server",
+      "input": "{23}"
+    },
+    {
+      "n": 17,
+      "at": 1156,
+      "lane": "server",
+      "name": "send main.grant",
+      "to": "display",
+      "input": "{23 60 2 1000}"
+    },
+    {
+      "n": 18,
+      "at": 1159,
+      "lane": "server",
+      "name": "deliver main.changed",
+      "to": "inspector",
+      "input": "{}"
+    },
+    {
+      "n": 19,
+      "at": 1163,
+      "lane": "server",
+      "name": "deliver main.grant",
+      "to": "display",
+      "input": "{23 60 2 1000}"
+    },
+    {
+      "n": 20,
+      "at": 1200,
+      "lane": "display",
+      "name": "mark read_after_ack"
+    },
+    {
+      "n": 21,
+      "at": 2300,
+      "lane": "display",
+      "name": "send main.fetch",
+      "to": "server",
+      "input": "{46}"
+    },
+    {
+      "n": 22,
+      "at": 2302,
+      "lane": "display",
+      "name": "deliver main.fetch",
+      "to": "server",
+      "input": "{46}"
+    },
+    {
+      "n": 23,
+      "at": 2302,
+      "lane": "server",
+      "name": "send main.grant",
+      "to": "display",
+      "input": "{46 60 2 1000}"
+    },
+    {
+      "n": 24,
+      "at": 2305,
+      "lane": "server",
+      "name": "deliver main.grant",
+      "to": "display",
+      "input": "{46 60 2 1000}"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "leased",
+      "first": 1,
+      "last": 6
+    },
+    {
+      "tag": "change_sent",
+      "first": 7,
+      "last": 13
+    },
+    {
+      "tag": "applied",
+      "first": 14,
+      "last": 19
+    },
+    {
+      "tag": "read_after_ack",
+      "first": 20,
+      "last": 24
+    }
+  ]
+}

@@ -1,0 +1,209 @@
+{
+  "kind": "safety",
+  "without": "the desk tells each office in turn and keeps no record",
+  "with": "two-phase commit: collect votes, log the decision, then tell",
+  "distribution": "Each fault case crashes the desk with probability 0.5, the roads office with probability 0.3 and the parks office with probability 0.4. Each crash starts at a uniform 1 to 40 ms and lasts a uniform 20 to 120 ms. With probability 0.4 the roads office's replies to the desk are delayed by 20 to 40 ms, plus up to 10 ms of jitter. A case that draws no crash crashes the desk, so every fault case has at least one crash, and the desk's total crash probability is 0.71. The ten no-fault cases have no crash and normal links.",
+  "metrics": [
+    {
+      "name": "messages",
+      "unit": "messages",
+      "better": "lower"
+    },
+    {
+      "name": "disk_syncs",
+      "unit": "syncs",
+      "better": "lower"
+    },
+    {
+      "name": "blocked_ms",
+      "unit": "ms",
+      "better": "lower"
+    }
+  ],
+  "arms": {
+    "without": {
+      "all": {
+        "cases": 40,
+        "correct": 26,
+        "errors": 0,
+        "acked": 66,
+        "attempted": 80,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 2,
+            "n": 40,
+            "median": 4,
+            "max": 4
+          },
+          {
+            "name": "disk_syncs",
+            "min": 1,
+            "n": 40,
+            "median": 2,
+            "max": 2
+          },
+          {
+            "name": "blocked_ms",
+            "min": 0,
+            "n": 40,
+            "median": 0,
+            "max": 0
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 16,
+        "errors": 0,
+        "acked": 46,
+        "attempted": 60,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 2,
+            "n": 30,
+            "median": 4,
+            "max": 4
+          },
+          {
+            "name": "disk_syncs",
+            "min": 1,
+            "n": 30,
+            "median": 2,
+            "max": 2
+          },
+          {
+            "name": "blocked_ms",
+            "min": 0,
+            "n": 30,
+            "median": 0,
+            "max": 0
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 20,
+        "attempted": 20,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 4,
+            "n": 10,
+            "median": 4,
+            "max": 4
+          },
+          {
+            "name": "disk_syncs",
+            "min": 2,
+            "n": 10,
+            "median": 2,
+            "max": 2
+          },
+          {
+            "name": "blocked_ms",
+            "min": 0,
+            "n": 10,
+            "median": 0,
+            "max": 0
+          }
+        ]
+      }
+    },
+    "with": {
+      "all": {
+        "cases": 40,
+        "correct": 40,
+        "errors": 0,
+        "acked": 80,
+        "attempted": 80,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 7,
+            "n": 40,
+            "median": 10,
+            "max": 13
+          },
+          {
+            "name": "disk_syncs",
+            "min": 4,
+            "n": 40,
+            "median": 5,
+            "max": 5
+          },
+          {
+            "name": "blocked_ms",
+            "min": 9,
+            "n": 40,
+            "median": 23,
+            "max": 161
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 30,
+        "errors": 0,
+        "acked": 60,
+        "attempted": 60,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 7,
+            "n": 30,
+            "median": 12,
+            "max": 13
+          },
+          {
+            "name": "disk_syncs",
+            "min": 4,
+            "n": 30,
+            "median": 5,
+            "max": 5
+          },
+          {
+            "name": "blocked_ms",
+            "min": 9,
+            "n": 30,
+            "median": 74,
+            "max": 161
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 20,
+        "attempted": 20,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 8,
+            "n": 10,
+            "median": 8,
+            "max": 8
+          },
+          {
+            "name": "disk_syncs",
+            "min": 5,
+            "n": 10,
+            "median": 5,
+            "max": 5
+          },
+          {
+            "name": "blocked_ms",
+            "min": 9,
+            "n": 10,
+            "median": 18,
+            "max": 22
+          }
+        ]
+      }
+    }
+  }
+}

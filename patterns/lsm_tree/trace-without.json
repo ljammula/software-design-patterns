@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "lsm_tree",
+  "scenario": "without",
+  "seed": 5,
+  "example_sha256": "3b38d04706b4061abe2bd5f4e551e41fe87bce728a63e534599bea181abb6035",
+  "stdout": "\nwithout an LSM tree (B-tree changed in place, with a log)\n  bytes written for every 1000 bytes stored: 104880\n  page reads for the 500 lookups: 500\n  lookups that returned a wrong or missing value: 0\n",
+  "outcome": "lookups that returned a wrong or missing value: 0",
+  "steps": [
+    {
+      "n": 1,
+      "at": 0,
+      "lane": "tree",
+      "name": "mark page_rewritten"
+    },
+    {
+      "n": 2,
+      "at": 0,
+      "lane": "tree",
+      "name": "mark leaf_split"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "page_rewritten",
+      "first": 1,
+      "last": 1
+    },
+    {
+      "tag": "leaf_split",
+      "first": 2,
+      "last": 2
+    }
+  ]
+}

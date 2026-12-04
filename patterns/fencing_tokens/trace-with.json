@@ -1,0 +1,220 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "fencing_tokens",
+  "scenario": "with",
+  "seed": 7,
+  "example_sha256": "c75a8bbea96afb70b0bacb122fc453ffd95bcb2b263fdaf541f58b0cff2941d0",
+  "stdout": "\nwith fencing tokens\n  applied: write from editor-b (lease 2)\n  refused: 1\n  timetable file ends as editor-b wrote it: the newest holder's\n",
+  "outcome": "timetable file ends as editor-b wrote it: the newest holder's",
+  "steps": [
+    {
+      "n": 1,
+      "at": 0,
+      "lane": "editor-a",
+      "name": "send main.acquire",
+      "to": "locks",
+      "input": "{}"
+    },
+    {
+      "n": 2,
+      "at": 5,
+      "lane": "editor-a",
+      "name": "deliver main.acquire",
+      "to": "locks",
+      "input": "{}"
+    },
+    {
+      "n": 3,
+      "at": 5,
+      "lane": "locks",
+      "name": "mark granted"
+    },
+    {
+      "n": 4,
+      "at": 5,
+      "lane": "locks",
+      "name": "send main.grant",
+      "to": "editor-a",
+      "input": "{1}"
+    },
+    {
+      "n": 5,
+      "at": 10,
+      "lane": "locks",
+      "name": "deliver main.grant",
+      "to": "editor-a",
+      "input": "{1}"
+    },
+    {
+      "n": 6,
+      "at": 30,
+      "lane": "editor-a",
+      "name": "fault-start pause"
+    },
+    {
+      "n": 7,
+      "at": 95,
+      "lane": "editor-b",
+      "name": "send main.acquire",
+      "to": "locks",
+      "input": "{}"
+    },
+    {
+      "n": 8,
+      "at": 100,
+      "lane": "editor-b",
+      "name": "deliver main.acquire",
+      "to": "locks",
+      "input": "{}"
+    },
+    {
+      "n": 9,
+      "at": 105,
+      "lane": "locks",
+      "name": "mark granted"
+    },
+    {
+      "n": 10,
+      "at": 105,
+      "lane": "locks",
+      "name": "send main.grant",
+      "to": "editor-b",
+      "input": "{2}"
+    },
+    {
+      "n": 11,
+      "at": 110,
+      "lane": "locks",
+      "name": "deliver main.grant",
+      "to": "editor-b",
+      "input": "{2}"
+    },
+    {
+      "n": 12,
+      "at": 145,
+      "lane": "editor-b",
+      "name": "mark write_sent"
+    },
+    {
+      "n": 13,
+      "at": 145,
+      "lane": "editor-b",
+      "name": "send main.write",
+      "to": "store",
+      "input": "{editor-b 2}"
+    },
+    {
+      "n": 14,
+      "at": 150,
+      "lane": "editor-b",
+      "name": "deliver main.write",
+      "to": "store",
+      "input": "{editor-b 2}"
+    },
+    {
+      "n": 15,
+      "at": 150,
+      "lane": "store",
+      "name": "mark write_applied"
+    },
+    {
+      "n": 16,
+      "at": 150,
+      "lane": "store",
+      "name": "send main.writeReply",
+      "to": "editor-b",
+      "input": "{true}"
+    },
+    {
+      "n": 17,
+      "at": 155,
+      "lane": "store",
+      "name": "deliver main.writeReply",
+      "to": "editor-b",
+      "input": "{true}"
+    },
+    {
+      "n": 18,
+      "at": 330,
+      "lane": "editor-a",
+      "name": "mark write_sent"
+    },
+    {
+      "n": 19,
+      "at": 330,
+      "lane": "editor-a",
+      "name": "send main.write",
+      "to": "store",
+      "input": "{editor-a 1}"
+    },
+    {
+      "n": 20,
+      "at": 330,
+      "lane": "editor-a",
+      "name": "fault-end pause"
+    },
+    {
+      "n": 21,
+      "at": 335,
+      "lane": "editor-a",
+      "name": "deliver main.write",
+      "to": "store",
+      "input": "{editor-a 1}"
+    },
+    {
+      "n": 22,
+      "at": 335,
+      "lane": "store",
+      "name": "mark write_rejected"
+    },
+    {
+      "n": 23,
+      "at": 335,
+      "lane": "store",
+      "name": "send main.writeReply",
+      "to": "editor-a",
+      "input": "{false}"
+    },
+    {
+      "n": 24,
+      "at": 340,
+      "lane": "store",
+      "name": "deliver main.writeReply",
+      "to": "editor-a",
+      "input": "{false}"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "granted",
+      "first": 1,
+      "last": 8
+    },
+    {
+      "tag": "granted",
+      "first": 9,
+      "last": 11
+    },
+    {
+      "tag": "write_sent",
+      "first": 12,
+      "last": 14
+    },
+    {
+      "tag": "write_applied",
+      "first": 15,
+      "last": 17
+    },
+    {
+      "tag": "write_sent",
+      "first": 18,
+      "last": 21
+    },
+    {
+      "tag": "write_rejected",
+      "first": 22,
+      "last": 24
+    }
+  ]
+}

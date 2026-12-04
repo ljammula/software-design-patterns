@@ -1,0 +1,125 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "uniqueness_via_log",
+  "scenario": "with",
+  "seed": 7,
+  "example_sha256": "7f4e3415bcc6e3e526432ffcdf85549e9821b6b5d484857047198c28d8d60d14",
+  "stdout": "\nwith a partitioned log\n  runner 1: bib 12 granted\n  runner 2: bib 12 refused (taken)\n  bibs held by more than one runner: none\n",
+  "outcome": "bibs held by more than one runner: none",
+  "steps": [
+    {
+      "n": 1,
+      "at": 0,
+      "lane": "primary",
+      "name": "fault-start delay",
+      "to": "replica"
+    },
+    {
+      "n": 2,
+      "at": 0,
+      "lane": "runner1",
+      "name": "mark claim"
+    },
+    {
+      "n": 3,
+      "at": 0,
+      "lane": "runner1",
+      "name": "send main.claimReq",
+      "to": "log",
+      "input": "{0 12}"
+    },
+    {
+      "n": 4,
+      "at": 5,
+      "lane": "runner1",
+      "name": "deliver main.claimReq",
+      "to": "log",
+      "input": "{0 12}"
+    },
+    {
+      "n": 5,
+      "at": 5,
+      "lane": "log",
+      "name": "mark decide"
+    },
+    {
+      "n": 6,
+      "at": 5,
+      "lane": "log",
+      "name": "send main.claimResp",
+      "to": "runner1",
+      "input": "{12 true 0 0}"
+    },
+    {
+      "n": 7,
+      "at": 10,
+      "lane": "runner2",
+      "name": "send main.claimReq",
+      "to": "log",
+      "input": "{1 12}"
+    },
+    {
+      "n": 8,
+      "at": 10,
+      "lane": "log",
+      "name": "deliver main.claimResp",
+      "to": "runner1",
+      "input": "{12 true 0 0}"
+    },
+    {
+      "n": 9,
+      "at": 10,
+      "lane": "runner1",
+      "name": "mark reply"
+    },
+    {
+      "n": 10,
+      "at": 15,
+      "lane": "runner2",
+      "name": "deliver main.claimReq",
+      "to": "log",
+      "input": "{1 12}"
+    },
+    {
+      "n": 11,
+      "at": 15,
+      "lane": "log",
+      "name": "send main.claimResp",
+      "to": "runner2",
+      "input": "{12 false 0 1}"
+    },
+    {
+      "n": 12,
+      "at": 20,
+      "lane": "log",
+      "name": "deliver main.claimResp",
+      "to": "runner2",
+      "input": "{12 false 0 1}"
+    },
+    {
+      "n": 13,
+      "at": 1200,
+      "lane": "primary",
+      "name": "fault-end delay",
+      "to": "replica"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "claim",
+      "first": 1,
+      "last": 4
+    },
+    {
+      "tag": "decide",
+      "first": 5,
+      "last": 8
+    },
+    {
+      "tag": "reply",
+      "first": 9,
+      "last": 13
+    }
+  ]
+}

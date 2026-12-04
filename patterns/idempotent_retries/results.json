@@ -1,0 +1,162 @@
+{
+  "kind": "safety",
+  "without": "each request says: add 5 minutes",
+  "with": "each request says: set the time to the planned total",
+  "distribution": "In each fault case every zone's answer link is lossy with probability 0.7, and a lossy link loses each answer with probability 0.5, 0.75 or 1, chosen evenly. A case that draws no lossy zone, probability 0.027, makes zone 1's link lossy, so every fault case has at least one fault. Requests are never lost. The phone sends again 60 ms after each send, up to four sends. The ten no-fault cases have no loss.",
+  "metrics": [
+    {
+      "name": "messages",
+      "unit": "messages",
+      "better": "lower"
+    },
+    {
+      "name": "virtual_ms_to_finish",
+      "unit": "ms",
+      "better": "lower"
+    }
+  ],
+  "arms": {
+    "without": {
+      "all": {
+        "cases": 40,
+        "correct": 13,
+        "errors": 0,
+        "acked": 93,
+        "attempted": 120,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 6,
+            "n": 40,
+            "median": 12,
+            "max": 22
+          },
+          {
+            "name": "virtual_ms_to_finish",
+            "min": 13,
+            "n": 40,
+            "median": 193,
+            "max": 240
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 3,
+        "errors": 0,
+        "acked": 63,
+        "attempted": 90,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 6,
+            "n": 30,
+            "median": 14,
+            "max": 22
+          },
+          {
+            "name": "virtual_ms_to_finish",
+            "min": 16,
+            "n": 30,
+            "median": 240,
+            "max": 240
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 30,
+        "attempted": 30,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 6,
+            "n": 10,
+            "median": 6,
+            "max": 6
+          },
+          {
+            "name": "virtual_ms_to_finish",
+            "min": 13,
+            "n": 10,
+            "median": 14,
+            "max": 20
+          }
+        ]
+      }
+    },
+    "with": {
+      "all": {
+        "cases": 40,
+        "correct": 40,
+        "errors": 0,
+        "acked": 93,
+        "attempted": 120,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 6,
+            "n": 40,
+            "median": 12,
+            "max": 22
+          },
+          {
+            "name": "virtual_ms_to_finish",
+            "min": 13,
+            "n": 40,
+            "median": 193,
+            "max": 240
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 30,
+        "errors": 0,
+        "acked": 63,
+        "attempted": 90,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 6,
+            "n": 30,
+            "median": 14,
+            "max": 22
+          },
+          {
+            "name": "virtual_ms_to_finish",
+            "min": 16,
+            "n": 30,
+            "median": 240,
+            "max": 240
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 30,
+        "attempted": 30,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 6,
+            "n": 10,
+            "median": 6,
+            "max": 6
+          },
+          {
+            "name": "virtual_ms_to_finish",
+            "min": 13,
+            "n": 10,
+            "median": 14,
+            "max": 20
+          }
+        ]
+      }
+    }
+  }
+}

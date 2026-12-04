@@ -1,0 +1,173 @@
+[
+ {
+  "expectText": {
+   "selector": "#level-control",
+   "includes": "Show me:"
+  }
+ },
+ {
+  "expectChecked": "#level-control input[value=\"2\"]"
+ },
+ {
+  "expectClosed": "#u-quorum_reads_writes .basics-layer"
+ },
+ {
+  "expectClosed": "#u-quorum_reads_writes .deep-layer"
+ },
+ {
+  "click": "#level-control input[value=\"1\"]"
+ },
+ {
+  "expectChecked": "#level-control input[value=\"1\"]"
+ },
+ {
+  "expectOpen": "#u-quorum_reads_writes .basics-layer"
+ },
+ {
+  "expectClosed": "#u-quorum_reads_writes .deep-layer"
+ },
+ {
+  "expectOpen": "#u-quorum_reads_writes .glosses"
+ },
+ {
+  "expectStorage": {
+   "key": "sdp-learn",
+   "includes": "null"
+  }
+ },
+ {
+  "click": "#level-control input[value=\"3\"]"
+ },
+ {
+  "expectClosed": "#u-quorum_reads_writes .basics-layer"
+ },
+ {
+  "expectOpen": "#u-quorum_reads_writes .deep-layer"
+ },
+ {
+  "expectStorage": {
+   "key": "sdp-learn",
+   "includes": "null"
+  }
+ },
+ {
+  "click": "#level-control input[value=\"1\"]"
+ },
+ {
+  "click": "#hero input[type=radio][value=\"1\"]"
+ },
+ {
+  "focus": "#hero .predict-form button"
+ },
+ {
+  "key": "Enter"
+ },
+ {
+  "expectStorage": {
+   "key": "sdp-learn",
+   "includes": "\"level\": 1"
+  }
+ },
+ {
+  "click": "#level-control input[value=\"3\"]"
+ },
+ {
+  "expectStorage": {
+   "key": "sdp-learn",
+   "includes": "\"level\": 3"
+  }
+ },
+ {
+  "reload": true
+ },
+ {
+  "expectChecked": "#level-control input[value=\"3\"]"
+ },
+ {
+  "expectOpen": "#u-quorum_reads_writes .deep-layer"
+ },
+ {
+  "expectClosed": "#u-quorum_reads_writes .basics-layer"
+ },
+ {
+  "click": "#level-control input[value=\"1\"]"
+ },
+ {
+  "focus": "#u-quorum_reads_writes .basics-layer .gloss summary"
+ },
+ {
+  "expectClosed": "#u-quorum_reads_writes .basics-layer .gloss"
+ },
+ {
+  "key": "Enter"
+ },
+ {
+  "expectOpen": "#u-quorum_reads_writes .basics-layer .gloss"
+ },
+ {
+  "expectText": {
+   "selector": "#u-quorum_reads_writes .basics-layer .gloss-def",
+   "includes": "machines that each hold a copy"
+  }
+ },
+ {
+  "key": "Escape"
+ },
+ {
+  "expectClosed": "#u-quorum_reads_writes .basics-layer .gloss"
+ },
+ {
+  "click": "#u-quorum_reads_writes .basics-layer dfn:nth-of-type(1) summary"
+ },
+ {
+  "expectOpen": "#u-quorum_reads_writes .basics-layer dfn:nth-of-type(1) .gloss"
+ },
+ {
+  "click": "#u-quorum_reads_writes .basics-layer dfn:nth-of-type(2) summary"
+ },
+ {
+  "expectOpen": "#u-quorum_reads_writes .basics-layer dfn:nth-of-type(2) .gloss"
+ },
+ {
+  "expectClosed": "#u-quorum_reads_writes .basics-layer dfn:nth-of-type(1) .gloss"
+ },
+ {
+  "click": "#map-h"
+ },
+ {
+  "expectClosed": "#u-quorum_reads_writes .basics-layer dfn:nth-of-type(2) .gloss"
+ },
+ {
+  "focus": "#u-quorum_reads_writes .basics-layer dfn:nth-of-type(3) summary"
+ },
+ {
+  "key": "Enter"
+ },
+ {
+  "expectOpen": "#u-quorum_reads_writes .basics-layer dfn:nth-of-type(3) .gloss"
+ },
+ {
+  "focus": "#level-control input[value=\"2\"]"
+ },
+ {
+  "expectClosed": "#u-quorum_reads_writes .basics-layer dfn:nth-of-type(3) .gloss"
+ },
+ {
+  "click": "#tab-quorum_reads_writes-yourself"
+ },
+ {
+  "expectText": {
+   "selector": "#u-quorum_reads_writes section[data-panel=\"yourself\"]",
+   "includes": "go run ./patterns/quorum_reads_writes"
+  }
+ },
+ {
+  "expectHidden": "#u-quorum_reads_writes section[data-panel=\"recorded\"]"
+ },
+ {
+  "click": "#tab-quorum_reads_writes-recorded"
+ },
+ {
+  "expectHidden": "#u-quorum_reads_writes section[data-panel=\"yourself\"]"
+ }
+]

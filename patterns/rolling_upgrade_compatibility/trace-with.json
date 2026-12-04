@@ -1,0 +1,260 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "rolling_upgrade_compatibility",
+  "scenario": "with",
+  "seed": 7,
+  "example_sha256": "99cae5eabbc6b07581ebbd6cc1318a860159fff509a3e685aae6cf6d03a3d6c4",
+  "stdout": "with compatibility (tolerant readers)\n  messages sent: 24\n  processed: 24, rejected: 0: every message processed\n",
+  "outcome": "processed: 24, rejected: 0: every message processed",
+  "steps": [
+    {
+      "n": 1,
+      "at": 25,
+      "lane": "m1",
+      "name": "send main.readingMsg",
+      "to": "m2",
+      "input": "{id=1 ppm=41}"
+    },
+    {
+      "n": 2,
+      "at": 25,
+      "lane": "m1",
+      "name": "send main.readingMsg",
+      "to": "m3",
+      "input": "{id=1 ppm=41}"
+    },
+    {
+      "n": 3,
+      "at": 25,
+      "lane": "m2",
+      "name": "send main.readingMsg",
+      "to": "m1",
+      "input": "{id=1 ppm=41}"
+    },
+    {
+      "n": 4,
+      "at": 25,
+      "lane": "m2",
+      "name": "send main.readingMsg",
+      "to": "m3",
+      "input": "{id=1 ppm=41}"
+    },
+    {
+      "n": 5,
+      "at": 25,
+      "lane": "m3",
+      "name": "send main.readingMsg",
+      "to": "m1",
+      "input": "{id=1 ppm=41}"
+    },
+    {
+      "n": 6,
+      "at": 25,
+      "lane": "m3",
+      "name": "send main.readingMsg",
+      "to": "m2",
+      "input": "{id=1 ppm=41}"
+    },
+    {
+      "n": 7,
+      "at": 42,
+      "lane": "m3",
+      "name": "result upgraded",
+      "input": "release 2"
+    },
+    {
+      "n": 8,
+      "at": 42,
+      "lane": "m3",
+      "name": "mark first_upgraded"
+    },
+    {
+      "n": 9,
+      "at": 50,
+      "lane": "m1",
+      "name": "send main.readingMsg",
+      "to": "m2",
+      "input": "{id=2 ppm=42}"
+    },
+    {
+      "n": 10,
+      "at": 50,
+      "lane": "m1",
+      "name": "send main.readingMsg",
+      "to": "m3",
+      "input": "{id=2 ppm=42}"
+    },
+    {
+      "n": 11,
+      "at": 50,
+      "lane": "m2",
+      "name": "send main.readingMsg",
+      "to": "m1",
+      "input": "{id=2 ppm=42}"
+    },
+    {
+      "n": 12,
+      "at": 50,
+      "lane": "m2",
+      "name": "send main.readingMsg",
+      "to": "m3",
+      "input": "{id=2 ppm=42}"
+    },
+    {
+      "n": 13,
+      "at": 50,
+      "lane": "m3",
+      "name": "send main.readingMsg",
+      "to": "m1",
+      "input": "{id=2 ppm=42 site=district-m3}"
+    },
+    {
+      "n": 14,
+      "at": 50,
+      "lane": "m3",
+      "name": "send main.readingMsg",
+      "to": "m2",
+      "input": "{id=2 ppm=42 site=district-m3}"
+    },
+    {
+      "n": 15,
+      "at": 51,
+      "lane": "m1",
+      "name": "mark cross_release"
+    },
+    {
+      "n": 16,
+      "at": 62,
+      "lane": "m1",
+      "name": "result upgraded",
+      "input": "release 2"
+    },
+    {
+      "n": 17,
+      "at": 75,
+      "lane": "m1",
+      "name": "send main.readingMsg",
+      "to": "m2",
+      "input": "{id=3 ppm=43 site=district-m1}"
+    },
+    {
+      "n": 18,
+      "at": 75,
+      "lane": "m1",
+      "name": "send main.readingMsg",
+      "to": "m3",
+      "input": "{id=3 ppm=43 site=district-m1}"
+    },
+    {
+      "n": 19,
+      "at": 75,
+      "lane": "m2",
+      "name": "send main.readingMsg",
+      "to": "m1",
+      "input": "{id=3 ppm=43}"
+    },
+    {
+      "n": 20,
+      "at": 75,
+      "lane": "m2",
+      "name": "send main.readingMsg",
+      "to": "m3",
+      "input": "{id=3 ppm=43}"
+    },
+    {
+      "n": 21,
+      "at": 75,
+      "lane": "m3",
+      "name": "send main.readingMsg",
+      "to": "m1",
+      "input": "{id=3 ppm=43 site=district-m3}"
+    },
+    {
+      "n": 22,
+      "at": 75,
+      "lane": "m3",
+      "name": "send main.readingMsg",
+      "to": "m2",
+      "input": "{id=3 ppm=43 site=district-m3}"
+    },
+    {
+      "n": 23,
+      "at": 87,
+      "lane": "m2",
+      "name": "result upgraded",
+      "input": "release 2"
+    },
+    {
+      "n": 24,
+      "at": 87,
+      "lane": "m2",
+      "name": "mark fleet_upgraded"
+    },
+    {
+      "n": 25,
+      "at": 100,
+      "lane": "m1",
+      "name": "send main.readingMsg",
+      "to": "m2",
+      "input": "{id=4 ppm=44 site=district-m1}"
+    },
+    {
+      "n": 26,
+      "at": 100,
+      "lane": "m1",
+      "name": "send main.readingMsg",
+      "to": "m3",
+      "input": "{id=4 ppm=44 site=district-m1}"
+    },
+    {
+      "n": 27,
+      "at": 100,
+      "lane": "m2",
+      "name": "send main.readingMsg",
+      "to": "m1",
+      "input": "{id=4 ppm=44 site=district-m2}"
+    },
+    {
+      "n": 28,
+      "at": 100,
+      "lane": "m2",
+      "name": "send main.readingMsg",
+      "to": "m3",
+      "input": "{id=4 ppm=44 site=district-m2}"
+    },
+    {
+      "n": 29,
+      "at": 100,
+      "lane": "m3",
+      "name": "send main.readingMsg",
+      "to": "m1",
+      "input": "{id=4 ppm=44 site=district-m3}"
+    },
+    {
+      "n": 30,
+      "at": 100,
+      "lane": "m3",
+      "name": "send main.readingMsg",
+      "to": "m2",
+      "input": "{id=4 ppm=44 site=district-m3}"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "first_upgraded",
+      "first": 1,
+      "last": 14
+    },
+    {
+      "tag": "cross_release",
+      "first": 15,
+      "last": 23
+    },
+    {
+      "tag": "fleet_upgraded",
+      "first": 24,
+      "last": 30
+    }
+  ]
+}

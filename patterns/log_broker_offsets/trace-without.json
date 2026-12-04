@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "log_broker_offsets",
+  "scenario": "without",
+  "seed": 7,
+  "example_sha256": "2a03df9927c98d126ada7e4a924c33d0cad4b48907587253a1da65c40a6c8726",
+  "stdout": "\nwithout a log\n  readings in the database, in order: 1 2 4 5 6\n  readings missing: 3\n  readings stored more than once: none\n",
+  "outcome": "readings stored more than once: none",
+  "steps": [
+    {
+      "n": 1,
+      "at": 0,
+      "lane": "sensor",
+      "name": "mark produce"
+    },
+    {
+      "n": 2,
+      "at": 25,
+      "lane": "consumer",
+      "name": "result stored",
+      "input": "1"
+    },
+    {
+      "n": 3,
+      "at": 25,
+      "lane": "consumer",
+      "name": "mark process"
+    },
+    {
+      "n": 4,
+      "at": 70,
+      "lane": "consumer",
+      "name": "result stored",
+      "input": "2"
+    },
+    {
+      "n": 5,
+      "at": 108,
+      "lane": "consumer",
+      "name": "crash"
+    },
+    {
+      "n": 6,
+      "at": 178,
+      "lane": "consumer",
+      "name": "restart"
+    },
+    {
+      "n": 7,
+      "at": 178,
+      "lane": "consumer",
+      "name": "mark resume"
+    },
+    {
+      "n": 8,
+      "at": 203,
+      "lane": "consumer",
+      "name": "result stored",
+      "input": "4"
+    },
+    {
+      "n": 9,
+      "at": 228,
+      "lane": "consumer",
+      "name": "result stored",
+      "input": "5"
+    },
+    {
+      "n": 10,
+      "at": 253,
+      "lane": "consumer",
+      "name": "result stored",
+      "input": "6"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "produce",
+      "first": 1,
+      "last": 2
+    },
+    {
+      "tag": "process",
+      "first": 3,
+      "last": 6
+    },
+    {
+      "tag": "resume",
+      "first": 7,
+      "last": 10
+    }
+  ]
+}

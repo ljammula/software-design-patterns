@@ -1,0 +1,16 @@
+[
+  {"waitVisible": "#hero .hero-run[data-state=\"gate\"]"},
+  {"expectTextMatches": {"selector": "#hero .hero-play", "regex": "^Step$"}},
+  {"expectHidden": "#hero .reveal"},
+  {"expectTextMatches": {"selector": "#hero .hero-position", "regex": "^Step \\d+ of \\d+$"}},
+  {"click": "#hero .hero-play"},
+  {"waitVisible": "#hero .hero-run[data-state=\"gate\"]"},
+  {"screenshot": "/tmp/sdp-shots/hero-play-reduced.png", "clip": "#hero"},
+  {"click": "#hero input[type=radio][value=\"1\"]"},
+  {"focus": "#hero .predict-form button"},
+  {"key": "Enter"},
+  {"waitVisible": "#hero .reveal"},
+  {"waitVisible": "#hero .hero-run[data-state=\"paused\"]"},
+  {"click": "#hero .hero-play"},
+  {"expectTextMatches": {"selector": "#hero .hero-position", "regex": "^Step \\d+ of \\d+$"}}
+]

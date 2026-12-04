@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "source": "simulated",
+  "pattern": "normalised_vs_denormalised",
+  "scenario": "without",
+  "seed": 11,
+  "example_sha256": "680e4621fdb770ab929cfebd26afdcc660f25b3b17b6115b6cfe2863e89264d0",
+  "stdout": "\nwithout a copy (each entry holds a singer number)\n  disk reads by the 1000 pages: 7149\n  disk operations for the rename: 1\n  disk operations in all: 7150\n  names shown wrong: 0\n",
+  "outcome": "names shown wrong: 0",
+  "steps": [
+    {
+      "n": 1,
+      "at": 0,
+      "lane": "register",
+      "name": "mark entries_read"
+    },
+    {
+      "n": 2,
+      "at": 0,
+      "lane": "register",
+      "name": "mark names_looked_up"
+    },
+    {
+      "n": 3,
+      "at": 0,
+      "lane": "client",
+      "name": "mark renamed"
+    }
+  ],
+  "stages": [
+    {
+      "tag": "entries_read",
+      "first": 1,
+      "last": 1
+    },
+    {
+      "tag": "names_looked_up",
+      "first": 2,
+      "last": 2
+    },
+    {
+      "tag": "renamed",
+      "first": 3,
+      "last": 3
+    }
+  ]
+}

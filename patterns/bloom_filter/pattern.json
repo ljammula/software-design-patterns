@@ -1,0 +1,271 @@
+{
+ "id": "bloom_filter",
+ "title": "Bloom filter",
+ "aliases": [
+  "membership filter",
+  "approximate set"
+ ],
+ "canonical": "Bloom filter",
+ "summary": "Give each sorted run a Bloom filter: a small bit array in memory built from the run's keys. Test the key before reading the run. A no is certain, so the read is skipped. A maybe can be wrong, and then the read is wasted. More bits per key means fewer wrong maybes.",
+ "problem": "A museum keeps shipwreck finds in eight sorted drawers. A visitor asks for a find number that was never catalogued. Nothing in memory rules a drawer out, so the program reads one page from every drawer to be sure: eight disk reads to answer no. In the example nine asks in ten are for numbers that were never catalogued.",
+ "use_when": "Many lookups ask for keys that are absent, the data sits on slow storage, and a read just to learn the key is not there is costly. A few bits of memory per key are affordable. A wrong maybe only wastes one read and never gives a wrong answer.",
+ "not_for": "Stores where almost every lookup finds its key, since the filter then saves little. Also needs to list keys, delete one from the filter, or learn where a key is: a Bloom filter only says whether a key might be present. Runs small enough to keep in memory need none.",
+ "cost": "Memory: a few bits for every key in every run, held while the store runs. Each lookup spends time hashing the key. A wrong maybe still costs a read, and fewer of them need more bits. A filter cannot delete a key, so it is rebuilt when its run is rewritten.",
+ "breaks_when": "The filters outgrow memory, or are sized so small that most answers are a wrong maybe and nothing is saved. Or a run holds far more keys than its filter was sized for. A filter that said no for a stored key would lose data, so it must be built from the run's real keys.",
+ "flow": [
+  {
+   "tag": "runs_written",
+   "label": "The sorted runs are written to disk, and the first key of each page is kept in memory"
+  },
+  {
+   "tag": "filters_built",
+   "label": "With filters, every key of a run is hashed into a bit array held in memory"
+  },
+  {
+   "tag": "absent_lookup",
+   "label": "A lookup for a number nobody catalogued asks each run, and a filter's no skips the read"
+  },
+  {
+   "tag": "present_lookup",
+   "label": "A lookup for a catalogued number reads the page in the first run that holds it"
+  }
+ ],
+ "lanes": [
+  {
+   "name": "client",
+   "kind": "client"
+  },
+  {
+   "name": "store",
+   "kind": "node"
+  },
+  {
+   "name": "disk",
+   "kind": "storage"
+  }
+ ],
+ "confused_with": [
+  {
+   "id": "hash_index_log",
+   "difference": "A hash index names the exact place of each key and holds a whole entry per key in memory. A Bloom filter holds a few bits per key and only says whether the key might be in a run, never where."
+  },
+  {
+   "id": "lsm_tree",
+   "difference": "An LSM tree is the layout of sorted runs and merging. A Bloom filter is an add-on that lets its lookups skip runs that cannot hold the key."
+  }
+ ],
+ "requires": [],
+ "path": "storage_and_encoding",
+ "level": 1,
+ "plain": "A Bloom filter is a small bit array kept in memory for each sorted run. Asked about a key, it says certainly not here, or maybe. A certain no saves the disk read. A wrong maybe, a false positive, costs one read.",
+ "everyday": "A museum keeps its finds in eight drawers. A visitor asks for number 4912. A card file tells the clerk which drawers cannot hold it, so she opens only the rest. Now and then the card says maybe, wrongly.",
+ "terms": [
+  "bloom filter",
+  "false positive",
+  "sorted run"
+ ],
+ "deep_dive": [
+  {
+   "point": "Bits per key set the rate of wrong maybes",
+   "why": "The more bits each key gets, the fewer the bits that other keys have already set. The example measures about one wasted read in fifty empty checks at 8 bits per key, and almost none at 16. Each extra bit costs memory for every key in every run."
+  },
+  {
+   "point": "A filter cannot delete or locate",
+   "why": "Several keys share each bit, so clearing a bit for one key could hide another. A run that is rewritten gets a new filter built from its keys. A filter also only says maybe or no; finding the key still takes the run's own index."
+  },
+  {
+   "point": "Absent keys are where it pays",
+   "why": "A key that is present still has to be read once. The filter only spares the runs that come before it. The example sweeps the share of lookups for stored keys: the fewer lookups find their key, the more reads the filters save."
+  },
+  {
+   "point": "No means no, and maybe means read",
+   "why": "Every key of the run set its bits when the filter was built, so a clear bit proves the key was never added. That one-sided error is why the lookup stays correct: a wrong maybe wastes a read, and the page then shows the key is absent."
+  }
+ ],
+ "origin": {
+  "title": "Space/Time Trade-offs in Hash Coding with Allowable Errors",
+  "authors": "Burton H. Bloom",
+  "year": 1970,
+  "url": "https://doi.org/10.1145/362686.362692"
+ },
+ "references": [
+  {
+   "title": "Space/Time Trade-offs in Hash Coding with Allowable Errors, Burton H. Bloom, CACM 1970",
+   "url": "https://doi.org/10.1145/362686.362692",
+   "kind": "paper"
+  },
+  {
+   "title": "Bigtable: A Distributed Storage System for Structured Data, Chang et al., OSDI 2006",
+   "url": "https://research.google.com/archive/bigtable-osdi06.pdf",
+   "kind": "paper"
+  },
+  {
+   "title": "Designing Data-Intensive Applications, 1st ed., ch. 3: Storage and Retrieval",
+   "url": "https://martin.kleppmann.com/",
+   "kind": "book"
+  }
+ ],
+ "chapters": {
+  "1": [
+   3
+  ]
+ },
+ "chapter_checked": [
+  {
+   "by": "main session (owner-delegated 2026-12-03), against the 1st-edition contents pages",
+   "date": "2026-12-04",
+   "edition": "1",
+   "hash": "24c9e2be14c88d04ec9bafdf0019d916054ee1d339aee6aba00c4300871a30e9"
+  }
+ ],
+ "checks": [
+  {
+   "question": "A Bloom filter says no for a key. What does that tell you?",
+   "options": [
+    {
+     "text": "The run certainly does not hold the key",
+     "correct": true,
+     "why": "Adding a key sets its bits and nothing clears them, so one clear bit proves the key was never added."
+    },
+    {
+     "text": "The run probably does not hold the key",
+     "correct": false,
+     "why": "A no is never wrong; only a maybe can be."
+    },
+    {
+     "text": "The key was deleted from the run",
+     "correct": false,
+     "why": "A filter has no notion of deletion; it only reports whether a key was added."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "A Bloom filter says maybe. What should the lookup do?",
+   "options": [
+    {
+     "text": "Read the run's page to find out",
+     "correct": true,
+     "why": "The filter cannot tell a stored key from a wrong maybe, so the page decides."
+    },
+    {
+     "text": "Return the key as found",
+     "correct": false,
+     "why": "A maybe can be wrong, and returning a key that is not there would be a wrong answer."
+    },
+    {
+     "text": "Treat the key as absent",
+     "correct": false,
+     "why": "The key may well be there, and skipping the page would lose it."
+    }
+   ],
+   "level": 1
+  },
+  {
+   "question": "Which change lowers the share of wrong maybes?",
+   "options": [
+    {
+     "text": "More bits for each key",
+     "correct": true,
+     "why": "Fewer bits are already set by other keys, so an absent key is more likely to meet a clear one."
+    },
+    {
+     "text": "A larger page size",
+     "correct": false,
+     "why": "The page size changes what a read costs, not how often the filter is wrong."
+    },
+    {
+     "text": "Looking up more keys that are present",
+     "correct": false,
+     "why": "That changes how many empty checks there are, not the rate of wrong maybes among them."
+    }
+   ],
+   "level": 2
+  },
+  {
+   "question": "When do filters save the least?",
+   "options": [
+    {
+     "text": "When almost every lookup asks for a stored key",
+     "correct": true,
+     "why": "The page holding a stored key must be read anyway; only the runs before it are spared."
+    },
+    {
+     "text": "When almost every lookup asks for a key never stored",
+     "correct": false,
+     "why": "That is where filters pay most, since each empty run costs a read without one."
+    },
+    {
+     "text": "When there are many runs",
+     "correct": false,
+     "why": "More runs mean more empty checks to skip, so filters save more."
+    }
+   ],
+   "level": 3
+  }
+ ],
+ "pitch": {
+  "prompt": "In 60 seconds, explain to a colleague how a Bloom filter saves disk reads for missing keys, and why it can be wrong in one direction only.",
+  "rubric": [
+   "Says that without a filter a missing key costs one read in every run, just to learn it is absent",
+   "Describes the bit array filled from the run's keys, and the no or maybe answer",
+   "Says why no is certain and maybe can be wrong, so a lookup stays correct",
+   "Names the cost: memory per key, and more bits for fewer wrong maybes"
+  ]
+ },
+ "predict": {
+  "question": "Eight drawers, no filter. How many pages does a lookup of a missing number read?",
+  "options": [
+   {
+    "text": "None: memory rules every drawer out",
+    "correct": false,
+    "why": "Memory holds only the first number of each page, which cannot show that a number between two of them is missing."
+   },
+   {
+    "text": "One: the first empty drawer ends the search",
+    "correct": false,
+    "why": "An empty drawer says nothing about the others; the search ends only at a hit."
+   },
+   {
+    "text": "Eight: one page from every drawer",
+    "correct": true,
+    "why": "Each drawer has one page that could hold the number, and only reading it shows the number is absent."
+   }
+  ],
+  "why_prompt": "With 8 bits for every find, the filters still let about one check in fifty read a page. Why not none?",
+  "why_answer": "A filter can say maybe for a number the drawer lacks, because other finds have set the same bits. Each wrong maybe costs one read. More bits make wrong maybes rarer but never impossible."
+ },
+ "example": {
+  "file": "example.go",
+  "run": "go run ./patterns/bloom_filter",
+  "trace_filter": [
+   "mark"
+  ],
+  "expect": "A maritime museum keeps its shipwreck finds in 8 drawers.\nEach drawer holds 1000 finds in find-number order: 8 bytes of number and 32 bytes of notes.\nThe disk reads whole pages of 4096 bytes. In memory the museum keeps the first number of each page.\nVisitors ask 600 times for a find by number.\nOnly 60 of those numbers were ever catalogued.\n\nwithout a filter (read the page that could hold the number)\n  page reads for the 600 lookups: 4570\n  of those, pages that did not hold the number: 4510\n  pages read for every 1000 drawers that lacked the number: 1000\n  memory held by the filters: 0 bytes\n  lookups answered wrongly: 0\n\nwith a Bloom filter for each drawer (8 bits for every find)\n  page reads for the 600 lookups: 158\n  of those, pages that did not hold the number: 98\n  pages read for every 1000 drawers that lacked the number: 21\n  memory held by the filters: 8000 bytes\n  lookups answered wrongly: 0\n\nWithout a filter the only way to learn that a drawer lacks a number is to read its page.\nA Bloom filter answers \"certainly not here\" from memory, so the page is never read.\nSometimes it answers \"maybe\" for a number the drawer lacks, and then the read is wasted.\nIt never says \"not here\" for a number the drawer holds.\n",
+  "glosses": {
+   "without a filter (read the page that could hold the number)": "To learn that a drawer lacks a number the program reads the one page that could hold it, in every drawer.",
+   "with a Bloom filter for each drawer (8 bits for every find)": "Each drawer has a bit array in memory, built from its find numbers, that is asked before the page is read.",
+   "page reads for the 600 lookups: 4570": "Every lookup read one page from each drawer it asked, until it found the number.",
+   "page reads for the 600 lookups: 158": "Far fewer reads: most drawers were ruled out in memory.",
+   "of those, pages that did not hold the number: 4510": "Nearly every read was wasted: the drawer did not hold the number.",
+   "pages read for every 1000 drawers that lacked the number: 1000": "Without a filter every drawer that lacks the number still costs a read.",
+   "pages read for every 1000 drawers that lacked the number: 21": "Only the wrong maybes cost a read. That share is the false positive rate.",
+   "memory held by the filters: 8000 bytes": "Eight bits for each of the 8000 finds, one byte each, held in memory as long as the store runs.",
+   "It never says \"not here\" for a number the drawer holds.": "A clear bit proves the number was never added, so a no can be trusted."
+  }
+ },
+ "compare_why": {
+  "prompt": "At 2 bits per key the filters read far more pages than at 16, yet used less memory. What does each extra bit buy?",
+  "answer": "Fewer wrong maybes. At 2 bits about four empty checks in ten still read a page, at 8 about two in a hundred, and at 16 almost none. Each extra bit costs a bit of memory for every key in every run."
+ },
+ "headline_metric": "page_reads_per_1000_lookups",
+ "reviewed": {
+  "by": "main session (owner-delegated): read prose, sources (DOIs checked on Crossref), comparison",
+  "date": "2026-12-04"
+ },
+ "overlap_checked": {
+  "date": "2026-12-04",
+  "hash": "7f3fb6b27de56d4d601af658db01b1cec29d08db7a67d9c094d05d8b889f6171",
+  "source": "owner-provided 1st-edition PDF, text extracted outside the repo, scanned by the main session 2026-12-04"
+ }
+}

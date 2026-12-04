@@ -1,0 +1,162 @@
+{
+  "kind": "safety",
+  "without": "the app writes the database, then the index",
+  "with": "the app writes the database; the index reads its change log",
+  "distribution": "Every case sends the same eight edits, one every 30 ms from 20 ms, to four items, each edited twice. A fault case crashes the app with probability 0.85 and the search index with probability 0.5. Each crash starts at a time drawn evenly from 10 to 240 ms and lasts a time drawn evenly from 20 to 120 ms; a crash empties the node's memory. The 0.85 is 0.7 plus 0.3 x 0.5 x 1, because a fault case that draws neither crash gets the app crash, so there is at least one crash per fault case. The database never crashes. The index is compared with the database at 700 ms. The ten no-fault cases have no crash.",
+  "metrics": [
+    {
+      "name": "messages",
+      "unit": "messages",
+      "better": "lower"
+    },
+    {
+      "name": "virtual_ms_to_consistent",
+      "unit": "ms",
+      "better": "lower"
+    }
+  ],
+  "arms": {
+    "without": {
+      "all": {
+        "cases": 40,
+        "correct": 28,
+        "errors": 0,
+        "acked": 262,
+        "attempted": 320,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 24,
+            "n": 40,
+            "median": 34,
+            "max": 40
+          },
+          {
+            "name": "virtual_ms_to_consistent",
+            "min": 241,
+            "n": 28,
+            "median": 249,
+            "max": 260
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 18,
+        "errors": 0,
+        "acked": 182,
+        "attempted": 240,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 24,
+            "n": 30,
+            "median": 32,
+            "max": 40
+          },
+          {
+            "name": "virtual_ms_to_consistent",
+            "min": 241,
+            "n": 18,
+            "median": 250,
+            "max": 258
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 80,
+        "attempted": 80,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 40,
+            "n": 10,
+            "median": 40,
+            "max": 40
+          },
+          {
+            "name": "virtual_ms_to_consistent",
+            "min": 244,
+            "n": 10,
+            "median": 248,
+            "max": 260
+          }
+        ]
+      }
+    },
+    "with": {
+      "all": {
+        "cases": 40,
+        "correct": 40,
+        "errors": 0,
+        "acked": 261,
+        "attempted": 320,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 86,
+            "n": 40,
+            "median": 104,
+            "max": 111
+          },
+          {
+            "name": "virtual_ms_to_consistent",
+            "min": 162,
+            "n": 40,
+            "median": 250,
+            "max": 339
+          }
+        ]
+      },
+      "fault": {
+        "cases": 30,
+        "correct": 30,
+        "errors": 0,
+        "acked": 181,
+        "attempted": 240,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 86,
+            "n": 30,
+            "median": 102,
+            "max": 110
+          },
+          {
+            "name": "virtual_ms_to_consistent",
+            "min": 162,
+            "n": 30,
+            "median": 250,
+            "max": 339
+          }
+        ]
+      },
+      "no_fault": {
+        "cases": 10,
+        "correct": 10,
+        "errors": 0,
+        "acked": 80,
+        "attempted": 80,
+        "metrics": [
+          {
+            "name": "messages",
+            "min": 111,
+            "n": 10,
+            "median": 111,
+            "max": 111
+          },
+          {
+            "name": "virtual_ms_to_consistent",
+            "min": 242,
+            "n": 10,
+            "median": 251,
+            "max": 271
+          }
+        ]
+      }
+    }
+  }
+}
