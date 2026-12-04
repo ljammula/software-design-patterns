@@ -1,0 +1,4 @@
+[
+  {"expectWithinViewport": "#level-control"},
+  {"expectWithinViewport": ".topbar"}
+]
