@@ -1,0 +1,9 @@
+[
+  {"type": {"selector": "#search-q", "text": "quorum"}},
+  {"expectTextMatches": {"selector": "#search-status", "regex": "Quorum reads and writes"}},
+  {"waitVisible": "a.card[data-id=\"quorum_reads_writes\"]"},
+  {"expectHidden": "#cards li:has(> a.card[data-id=\"lsm_tree\"])"},
+  {"expectHidden": "#path-storage_and_encoding"},
+  {"type": {"selector": "#search-q", "text": ""}},
+  {"waitVisible": "a.card[data-id=\"lsm_tree\"]"}
+]

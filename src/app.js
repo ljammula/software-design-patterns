@@ -112,11 +112,12 @@
     box.hidden = false;
     input.addEventListener("input", function () {
       var ids = Search.rank(input.value, S.data.units);
-      S.$$("#cards li").forEach(function (li) {
-        li.hidden = ids.indexOf(S.$(".card", li).dataset.id) < 0;
+      // Each card's list item, not the lane cells inside the card: those are list items too.
+      S.$$("#cards .card").forEach(function (card) {
+        card.parentElement.hidden = ids.indexOf(card.dataset.id) < 0;
       });
       S.$$("#cards .path-group").forEach(function (group) {
-        group.hidden = S.$$("li", group).every(function (li) { return li.hidden; });
+        group.hidden = S.$$(".card", group).every(function (card) { return card.parentElement.hidden; });
       });
       var top = ids.length ? S.unitsById[ids[0]].title : "";
       S.$("#search-status").textContent = Search.statusText(ids.length, S.data.units.length, top);

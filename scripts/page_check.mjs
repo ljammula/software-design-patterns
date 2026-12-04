@@ -140,7 +140,7 @@ const USAGE = `usage: node scripts/page_check.mjs <page.html> [flags]
   --reduced-motion    emulate prefers-reduced-motion: reduce, and fail if an animation is still running at the end
   --no-js             disable scripts
   --steps <file.json> run a list of {click: css} / {expectText: {selector, includes}} / {expectHidden: css} actions in order
-                      (also {expectTextMatches: {selector, regex}}, {expectTextNotMatches: {selector, regex}}, {waitVisible: css}, {waitHidden: css}, {reload: true}, {goto: "<path relative to the current page's file>"} (same tab, waits for load), {screenshot: path, clip: css (optional)}, {focus: css}, {key: "Enter"|" "|"Escape"},
+                      (also {expectTextMatches: {selector, regex}}, {expectTextNotMatches: {selector, regex}}, {waitVisible: css}, {waitHidden: css}, {reload: true}, {goto: "<path relative to the current page's file>"} (same tab, waits for load), {screenshot: path, clip: css (optional)}, {focus: css}, {key: "Enter"|" "|"Escape"}, {type: {selector, text}} (sets the value, fires input),
                       {expectFocusWithin: css}, {expectFocusNotWithin: css}, {expectStorage: {key, includes}}, {expectOpen: css},
                       {expectClosed: css}, {expectChecked: css} and {expectWithinViewport: css}, {expectMaxHeight: {selector, px}} and {resize: px}) after load
   --screenshot <path> write a PNG of the page after the steps
@@ -268,6 +268,12 @@ async function runStep(session, step, url) {
     await pressKey(session, step.key);
     await sleep(150);
     return [];
+  }
+  if (step.type) {
+    const { selector, text } = step.type;
+    const found = await evaluate(session, `(function(){var e=document.querySelector(${q(selector)});if(!e)return false;e.focus();e.value=${q(text)};e.dispatchEvent(new Event("input",{bubbles:true}));return true;})()`);
+    await sleep(150);
+    return found ? [] : [`step type: no element matches ${selector}`];
   }
   if (step.expectFocusWithin) {
     const inside = await evaluate(session, `(function(){var e=document.querySelector(${q(step.expectFocusWithin)});return !!e&&e.contains(document.activeElement);})()`);

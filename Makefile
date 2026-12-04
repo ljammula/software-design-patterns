@@ -51,6 +51,7 @@ page-check:
 	node scripts/page_check.mjs docs/index.html --no-js --steps scripts/checks/notes.json
 	node scripts/page_check.mjs docs/index.html --width 390 --steps scripts/checks/coverage-narrow.json
 	node scripts/page_check.mjs docs/index.html --width 390 --steps scripts/checks/mobile.json
+	node scripts/page_check.mjs docs/index.html --steps scripts/checks/search.json
 	node scripts/page_check.mjs docs/index.html --steps scripts/checks/old-link-redirect.json
 	node scripts/page_check.mjs docs/p/quorum_reads_writes.html
 	node scripts/page_check.mjs docs/p/quorum_reads_writes.html --steps scripts/checks/predict.json
