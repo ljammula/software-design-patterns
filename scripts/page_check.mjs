@@ -140,7 +140,7 @@ const USAGE = `usage: node scripts/page_check.mjs <page.html> [flags]
   --reduced-motion    emulate prefers-reduced-motion: reduce, and fail if an animation is still running at the end
   --no-js             disable scripts
   --steps <file.json> run a list of {click: css} / {expectText: {selector, includes}} / {expectHidden: css} actions in order
-                      (also {expectTextMatches: {selector, regex}}, {expectTextNotMatches: {selector, regex}}, {waitVisible: css}, {waitHidden: css}, {reload: true}, {screenshot: path, clip: css (optional)}, {focus: css}, {key: "Enter"|" "|"Escape"},
+                      (also {expectTextMatches: {selector, regex}}, {expectTextNotMatches: {selector, regex}}, {waitVisible: css}, {waitHidden: css}, {reload: true}, {goto: "<path relative to the current page's file>"} (same tab, waits for load), {screenshot: path, clip: css (optional)}, {focus: css}, {key: "Enter"|" "|"Escape"},
                       {expectFocusWithin: css}, {expectFocusNotWithin: css}, {expectStorage: {key, includes}}, {expectOpen: css},
                       {expectClosed: css}, {expectChecked: css} and {expectWithinViewport: css}, {expectMaxHeight: {selector, px}} and {resize: px}) after load
   --screenshot <path> write a PNG of the page after the steps
@@ -208,6 +208,7 @@ async function emulate(session, opts) {
 
 const q = (value) => JSON.stringify(value);
 let runOptions = {};
+let currentUrl = null; // the file URL the tab shows now: `goto` changes it, `reload` reopens it
 
 async function runStep(session, step, url) {
   if (step.click) {
@@ -282,7 +283,12 @@ async function runStep(session, step, url) {
     return String(value).includes(includes) ? [] : [`step expectStorage: ${key} does not contain ${q(includes)}`];
   }
   if (step.reload) {
-    await loadPage(session, url);
+    await loadPage(session, currentUrl);
+    return [];
+  }
+  if (step.goto) {
+    currentUrl = new URL(step.goto, currentUrl).href;
+    await loadPage(session, currentUrl);
     return [];
   }
   if (step.screenshot) {
@@ -368,6 +374,7 @@ async function check(target, port, opts) {
   session.on(judge(problems));
   const url = pathToFileURL(target).href;
   runOptions = opts;
+  currentUrl = url;
   await emulate(session, opts);
   await loadPage(session, url);
   problems.push(...(await disclaimerProblems(session)));

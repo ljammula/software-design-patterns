@@ -193,6 +193,7 @@
     counts: counts,
     init: function () {
       S.$$(".practise").forEach(initPractise);
+      if (!S.$("#review")) return;
       S.$("#review").hidden = false;
       S.$("#nav-review").hidden = false;
       S.$("#review-start").addEventListener("click", startReview);

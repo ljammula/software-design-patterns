@@ -1733,6 +1733,7 @@ window.Hero = { STEP_MS, gateIndex, start, limit, atLimit, tick, stepOnce, engag
     counts: counts,
     init: function () {
       S.$$(".practise").forEach(initPractise);
+      if (!S.$("#review")) return;
       S.$("#review").hidden = false;
       S.$("#nav-review").hidden = false;
       S.$("#review-start").addEventListener("click", startReview);
@@ -1752,6 +1753,7 @@ window.Hero = { STEP_MS, gateIndex, start, limit, atLimit, tick, stepOnce, engag
   // `focus` moves focus to the status line: the control that held it is gone after a reset.
   function say(text, focus) {
     var line = S.$("#progress-msg");
+    if (!line) return;
     line.textContent = text;
     if (focus) {
       line.setAttribute("tabindex", "-1");
@@ -1847,6 +1849,7 @@ window.Hero = { STEP_MS, gateIndex, start, limit, atLimit, tick, stepOnce, engag
   S.progress = {
     afterSave: afterSave,
     init: function () {
+      if (!S.$("#progress")) return;
       S.$("#progress").hidden = false;
       S.$("#nav-progress").hidden = false;
       S.$("#progress-export").addEventListener("click", exportProgress);
@@ -2609,6 +2612,7 @@ window.Hero = { STEP_MS, gateIndex, start, limit, atLimit, tick, stepOnce, engag
   function initSearch() {
     var box = S.$("#search");
     var input = S.$("#search-q");
+    if (!box || !input) return;
     box.hidden = false;
     input.addEventListener("input", function () {
       var ids = Search.rank(input.value, S.data.units);

@@ -1,10 +1,10 @@
 import json
 import unittest
 
-from helpers import site_tree
+from helpers import ROOT, site_tree
 import build
 import render_paths as rp
-from render_pages import render_pattern_page
+from render_pages import relink_units, render_pattern_page
 from checks import disclaimer, site
 
 ROWS = [
@@ -84,24 +84,50 @@ class PatternPageTest(unittest.TestCase):
         self.assertIn("<title>Alpha retry - Data-system design patterns</title>", self.page)
         self.assertIn('property="og:title"', self.page)
         self.assertIn('name="twitter:card" content="summary"', self.page)
-        for banned in ("og:image", "og:url", "<script"):
+        for banned in ("og:image", "og:url"):
             self.assertNotIn(banned, self.page)
         self.assertNotIn("://", "".join(line for line in self.page.splitlines() if line.startswith("<meta")))
 
-    def test_links_back_and_uses_relative_style(self):
-        self.assertIn('href="../index.html#u-alpha"', self.page)
+    def test_topbar_links_to_the_index_and_uses_relative_assets(self):
+        self.assertIn('<a class="brand" href="../index.html">', self.page)
+        self.assertIn('href="../index.html#map">All patterns</a>', self.page)
+        self.assertIn('href="../index.html#review">Review</a>', self.page)
         self.assertIn('href="../style.css"', self.page)
+        self.assertTrue(self.page.rstrip().endswith('<script src="../app.js"></script>\n</body>\n</html>'))
+
+    def test_body_is_the_interactive_lesson(self):
+        for marker in ('<section class="unit" id="u-alpha"', 'data-step="6"', 'class="predict"', 'class="practise"',
+                       'id="level-control"', '<main id="top">'):
+            self.assertIn(marker, self.page)
+        for index_only in ('id="hero"', 'id="search"', 'id="review"', 'id="progress"', "Open this pattern in the full site"):
+            self.assertNotIn(index_only, self.page)
 
     def test_body_has_the_recorded_run_and_the_disclaimer(self):
         self.assertIn('class="run arm without"', self.page)
         self.assertIn("Use when", self.page)
         self.assertTrue(disclaimer.html_has_disclaimer(self.page))
 
+    def test_data_block_holds_only_this_pattern(self):
+        data = self.page[self.page.index('id="sdp-data">'):self.page.index('<script src="../app.js">')]
+        self.assertIn('"id": "alpha"', data)
+        self.assertNotIn('"id": "beta"', data)
+        self.assertEqual(data.count("<"), 1)
+
+    def test_level_control_is_the_same_snippet_on_both_pages(self):
+        snippet = (ROOT / "src" / "level_control.html").read_text(encoding="utf-8")
+        self.assertIn(snippet, self.page)
+        self.assertIn(snippet, self.files["index.html"])
+
+    def test_links_to_other_units_become_their_pages(self):
+        unit = '<a href="#u-beta">b</a> <a href="#u-alpha">a</a> <a href="#u-beta-s3">r</a>'
+        self.assertEqual(relink_units(unit, "alpha"), '<a href="beta.html">b</a> <a href="#u-alpha">a</a> <a href="#u-beta-s3">r</a>')
+
     def test_text_is_escaped(self):
         tree = plan_tree()
         p = json.loads(tree.files["patterns/alpha/pattern.json"])
         p["problem"] = "<b>x</b>"
-        page = render_pattern_page(p, {"alpha"}, build.render_footer())
+        site_parts = {"title": "T", "level_control": "", "footer": build.render_footer()}
+        page = render_pattern_page(tree.files["src/pattern.html"].decode(), p, {"alpha"}, site_parts)
         self.assertIn("&lt;b&gt;x&lt;/b&gt;", page)
 
 

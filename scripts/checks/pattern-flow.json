@@ -1,0 +1,16 @@
+[
+  {"expectHidden": "#u-quorum_reads_writes .reveal"},
+  {"expectText": {"selector": "#u-quorum_reads_writes .run-hint", "includes": "Make your prediction in step 1 to see the recorded run."}},
+  {"click": "#u-quorum_reads_writes input[type=radio][value=\"0\"]"},
+  {"click": "#u-quorum_reads_writes button[data-sure=\"0\"]"},
+  {"expectText": {"selector": "#u-quorum_reads_writes .arm.without", "includes": "write acknowledged: true"}},
+  {"expectHidden": "#u-quorum_reads_writes .run-hint"},
+  {"expectText": {"selector": "#u-quorum_reads_writes .verdict", "includes": "Not this time."}},
+  {"expectStorage": {"key": "sdp-learn", "includes": "quorum_reads_writes"}},
+  {"reload": true},
+  {"expectTextMatches": {"selector": "#u-quorum_reads_writes .unit-main > .live", "regex": "^You predicted: .+ The recorded run: .+ Not this time\\.$"}},
+  {"expectText": {"selector": "#u-quorum_reads_writes .verdict", "includes": "Not this time."}},
+  {"expectHidden": "#u-quorum_reads_writes .run-hint"},
+  {"goto": "../index.html"},
+  {"expectText": {"selector": ".card[data-id=\"quorum_reads_writes\"] .card-summary", "includes": "Keep N copies of a value."}}
+]

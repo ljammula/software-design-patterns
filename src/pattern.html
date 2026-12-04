@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>{{page_title}}</title>
+<meta name="description" content="{{description}}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{page_title}}">
+<meta property="og:description" content="{{description}}">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="{{page_title}}">
+<meta name="twitter:description" content="{{description}}">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body class="pattern-page">
+<a class="skip" href="#top">Skip to the lesson</a>
+<header class="topbar">
+  <a class="brand" href="../index.html">{{site_title}}</a>
+  <details class="menu" open><summary>Menu</summary>
+  <nav aria-label="Sections"><a href="../index.html#map">All patterns</a> <a href="../index.html#review">Review</a></nav>
+  </details>
+  {{level_control}}
+</header>
+<main id="top">{{unit}}</main>
+{{footer}}
+<script type="application/json" id="sdp-data">{{data}}</script>
+<script src="../app.js"></script>
+</body>
+</html>

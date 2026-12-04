@@ -63,3 +63,6 @@ page-check:
 	node scripts/page_check.mjs docs/index.html --width 390 --steps scripts/checks/coverage-narrow.json
 	node scripts/page_check.mjs docs/index.html --width 390 --steps scripts/checks/mobile.json
 	for f in docs/p/*.html; do node scripts/page_check.mjs "$$f" --steps scripts/checks/pattern-page.json || exit 1; done
+	node scripts/page_check.mjs docs/p/quorum_reads_writes.html --steps scripts/checks/pattern-flow.json
+	node scripts/page_check.mjs docs/p/quorum_reads_writes.html --no-js --steps scripts/checks/pattern-nojs.json
+	node scripts/page_check.mjs docs/p/lsm_tree.html --width 390 --steps scripts/checks/mobile-page.json
