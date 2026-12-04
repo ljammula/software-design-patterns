@@ -24,7 +24,7 @@ COPIED = {"style.css": "src/style.css"}
 LIBRARIES = (("quiz", "Quiz"), ("persist", "Persist"), ("review", "Review"), ("search", "Search"), ("explain", "Explain"),
              ("predict", "Predict"), ("learn", "Learn"), ("sweep", "Sweep"), ("player", "Player"), ("hero", "Hero"))
 PAGE_CODE = ("dom", "store", "predict_view", "cards_view", "progress_view", "level_view", "sweep_view", "player_view", "hero_view", "app")
-PLACEHOLDER = re.compile(r"\{\{(title|hero|map|count|units|measured|measured_link|glossary|glossary_link|notes|notes_link|paths|paths_link|coverage|coverage_link|start_link|data|footer)\}\}")
+PLACEHOLDER = re.compile(r"\{\{(title|hero|map|count|units|measured|measured_link|glossary|glossary_link|notes|notes_link|paths|paths_link|coverage|coverage_link|start_link|data|footer|level_control)\}\}")
 IGNORED_NAMES = {".DS_Store"}
 
 
@@ -61,7 +61,7 @@ def render_footer():
     return f'<footer class="foot" id="disclaimer"><p>{esc(DISCLAIMER)} Source on GitHub</p></footer>'
 
 
-def render_page(template, patterns, glossary, results=None, plan=None, traces=None, notes=None):
+def render_page(template, patterns, glossary, results=None, plan=None, traces=None, notes=None, level_control=""):
     """The index page. `plan` is (paths, catalogue) from paths.json and catalogue.json; empty without them."""
     written = known_ids(patterns)
     paths, catalogue = plan or ([], [])
@@ -89,6 +89,7 @@ def render_page(template, patterns, glossary, results=None, plan=None, traces=No
         "start_link": render_start_link(paths, catalogue, patterns),
         "data": script_data(patterns, results, planned_entries(paths, catalogue, patterns), traces, notes_payload(notes or [])),
         "footer": render_footer(),
+        "level_control": level_control,
     }
     return PLACEHOLDER.sub(lambda m: values[m.group(1)], template)
 
@@ -107,10 +108,14 @@ def build_files(tree):
     """{path relative to docs/: file text} for the whole site."""
     patterns, results = load_patterns(tree), load_results(tree)
     plan = (load_paths(tree), load_catalogue(tree))
-    page = render_page(read_text(tree, "src/page.html"), patterns, load_glossary(tree), results, plan, load_traces(tree), load_notes_safe(tree))
+    glossary, traces = load_glossary(tree), load_traces(tree)
+    level_control = read_text(tree, "src/level_control.html")
+    page = render_page(read_text(tree, "src/page.html"), patterns, glossary, results, plan, traces, load_notes_safe(tree), level_control)
     files = {"index.html": page, ".nojekyll": "", "app.js": bundle(tree)}
     written = known_ids(patterns)
-    files.update({f"p/{p['id']}.html": render_pattern_page(p, written, render_footer(), results.get(p["id"])) for p in patterns})
+    site = {"title": SITE_TITLE, "level_control": level_control, "footer": render_footer()}
+    template = read_text(tree, "src/pattern.html")
+    files.update({f"p/{p['id']}.html": render_pattern_page(template, p, written, site, glossary, results.get(p["id"]), traces) for p in patterns})
     files.update({name: read_text(tree, src) for name, src in COPIED.items()})
     return files
 

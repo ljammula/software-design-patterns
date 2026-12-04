@@ -1,0 +1,12 @@
+[
+  {"expectMaxHeight": {"selector": ".topbar", "px": 160}},
+  {"expectClosed": "details.menu"},
+  {"resize": 1024},
+  {"waitVisible": "details.menu summary"},
+  {"resize": 390},
+  {"click": "details.menu summary"},
+  {"expectOpen": "details.menu"},
+  {"expectText": {"selector": "details.menu nav", "includes": "All patterns"}},
+  {"expectText": {"selector": "#u-lsm_tree .param-table thead", "includes": "Measure"}},
+  {"expectClosed": "#u-lsm_tree details.cmp-full"}
+]

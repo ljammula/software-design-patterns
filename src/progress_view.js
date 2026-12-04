@@ -9,6 +9,7 @@
   // `focus` moves focus to the status line: the control that held it is gone after a reset.
   function say(text, focus) {
     var line = S.$("#progress-msg");
+    if (!line) return;
     line.textContent = text;
     if (focus) {
       line.setAttribute("tabindex", "-1");
@@ -104,6 +105,7 @@
   S.progress = {
     afterSave: afterSave,
     init: function () {
+      if (!S.$("#progress")) return;
       S.$("#progress").hidden = false;
       S.$("#nav-progress").hidden = false;
       S.$("#progress-export").addEventListener("click", exportProgress);

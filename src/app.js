@@ -118,6 +118,7 @@
   function initSearch() {
     var box = S.$("#search");
     var input = S.$("#search-q");
+    if (!box || !input) return;
     box.hidden = false;
     input.addEventListener("input", function () {
       var ids = Search.rank(input.value, S.data.units);
